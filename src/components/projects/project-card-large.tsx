@@ -89,7 +89,11 @@ export function ProjectCardLarge({ project }: { project: Project }) {
 
           <div className="flex flex-wrap gap-1.5 mt-1">
             {project.tags.map((t) => (
-              <Badge key={t} variant="blue" size="md">
+              <Badge
+                key={t}
+                variant="secondary"
+                className="bg-[var(--color-blue)]/10 text-[var(--color-blue)] border border-[var(--color-blue)]/20"
+              >
                 {t}
               </Badge>
             ))}

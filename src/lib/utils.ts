@@ -1,20 +1,18 @@
-/**
- * Utility helpers. `cn` is the shadcn-style class-name merger:
- * - merges conditional class strings
- * - de-duplicates Tailwind utilities so the last one wins
- */
-import { type ClassValue, clsx } from "clsx";
+import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
-export function cn(...inputs: ClassValue[]): string {
+export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-/** Seeded PRNG so SSR and CSR produce identical random-looking values. */
+/**
+ * Mulberry32 PRNG — deterministic, fast. Use whenever you need
+ * pseudo-randomness inside `useEffect`/`useMemo` so SSR + CSR match.
+ */
 export function seededRandom(seed: number): () => number {
   let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6D2B79F5) >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) >>> 0;
     let t = a;
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);

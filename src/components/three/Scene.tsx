@@ -1,9 +1,8 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import { SceneInner } from "./scene-inner";
 
-/** Lazy-loaded 3D scene. Renders only on the client. */
-export const Scene = dynamic(
-  () => import("./scene-inner").then((m) => m.SceneInner),
-  { ssr: false },
-);
+/** 3D scene. Renders on the client (component is "use client"). */
+export function Scene() {
+  return <SceneInner />;
+}

@@ -1,13 +1,16 @@
 "use client";
 
-/** GlobeScene — composes the wireframe, labels, particles and the controller. */
+/** GlobeScene — composes the wireframe globe (with continent blobs),
+ *  skill markers, moon, satellites, particles and the interaction controller. */
 
 import { useRef } from "react";
 import type { Group } from "three";
 import { WireframeGlobe } from "./wireframe-globe";
-import { SkillLabels } from "./skill-labels";
+import { SkillMarkers } from "./skill-markers";
 import { ParticleField } from "./particle-field";
 import { InteractionController } from "./interaction-controller";
+import { Moon, MoonOrbit } from "./moon";
+import { Satellites } from "./satellites";
 
 export function GlobeScene() {
   const group = useRef<Group>(null);
@@ -16,8 +19,12 @@ export function GlobeScene() {
       <ParticleField />
       <group ref={group}>
         <WireframeGlobe />
-        <SkillLabels />
+        <SkillMarkers />
       </group>
+      {/* moon + orbit live outside the main group so they aren't affected by parallax */}
+      <MoonOrbit />
+      <Moon />
+      <Satellites />
       <InteractionController target={group} />
     </>
   );

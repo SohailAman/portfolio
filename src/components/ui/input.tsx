@@ -1,49 +1,20 @@
-import * as React from "react";
-import { cn } from "@/lib/utils";
+import * as React from "react"
+import { Input as InputPrimitive } from "@base-ui/react/input"
 
-export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
-  ({ className, type, ...props }, ref) => (
-    <input
-      ref={ref}
+import { cn } from "@/lib/utils"
+
+function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+  return (
+    <InputPrimitive
       type={type}
+      data-slot="input"
       className={cn(
-        "flex h-11 w-full rounded-lg border border-white/[0.06] bg-[var(--color-card)] px-3 py-2 text-[12px] text-white placeholder:text-white/30",
-        "focus-visible:outline-none focus-visible:border-[var(--color-blue)]/50 focus-visible:ring-1 focus-visible:ring-[var(--color-blue)]/30",
-        "disabled:cursor-not-allowed disabled:opacity-50 transition-colors",
-        className,
+        "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+        className
       )}
       {...props}
     />
-  ),
-);
-Input.displayName = "Input";
+  )
+}
 
-export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(
-  ({ className, ...props }, ref) => (
-    <textarea
-      ref={ref}
-      className={cn(
-        "flex min-h-[120px] w-full rounded-lg border border-white/[0.06] bg-[var(--color-card)] px-3 py-2.5 text-[12px] text-white placeholder:text-white/30",
-        "focus-visible:outline-none focus-visible:border-[var(--color-blue)]/50 focus-visible:ring-1 focus-visible:ring-[var(--color-blue)]/30",
-        "disabled:cursor-not-allowed disabled:opacity-50 transition-colors resize-y",
-        className,
-      )}
-      {...props}
-    />
-  ),
-);
-Textarea.displayName = "Textarea";
-
-export const Label = React.forwardRef<HTMLLabelElement, React.LabelHTMLAttributes<HTMLLabelElement>>(
-  ({ className, ...props }, ref) => (
-    <label
-      ref={ref}
-      className={cn(
-        "font-mono text-[10px] uppercase tracking-[0.18em] text-white/40",
-        className,
-      )}
-      {...props}
-    />
-  ),
-);
-Label.displayName = "Label";
+export { Input }

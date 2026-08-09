@@ -13,20 +13,22 @@ export function Testimonials() {
 
   return (
     <SectionFrame id="testimonials" label="Voices" surface="default">
+      {/* Full-width marquee — outside the Container so it bleeds edge-to-edge */}
+      <div className="w-full mb-8 lg:mb-10">
+        <TestimonialsMarquee />
+      </div>
+
       <Container className="flex flex-col gap-8">
         <SectionHeader
           index="05"
           eyebrow="WHAT CLIENTS SAY"
           title="Real"
           highlight="reviews"
-          description="Every quote here came from a paid engagement. The marquee below shows the full list — add or update entries in `src/lib/data.ts` and the grid re-renders."
+          description="Every quote here came from a paid engagement. The marquee above shows the full list — add or update entries in `src/lib/data.ts` and the grid re-renders."
         />
 
-        {/* Marquee — every review, scrolling */}
-        <TestimonialsMarquee />
-
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 lg:row-span-2 min-h-[360px]">
+          <div className="lg:col-span-2 lg:row-span-2 min-h-[320px] lg:min-h-[360px]">
             {featured && <TestimonialFeatured t={featured} />}
           </div>
 

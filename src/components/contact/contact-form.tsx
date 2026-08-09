@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { CONTACT } from "@/lib/data";
-import { Input, Textarea, Label } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Label } from "../ui/label";
+import { Textarea } from "../ui/textarea";
 
 const SUBJECTS = [
   "AI / LLM Frontend",
@@ -38,11 +40,11 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="relative p-7 lg:p-9 rounded-2xl border border-white/[0.08] bg-[var(--color-card)] overflow-hidden">
-      <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-[var(--color-blue)]/10 blur-3xl pointer-events-none" />
+    <form onSubmit={handleSubmit} className="relative p-7 lg:p-9 rounded-2xl border border-white/8 bg-(--color-card) overflow-hidden">
+      <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-blue/10 blur-3xl pointer-events-none" />
 
       <div className="relative flex items-center gap-2 mb-5">
-        <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-blue)] shadow-[0_0_6px_var(--color-blue)]" />
+        <span className="w-1.5 h-1.5 rounded-full bg-blue shadow-[0_0_6px_var(--color-blue)]" />
         <span className="font-mono text-[10px] text-white/40 tracking-[0.18em] uppercase">
           {`// message → ${CONTACT.email}`}
         </span>
@@ -81,10 +83,10 @@ export function ContactForm() {
           name="subject"
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
-          className="flex h-11 w-full rounded-lg border border-white/[0.06] bg-[var(--color-card)] px-3 py-2 text-[12px] text-white focus-visible:outline-none focus-visible:border-[var(--color-blue)]/50 focus-visible:ring-1 focus-visible:ring-[var(--color-blue)]/30"
+          className="flex h-11 w-full rounded-lg border border-white/6 bg-(--color-card) px-3 py-2 text-[12px] text-white focus-visible:outline-none focus-visible:border-blue/50 focus-visible:ring-1 focus-visible:ring-blue/30"
         >
           {SUBJECTS.map((s) => (
-            <option key={s} value={s} className="bg-[var(--color-card)] text-white">
+            <option key={s} value={s} className="bg-(--color-card) text-white">
               {s}
             </option>
           ))}
@@ -109,7 +111,7 @@ export function ContactForm() {
         </Button>
         <Button
           type="button"
-          variant="green"
+          variant="default"
           size="lg"
           onClick={() => {
             window.location.href = `https://wa.me/${CONTACT.whatsapp}`;

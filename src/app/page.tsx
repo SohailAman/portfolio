@@ -1,6 +1,5 @@
 "use client";
 
-import { Nav } from "@/components/nav/nav";
 import { Hero } from "@/components/hero/hero";
 import { About } from "@/components/about/about";
 import { Skills } from "@/components/skills/skills";
@@ -13,7 +12,6 @@ import { Footer } from "@/components/footer/footer";
 export default function Page() {
   return (
     <>
-      <Nav />
       <main>
         <Hero />
         <About />
