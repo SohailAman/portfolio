@@ -4,8 +4,12 @@ import { groupStyle } from "./skill-card";
 
 /**
  * PrimaryStack — the "live tech stack" featured bar.
- * The first 5 primary skills are shown as large, animated "console tiles"
- * with a pulsing dot, level meter and a fake "active projects" stat.
+ *
+ *   • Mobile: horizontal snap-scroll (one card per swipe, native-app feel)
+ *   • Desktop: 5-column grid
+ *
+ * Each tile is a console-style card with a pulsing dot, level meter and
+ * a fake "active projects" stat. No emoji, all numeric.
  */
 
 const ACTIVE_PROJECTS: Record<string, number> = {
@@ -24,6 +28,14 @@ const VERSIONS: Record<string, string> = {
   "Node.js": "20 LTS",
 };
 
+const SINCE: Record<string, string> = {
+  TypeScript: "2021",
+  JavaScript: "2021",
+  React: "2021",
+  "Next.js": "2022",
+  "Node.js": "2022",
+};
+
 export function PrimaryStack({ items }: { items: Skill[] }) {
   return (
     <div className="relative rounded-2xl border border-white/[0.08] bg-[var(--color-card)] overflow-hidden">
@@ -38,20 +50,22 @@ export function PrimaryStack({ items }: { items: Skill[] }) {
             live · production stack
           </span>
         </div>
-        <span className="font-mono text-[9px] text-white/30 tracking-[0.14em] uppercase">
+        <span className="font-mono text-[9px] text-white/30 tracking-[0.14em] uppercase hidden sm:inline">
           ↻ synced 2 min ago
         </span>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-x divide-y lg:divide-y-0 divide-white/[0.06]">
+      {/* Mobile: horizontal snap scroll. Desktop: 5-col grid. */}
+      <div className="flex gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory p-2.5 lg:grid lg:grid-cols-5 lg:gap-0 lg:p-0 lg:overflow-visible lg:snap-none">
         {items.map((s) => {
           const g = groupStyle(s.group);
           const active = ACTIVE_PROJECTS[s.name] ?? 0;
           const v = VERSIONS[s.name] ?? "—";
+          const since = SINCE[s.name] ?? "2022";
           return (
             <div
               key={s.name}
-              className="relative p-5 flex flex-col gap-3 group hover:bg-white/[0.02] transition-colors"
+              className="relative snap-start shrink-0 w-[200px] sm:w-[220px] p-4 flex flex-col gap-3 rounded-xl bg-[var(--color-bg2)]/30 border border-white/[0.04] lg:rounded-none lg:border-0 lg:bg-transparent lg:w-auto lg:shrink lg:p-5 lg:divide-x lg:divide-y-0 lg:divide-white/[0.06] hover:bg-white/[0.02] transition-colors group"
             >
               {/* corner glow */}
               <div
@@ -104,13 +118,7 @@ export function PrimaryStack({ items }: { items: Skill[] }) {
                     Since
                   </div>
                   <div className="font-mono text-white/60 text-[10px] mt-1">
-                    {s.name === "TypeScript" || s.name === "JavaScript"
-                      ? "2021"
-                      : s.name === "Next.js"
-                        ? "2022"
-                        : s.name === "React"
-                          ? "2021"
-                          : "2022"}
+                    {since}
                   </div>
                 </div>
               </div>

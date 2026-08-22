@@ -83,6 +83,20 @@ a {
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+/* Custom cursor — hide native cursor when active */
+html.cursor-none,
+html.cursor-none * {
+  cursor: none !important;
+}
+html.cursor-none a,
+html.cursor-none button {
+  cursor: none !important;
+}
+@media (pointer: coarse) {
+  html.cursor-none,
+  html.cursor-none * { cursor: auto !important; }
+}
+
 /* ── iOS-style glassmorphism ─────────────────────────────────────────── */
 .glass {
   background: rgba(255, 255, 255, 0.04);

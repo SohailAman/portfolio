@@ -18,24 +18,25 @@ export function Preloader({ onDone }: { onDone?: () => void }) {
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    // Minimum visible time so the brand moment registers (700ms).
-    const minTime = setTimeout(() => setExiting(true), 700);
-    // Auto-dismiss after 2.4s even if the caller never calls onDone.
-    const maxTime = setTimeout(() => {
-      setExiting(true);
-      onDone?.();
-    }, 2400);
+    // 700ms brand moment, then 500ms fade-out → total ≈1.2s before we hand off.
+    const dismiss = setTimeout(() => setExiting(true), 700);
+    // Hard ceiling in case the app is unusually slow to settle.
+    const ceiling = setTimeout(() => setExiting(true), 2400);
     return () => {
-      clearTimeout(minTime);
-      clearTimeout(maxTime);
+      clearTimeout(dismiss);
+      clearTimeout(ceiling);
     };
-  }, [onDone]);
+  }, []);
 
   useEffect(() => {
     if (!exiting) return;
-    const t = setTimeout(() => setVisible(false), 500); // matches fade-out duration
+    // 500ms = the fade-out duration; fire onDone exactly when the loader leaves the DOM.
+    const t = setTimeout(() => {
+      setVisible(false);
+      onDone?.();
+    }, 500);
     return () => clearTimeout(t);
-  }, [exiting]);
+  }, [exiting, onDone]);
 
   if (!visible) return null;
 

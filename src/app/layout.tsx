@@ -4,6 +4,7 @@ import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { PwaBoot } from "@/components/pwa/pwa-boot";
+import { CustomCursor } from "@/components/common/custom-cursor";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="noise safe-pad" suppressHydrationWarning>
         <TooltipProvider delay={120}>
           <PwaBoot />
+          <CustomCursor />
           {children}
         </TooltipProvider>
       </body>

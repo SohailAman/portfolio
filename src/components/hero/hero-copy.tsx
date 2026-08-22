@@ -1,9 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
+/**
+ * HeroCopy — the left column of the hero.
+ *
+ *   • status pill
+ *   • scroll-linked parallax on the name (parallax-y on scroll)
+ *   • typed-out tagline that cycles every 4s
+ *   • value prop
+ *   • sub-role / ticker
+ *   • CTAs (Upwork · WhatsApp · See my work)
+ *   • value pills
+ *   • /NOW card
+ *
+ * The whole block uses `stagger[i]` for cascading fade-up on first paint.
+ */
+
+import { useEffect, useRef, useState } from "react";
 import {
-  ArrowUpRight, MessageCircle, ArrowDownRight, Sparkles, Clock, Code2, Cpu,
-  Star, Zap, MoveRight, Mountain, MapPin, Quote, GitBranch, Hammer, type LucideIcon,
+  ArrowUpRight,
+  MessageCircle,
+  ArrowDownRight,
+  Sparkles,
+  Clock,
+  Code2,
+  Cpu,
+  Star,
+  Zap,
+  MoveRight,
+  Mountain,
+  GitBranch,
+  Hammer,
+  type LucideIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { GradientText } from "@/components/common/gradient-text";
@@ -17,45 +44,95 @@ const stagger = [
   "animate-fade-up [animation-delay:240ms]",
   "animate-fade-up [animation-delay:320ms]",
   "animate-fade-up [animation-delay:400ms]",
-  "animate-fade-up [animation-delay:480ms]",
-  "animate-fade-up [animation-delay:560ms]",
 ];
 
 const NOW_FOCUS: { icon: LucideIcon; tag: string; line: string }[] = [
-  { icon: Code2,    tag: "shipping",  line: "LLM agent workspace for a US AI studio" },
-  { icon: Cpu,      tag: "shipping",  line: "Electron desktop client for a CAD startup" },
+  { icon: Code2,     tag: "shipping",  line: "LLM agent workspace for a US AI studio" },
+  { icon: Cpu,       tag: "shipping",  line: "Electron desktop client for a CAD startup" },
   { icon: GitBranch, tag: "exploring", line: "Server-driven UI + streaming RSC patterns" },
 ];
 
 const VALUE_PILLS: { icon: LucideIcon; label: string }[] = [
-  { icon: Code2,   label: "TypeScript" },
-  { icon: Zap,     label: "Next.js 15" },
+  { icon: Code2,    label: "TypeScript" },
+  { icon: Zap,      label: "Next.js 15" },
   { icon: Sparkles, label: "AI frontends" },
-  { icon: Cpu,     label: "Electron" },
-  { icon: Hammer,  label: "Design systems" },
-  { icon: Star,    label: "100% job success" },
+  { icon: Cpu,      label: "Electron" },
+  { icon: Hammer,   label: "Design systems" },
+  { icon: Star,     label: "100% job success" },
 ];
 
-/** "Currently shipping" — a tiny live ticker that rotates through what I'm working on. */
-const TICKER_LINES = [
-  "an LLM agent workspace",
-  "an Electron desktop client",
-  "a real-time analytics dashboard",
-  "a SaaS design system",
-  "a PWA for offline fitness",
+const TYPED_LINES = [
+  "// building products that feel inevitable",
+  "// shipping AI surfaces that don't hallucinate",
+  "// turning Figma into installable apps in days",
+  "// the frontend engineer you call when it's on fire",
 ];
+
+/** Hook: type-out animation that cycles through a list of strings. */
+function useTypedLine(lines: string[], speed = 38, hold = 1800) {
+  const [text, setText] = useState("");
+  useEffect(() => {
+    let mounted = true;
+    let i = 0;
+    let lineIdx = 0;
+    let mode: "type" | "hold" | "erase" = "type";
+    const tick = () => {
+      if (!mounted) return;
+      const current = lines[lineIdx] ?? "";
+      if (mode === "type") {
+        if (i < current.length) {
+          setText(current.slice(0, i + 1));
+          i++;
+          setTimeout(tick, speed);
+        } else {
+          mode = "hold";
+          setTimeout(() => { mode = "erase"; tick(); }, hold);
+        }
+      } else if (mode === "erase") {
+        if (i > 0) {
+          setText(current.slice(0, i - 1));
+          i--;
+          setTimeout(tick, Math.max(14, speed * 0.45));
+        } else {
+          lineIdx = (lineIdx + 1) % lines.length;
+          mode = "type";
+          setTimeout(tick, 220);
+        }
+      }
+    };
+    tick();
+    return () => { mounted = false; };
+  }, [lines, speed, hold]);
+  return text;
+}
+
+/** Hook: simple scroll-y multiplier (uses ref, never setState in scroll handler). */
+function useScrollY() {
+  const ref = useRef(0);
+  const elRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onScroll = () => {
+      ref.current = window.scrollY;
+      if (elRef.current) {
+        const t = Math.min(1, window.scrollY / 360);
+        elRef.current.style.transform = `translate3d(0, ${window.scrollY * 0.18}px, 0)`;
+        elRef.current.style.opacity = String(Math.max(0, 1 - t * 0.55));
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return elRef;
+}
 
 export function HeroCopy() {
   const [week, setWeek] = useState("");
-  const [tickerIndex, setTickerIndex] = useState(0);
+  const typed = useTypedLine(TYPED_LINES, 36, 1700);
+  const nameParallaxRef = useScrollY();
 
   useEffect(() => {
     setWeek(new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit" }));
-  }, []);
-
-  useEffect(() => {
-    const id = setInterval(() => setTickerIndex((i) => (i + 1) % TICKER_LINES.length), 2400);
-    return () => clearInterval(id);
   }, []);
 
   return (
@@ -75,14 +152,16 @@ export function HeroCopy() {
         </span>
       </div>
 
-      {/* The huge name + tagline */}
-      <div className={cn("relative", stagger[1])}>
-        <p className="font-mono text-[11px] text-[var(--color-teal)] tracking-[0.32em] uppercase mb-4 flex items-center gap-2">
+      {/* The huge name + tagline (with scroll-linked parallax) */}
+      <div ref={nameParallaxRef} className={cn("relative will-change-transform", stagger[1])}>
+        <p className="font-mono text-[11px] text-[var(--color-teal)] tracking-[0.32em] uppercase mb-4 flex items-center gap-2 min-h-[16px]">
           <Zap size={11} strokeWidth={2} className="text-[var(--color-teal)]" />
-          // building products that feel inevitable
+          <span className="truncate">
+            {typed}
+            <span className="inline-block w-[7px] h-[12px] bg-[var(--color-teal)] ml-0.5 align-middle animate-pulse" />
+          </span>
         </p>
 
-        {/* Big, dramatic name — with a hover-able accent */}
         <h1 className="relative font-display font-medium leading-[0.82] tracking-[-0.075em] select-none">
           <span className="block text-white text-[clamp(64px,13vw,148px)]">Sohail</span>
           <span className="block text-[clamp(64px,13vw,148px)] leading-[0.82]">
@@ -91,7 +170,6 @@ export function HeroCopy() {
           </span>
         </h1>
 
-        {/* One-line value prop */}
         <p className="mt-5 max-w-[600px] font-display text-[clamp(17px,2vw,22px)] text-white/85 leading-[1.3] tracking-[-0.015em]">
           The frontend engineer you call when the AI chat surface, the realtime
           dashboard, or the installable app has to <span className="text-[var(--color-teal)]">actually ship</span>.
@@ -109,7 +187,7 @@ export function HeroCopy() {
         </svg>
       </div>
 
-      {/* Sub-role line + rotating ticker */}
+      {/* Sub-role line */}
       <div className={cn("space-y-2", stagger[2])}>
         <p className="font-mono text-[11px] sm:text-[12px] text-white/45 tracking-[0.18em] uppercase flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="text-white/70">Senior Frontend Engineer</span>
@@ -125,20 +203,6 @@ export function HeroCopy() {
           4+ years shipping. 500+ projects delivered. <span className="text-white">100% job success</span> on Upwork, 5★ average across
           every review. Remote-first from the Karakoram, building for clients in 12+ timezones.
         </p>
-
-        {/* Live shipping ticker */}
-        <div className="flex items-center gap-2 max-w-[600px] pt-1">
-          <span className="font-mono text-[10px] text-white/30 tracking-[0.18em] uppercase flex-shrink-0">
-            this week
-          </span>
-          <span className="text-[var(--color-blue)] font-mono text-[10px]">→</span>
-          <span
-            key={tickerIndex}
-            className="font-display text-[13px] text-white/80 italic animate-fade-up inline-block"
-          >
-            {TICKER_LINES[tickerIndex]}
-          </span>
-        </div>
       </div>
 
       {/* CTAs */}
@@ -170,7 +234,7 @@ export function HeroCopy() {
         </a>
       </div>
 
-      {/* Value pills row — visual proof of stack */}
+      {/* Value pills row */}
       <div className={cn("flex flex-wrap items-center gap-1.5 pt-1", stagger[4])}>
         {VALUE_PILLS.map((p) => {
           const Icon = p.icon;
@@ -233,27 +297,6 @@ export function HeroCopy() {
             );
           })}
         </ul>
-      </div>
-
-      {/* Bottom stats row with icons */}
-      <div className={cn("flex flex-wrap gap-x-6 gap-y-3 pt-1", stagger[6])}>
-        {[
-          { val: "500+",  label: "projects shipped", icon: Code2 },
-          { val: "100%",  label: "job success",      icon: Star },
-          { val: "5★",    label: "client rating",    icon: Star },
-          { val: "12+",   label: "timezones",        icon: MapPin },
-        ].map((s) => {
-          const Icon = s.icon;
-          return (
-            <div key={s.label} className="flex items-center gap-2">
-              <Icon size={12} strokeWidth={1.6} className="text-white/30" />
-              <div>
-                <div className="font-display text-white text-[18px] tracking-[-0.03em] leading-none">{s.val}</div>
-                <div className="font-mono text-[9px] text-white/35 uppercase tracking-[0.16em] mt-1">{s.label}</div>
-              </div>
-            </div>
-          );
-        })}
       </div>
     </div>
   );
