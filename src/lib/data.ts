@@ -9,6 +9,7 @@ import type {
   Stat,
   Testimonial,
 } from "@/types";
+import { seededRandom } from "@/lib/utils";
 
 // ─────────────────────────────────────────────────────────────
 // Hero stats strip
@@ -511,3 +512,120 @@ export const CONTACT: ContactInfo = {
   linkedin: "https://www.linkedin.com/in/sohail-aman-a8ab8622a/",
   instagram: "https://www.instagram.com/i_vibe_coder/",
 };
+
+// ─────────────────────────────────────────────────────────────
+// Constellation hero — skill-to-skill relationships.
+// Real, opinionated connections. ~60 edges. Undirected.
+// ─────────────────────────────────────────────────────────────
+
+export const SKILL_CONNECTIONS: ReadonlyArray<readonly [string, string]> = [
+  // primary stack
+  ["TypeScript", "React"],
+  ["TypeScript", "Next.js"],
+  ["TypeScript", "Node.js"],
+  ["TypeScript", "JavaScript"],
+  ["JavaScript", "React"],
+  ["JavaScript", "Node.js"],
+  ["React", "Next.js"],
+  ["React", "Redux Toolkit"],
+  ["React", "Zustand"],
+  ["React", "TanStack Query"],
+  ["React", "React Hook Form"],
+  ["React", "React Native"],
+  ["Next.js", "Vercel"],
+  ["Next.js", "Turbopack"],
+  ["Next.js", "tRPC"],
+  // frameworks
+  ["Redux Toolkit", "Zustand"],
+  ["React Router", "React"],
+  ["Express", "Node.js"],
+  ["Express", "tRPC"],
+  // styling
+  ["Tailwind CSS", "shadcn/ui"],
+  ["Tailwind CSS", "Framer Motion"],
+  ["Tailwind CSS", "CSS3 / SCSS"],
+  ["shadcn/ui", "Framer Motion"],
+  ["Material UI", "React"],
+  ["Bootstrap / RB", "CSS3 / SCSS"],
+  // backend
+  ["PostgreSQL", "Prisma"],
+  ["PostgreSQL", "Supabase"],
+  ["MongoDB", "Supabase"],
+  ["Supabase", "Firebase"],
+  ["REST APIs", "tRPC"],
+  ["REST APIs", "GraphQL"],
+  ["Redis", "Node.js"],
+  // tooling
+  ["Vite", "TypeScript"],
+  ["Vite", "React"],
+  ["Webpack", "Vite"],
+  ["Git", "GitHub Actions"],
+  ["GitHub Actions", "Vercel"],
+  ["Vercel", "Netlify"],
+  ["Jest", "Playwright"],
+  ["Docker", "Vercel"],
+  ["PWA", "Service Worker"],
+  ["Electron", "React"],
+  ["React Native", "Expo"],
+  // design
+  ["Figma", "Tailwind CSS"],
+  ["Figma", "Adobe XD"],
+  ["Adobe XD", "Photoshop"],
+  // motion
+  ["GSAP", "Framer Motion"],
+  ["Lottie", "Framer Motion"],
+  ["Three.js", "R3F"],
+  ["R3F", "WebGL / GLSL"],
+  ["WebGL / GLSL", "Three.js"],
+  // markup
+  ["HTML5", "CSS3 / SCSS"],
+  ["HTML5", "SVG"],
+  ["CSS3 / SCSS", "SVG"],
+  ["HTML5", "Bootstrap / RB"],
+  // cross-category
+  ["TypeScript", "Electron"],
+  ["React", "Three.js"],
+  ["Next.js", "PostgreSQL"],
+  ["Vite", "Storybook"],
+  ["Figma", "Storybook"],
+];
+
+export type ConstellationNode = {
+  name: string;
+  group: Skill["group"];
+  level: number;
+  position: [number, number, number];
+};
+
+const RADIUS_BANDS: Record<Skill["group"], [number, number]> = {
+  primary:    [0.5, 1.2],
+  frameworks: [1.5, 2.2],
+  styling:    [2.2, 2.8],
+  backend:    [2.0, 2.7],
+  tooling:    [2.4, 3.0],
+  design:     [2.6, 3.2],
+  motion:     [2.5, 3.1],
+  markup:     [3.0, 3.5],
+};
+
+/** Deterministic 3D layout for the constellation — same on SSR + first CSR. */
+export function buildConstellationLayout(): ConstellationNode[] {
+  const rng = seededRandom(0xc0ffee);
+  return SKILLS.map((s) => {
+    const [rmin, rmax] = RADIUS_BANDS[s.group];
+    // Spherical coords with banded radius
+    const theta = rng() * Math.PI * 2;
+    const phi = Math.acos(2 * rng() - 1);
+    const r = rmin + rng() * (rmax - rmin);
+    return {
+      name: s.name,
+      group: s.group,
+      level: s.level,
+      position: [
+        r * Math.sin(phi) * Math.cos(theta),
+        r * Math.sin(phi) * Math.sin(theta),
+        r * Math.cos(phi),
+      ],
+    };
+  });
+}
