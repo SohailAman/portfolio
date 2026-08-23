@@ -29,6 +29,7 @@ export function ConstellationPanel({ focus, onClose, onJumpToSkills }: Props) {
     <div
       role="dialog"
       aria-label={`${skill.name} details`}
+      data-constellation-panel
       className="absolute top-4 right-4 bottom-4 w-[min(320px,calc(100%-32px))] z-10 pointer-events-auto"
     >
       <Card className="h-full glass-strong p-5 flex flex-col gap-4 overflow-hidden constellation-panel-enter">

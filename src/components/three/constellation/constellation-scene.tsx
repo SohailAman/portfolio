@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { cn } from "@/lib/utils";
 import { ConstellationNodes } from "./constellation-nodes";
@@ -23,6 +23,23 @@ export function ConstellationScene() {
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     window.dispatchEvent(new CustomEvent("constellation:jump", { detail: { group } }));
   }, []);
+
+  // Click-outside-to-close: when the panel is open, any pointerdown that
+  // doesn't land inside the panel clears focus. Two layers of defence:
+  //   1. The DOM backdrop in this component (covers the constellation area)
+  //   2. A document-level listener for clicks elsewhere on the page
+  // The mousedown phase fires before click, so the panel closes before
+  // any other click handler runs (e.g. Upwork CTA, legend, etc.).
+  useEffect(() => {
+    if (!focus) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("[data-constellation-panel]")) return;
+      setFocus(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [focus]);
 
   return (
     <div className="absolute inset-0 w-full h-full">
