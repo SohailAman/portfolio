@@ -35,11 +35,12 @@ export function ConstellationNodes({ hovered, focus, onHover, onClick }: Props) 
     const cam = state.camera.position;
     const focusIdx = focus?.index ?? -1;
 
-    // Scene-level cull: hide the whole mesh when the camera is between
-    // (radius ~3) and far away on the wrong side. When the camera is inside
-    // the sphere (length < 1) we keep it visible.
-    const camLen = cam.length();
-    const cull = camLen > 1 && camLen < 4.5;
+    // Scene-level cull: show the mesh whenever the camera is outside the
+    // sphere (which is always true at our IDLE_RADIUS=8 and FOCUSED_RADIUS=3.6).
+    // The original per-instance facing test was hoisted to scene level, but the
+    // band logic was inverted — at idle the mesh was hidden. Always-on is safe
+    // because the mesh's frustumCulled={false} and there are only 46 instances.
+    const cull = cam.length() > 1;
     mesh.count = cull ? NODES.length : 0;
     halo.count = cull ? NODES.length : 0;
 
