@@ -10,11 +10,15 @@ import { CONSTELLATION_GROUP_COLOR, NODES, type FocusState } from "./constellati
 
 type Props = {
   focus: FocusState;
+  /** Projected screen position of the focused node (CSS px from the
+   *  Canvas top-left). The panel anchors at this point and sizes to its
+   *  content. When null the panel is not rendered. */
+  position: { x: number; y: number } | null;
   onClose: () => void;
   onJumpToSkills: (group: Skill["group"]) => void;
 };
 
-export function ConstellationPanel({ focus, onClose, onJumpToSkills }: Props) {
+export function ConstellationPanel({ focus, position, onClose, onJumpToSkills }: Props) {
   if (!focus) return null;
   const node = NODES[focus.index];
   if (!node) return null;
@@ -30,9 +34,18 @@ export function ConstellationPanel({ focus, onClose, onJumpToSkills }: Props) {
       role="dialog"
       aria-label={`${skill.name} details`}
       data-constellation-panel
-      className="absolute top-4 right-4 bottom-4 w-[min(320px,calc(100%-32px))] z-10 pointer-events-auto"
+      className="absolute z-10 pointer-events-auto"
+      style={{
+        left: position ? `${position.x}px` : "50%",
+        top: position ? `${position.y}px` : "50%",
+        // Center the card on the click point, then nudge up so the focused
+        // node stays just below the panel rather than behind it.
+        transform: position
+          ? "translate(-50%, calc(-100% - 18px))"
+          : "translate(-50%, -50%)",
+      }}
     >
-      <Card className="h-full glass-strong p-5 flex flex-col gap-4 overflow-hidden constellation-panel-enter">
+      <Card className="glass-strong p-5 flex flex-col gap-4 w-[min(320px,calc(100vw-48px))] constellation-panel-enter">
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -81,16 +94,12 @@ export function ConstellationPanel({ focus, onClose, onJumpToSkills }: Props) {
         </div>
 
         {/* Projects using this skill */}
-        <div className="flex-1 overflow-y-auto no-scrollbar">
-          <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/40 mb-2 flex items-center gap-1.5">
-            <Layers size={10} />
-            Projects using {skill.name}
-          </p>
-          {related.length === 0 ? (
-            <p className="font-sans text-[12px] text-white/40">
-              No tagged projects yet.
+        {related.length > 0 && (
+          <div>
+            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/40 mb-2 flex items-center gap-1.5">
+              <Layers size={10} />
+              Projects using {skill.name}
             </p>
-          ) : (
             <ul className="flex flex-col gap-2">
               {related.map((p) => (
                 <li key={p.id}>
@@ -115,8 +124,8 @@ export function ConstellationPanel({ focus, onClose, onJumpToSkills }: Props) {
                 </li>
               ))}
             </ul>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Actions */}
         <div className="pt-2 border-t border-white/[0.06] flex items-center gap-2">

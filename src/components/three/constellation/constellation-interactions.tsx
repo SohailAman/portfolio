@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { type FocusState } from "./constellation-types";
@@ -10,28 +10,30 @@ const IDLE_RESUME_MS = 1500;
 const DRAG_SENSITIVITY = 0.006;
 const CLICK_MOVE_THRESHOLD_PX = 4;
 const CLICK_DURATION_THRESHOLD_MS = 400;
-// Camera radius (distance from origin). FOCUSED is closer than IDLE but no
-// longer a 2.2× zoom — kept gentle so the focus panel doesn't visually push
-// the rest of the network off-screen.
-const FOCUSED_RADIUS = 5.0;
-const IDLE_RADIUS = 8.5;
+// Camera radius (distance from origin). Closer than before — the constellation
+// should feel present in the hero, not tucked in the corner.
+const FOCUSED_RADIUS = 4.5;
+const IDLE_RADIUS = 6.5;
 
 const TMP_VEC = new THREE.Vector3();
 
 type Props = {
   /**
    * The currently hovered node index, or `null`. Owned by the scene
-   * (populated by R3F's instancedMesh pointer events) and passed in.
-   * The interactions component reads this to decide whether a pointer-up
-   * should focus a node or clear an existing focus.
+   * (populated by R3F's sprite pointer events) and passed in.
    */
   hovered: number | null;
-  /** Called whenever the interactions component changes the focus state. */
+  /**
+   * The currently focused node, or null. Passed in so this controller can
+   * pause auto-rotation, suppress drag (so the projected panel position
+   * stays accurate), and trigger the camera-reset animation on close.
+   */
+  focus: FocusState;
+  /** Called whenever this controller changes the focus state. */
   onFocusChange: (f: FocusState) => void;
 };
 
-export function ConstellationInteractions({ hovered, onFocusChange }: Props) {
-  const [focus, setFocus] = useState<FocusState>(null);
+export function ConstellationInteractions({ hovered, focus, onFocusChange }: Props) {
   const { gl, camera } = useThree();
 
   // Spherical coords around the origin (radius / theta / phi)
@@ -48,16 +50,28 @@ export function ConstellationInteractions({ hovered, onFocusChange }: Props) {
   const lastInput = useRef(performance.now());
   const focusedNode = useRef<number | null>(null);
 
-  // Mirror `hovered` and `focus` into refs so the long-lived event listeners
-  // (set up once below) can read the latest values without re-binding.
+  // Reset machinery: when focus is set, capture the current spherical so
+  // that closing the panel can smoothly return the camera to exactly where
+  // the user was looking when they clicked. A user drag interrupts the
+  // reset (sets resetting.current = false in the move handler).
+  const resetTarget = useRef<THREE.Spherical | null>(null);
+  const resetting = useRef(false);
+
+  // Mirror `hovered` into a ref so the long-lived event listeners can read
+  // the latest value without re-binding.
   const hoveredRef = useRef(hovered);
-  const focusRef   = useRef(focus);
   useEffect(() => { hoveredRef.current = hovered; }, [hovered]);
-  useEffect(() => { focusRef.current   = focus;   }, [focus]);
   useEffect(() => { focusedNode.current = focus?.index ?? null; }, [focus]);
 
-  // Sync focus up to the parent (scene composition in Task 9).
-  useEffect(() => { onFocusChange(focus); }, [focus, onFocusChange]);
+  // Capture click-time spherical on focus, schedule reset on close.
+  useEffect(() => {
+    if (focus !== null) {
+      resetTarget.current = spherical.current.clone();
+      resetting.current = false;
+    } else if (resetTarget.current) {
+      resetting.current = true;
+    }
+  }, [focus]);
 
   // Pointer / keyboard wiring. Set up ONCE.
   useEffect(() => {
@@ -65,6 +79,10 @@ export function ConstellationInteractions({ hovered, onFocusChange }: Props) {
     el.style.cursor = "grab";
 
     const onDown = (e: PointerEvent) => {
+      // Suppress drag while a panel is open — keeps the projected panel
+      // position accurate (it's locked at click-time) and prevents the user
+      // from "losing" the focused node.
+      if (focus !== null) return;
       drag.current.active = true;
       drag.current.lx = e.clientX;
       drag.current.ly = e.clientY;
@@ -86,6 +104,8 @@ export function ConstellationInteractions({ hovered, onFocusChange }: Props) {
       spherical.current.phi   -= dy * DRAG_SENSITIVITY;
       // Keep the camera away from the poles to avoid gimbal lock.
       spherical.current.phi = Math.max(0.2, Math.min(Math.PI - 0.2, spherical.current.phi));
+      // User took over — kill the reset animation.
+      resetting.current = false;
     };
     const onUp = (e: PointerEvent) => {
       const moved = Math.hypot(e.clientX - drag.current.downX, e.clientY - drag.current.downY);
@@ -96,15 +116,14 @@ export function ConstellationInteractions({ hovered, onFocusChange }: Props) {
       const isClick = moved < CLICK_MOVE_THRESHOLD_PX && dur < CLICK_DURATION_THRESHOLD_MS;
       if (isClick) {
         if (hoveredRef.current !== null) {
-          setFocus({ index: hoveredRef.current });
-        } else if (focusRef.current !== null) {
-          // click on empty area exits focus
-          setFocus(null);
+          onFocusChange({ index: hoveredRef.current });
+        } else if (focus !== null) {
+          onFocusChange(null);
         }
       }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setFocus(null);
+      if (e.key === "Escape") onFocusChange(null);
     };
 
     el.addEventListener("pointerdown", onDown);
@@ -117,15 +136,29 @@ export function ConstellationInteractions({ hovered, onFocusChange }: Props) {
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("keydown", onKey);
     };
-  }, [gl]);
+  }, [gl, focus, onFocusChange]);
 
-  // Per-frame: smooth camera to spherical, with auto-rotation when idle.
+  // Per-frame: reset camera on close, auto-rotate when idle, lerp radius
+  // toward the focus/idle target.
   useFrame((_, dt) => {
-    const idle = performance.now() - lastInput.current > IDLE_RESUME_MS;
-    if (idle && focus === null) {
-      spherical.current.theta += AUTO_ROTATE_SPEED * dt;
+    // Reset animation: smoothly lerp theta+phi back to the click-time view.
+    if (resetting.current && resetTarget.current) {
+      const t = 1 - Math.pow(0.0001, dt * 2); // ~250ms convergence
+      spherical.current.theta += (resetTarget.current.theta - spherical.current.theta) * t;
+      spherical.current.phi   += (resetTarget.current.phi   - spherical.current.phi)   * t;
+      const dTheta = Math.abs(spherical.current.theta - resetTarget.current.theta);
+      const dPhi   = Math.abs(spherical.current.phi   - resetTarget.current.phi);
+      if (dTheta < 0.005 && dPhi < 0.005) {
+        resetting.current = false;
+      }
+    } else {
+      // Auto-rotate only when idle, no focus, and not resetting.
+      const idle = performance.now() - lastInput.current > IDLE_RESUME_MS;
+      if (idle && focus === null) {
+        spherical.current.theta += AUTO_ROTATE_SPEED * dt;
+      }
     }
-    // Gently orbit closer when focused, pull back when not.
+    // Radius lerp — pulled in on focus, pushed back on close.
     const targetRadius = focusedNode.current !== null ? FOCUSED_RADIUS : IDLE_RADIUS;
     spherical.current.radius = THREE.MathUtils.lerp(
       spherical.current.radius,
