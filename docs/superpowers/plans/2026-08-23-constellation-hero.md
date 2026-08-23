@@ -755,7 +755,8 @@ import { ArrowUpRight, X, Layers, Code2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { SKILLS, PROJECTS, type Skill } from "@/lib/data";
+import { SKILLS, PROJECTS } from "@/lib/data";
+import type { Skill } from "@/types";
 import { CONSTELLATION_GROUP_COLOR, NODES, type FocusState } from "./constellation-types";
 
 type Props = {
