@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { Canvas } from "@react-three/fiber";
+import { cn } from "@/lib/utils";
 import { ConstellationNodes } from "./constellation-nodes";
 import { ConstellationEdges } from "./constellation-edges";
 import { ConstellationInteractions } from "./constellation-interactions";
@@ -10,33 +11,27 @@ import { type FocusState } from "./constellation-types";
 import type { Skill } from "@/types";
 
 export function ConstellationScene() {
-  // Scene-owned state. R3F pointer events on the InstancedMesh
-  // (via ConstellationNodes' onHover prop) update `hovered`. The interactions
+  // Scene-owned state. R3F pointer events on each sprite (via
+  // ConstellationNodes' onHover prop) update `hovered`. The interactions
   // component reads `hovered` as input and writes `focus` (via onFocusChange).
   const [hovered, setHovered] = useState<number | null>(null);
   const [focus, setFocus] = useState<FocusState>(null);
 
   const handleJumpToSkills = useCallback((group: Skill["group"]) => {
-    // Close panel + focus
     setFocus(null);
-    // Smooth-scroll to the skills section
     const el = document.getElementById("skills");
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-    // Fire a global event the skills tabs component listens to
     window.dispatchEvent(new CustomEvent("constellation:jump", { detail: { group } }));
   }, []);
 
   return (
     <div className="absolute inset-0 w-full h-full">
-      {/* Canvas wraps the R3F children. The DOM panel is a sibling, not a child,
-          so it doesn't need the R3F context. */}
       <Canvas
-        camera={{ position: [0, 0.4, 8], fov: 40 }}
+        camera={{ position: [0, 0.4, 8.5], fov: 50 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         dpr={[1, 1.75]}
         style={{ overflow: "visible" }}
       >
-        {/* Edges first (behind), then nodes (on top) */}
         <ConstellationEdges hovered={hovered} focusIndex={focus?.index ?? -1} />
         <ConstellationNodes
           hovered={hovered}
@@ -49,6 +44,19 @@ export function ConstellationScene() {
           onFocusChange={setFocus}
         />
       </Canvas>
+      {/* Backdrop: when the focus panel is open, this invisible layer sits
+          between the canvas and the panel and captures any click that misses
+          the panel or a node, closing the focus state. Sits BELOW the panel's
+          z-10 so the panel itself stays clickable (close button, etc.). */}
+      <div
+        aria-hidden
+        onClick={() => setFocus(null)}
+        className={cn(
+          "absolute inset-0",
+          focus ? "pointer-events-auto cursor-pointer" : "pointer-events-none",
+        )}
+        style={{ zIndex: 5 }}
+      />
       {/* DOM side panel — always mounted so it can animate out cleanly */}
       <ConstellationPanel
         focus={focus}
@@ -58,4 +66,3 @@ export function ConstellationScene() {
     </div>
   );
 }
-

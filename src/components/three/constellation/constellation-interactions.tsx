@@ -5,13 +5,16 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { type FocusState } from "./constellation-types";
 
-const AUTO_ROTATE_SPEED = 0.06;   // rad/s
+const AUTO_ROTATE_SPEED = 0.04;   // rad/s — slower, more elegant
 const IDLE_RESUME_MS = 1500;
 const DRAG_SENSITIVITY = 0.006;
 const CLICK_MOVE_THRESHOLD_PX = 4;
 const CLICK_DURATION_THRESHOLD_MS = 400;
-const FOCUSED_RADIUS = 3.6;
-const IDLE_RADIUS = 8;
+// Camera radius (distance from origin). FOCUSED is closer than IDLE but no
+// longer a 2.2× zoom — kept gentle so the focus panel doesn't visually push
+// the rest of the network off-screen.
+const FOCUSED_RADIUS = 5.0;
+const IDLE_RADIUS = 8.5;
 
 const TMP_VEC = new THREE.Vector3();
 

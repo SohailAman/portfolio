@@ -10,7 +10,7 @@ import { ConstellationLegend } from "@/components/three/constellation/constellat
 export function HeroGlobe() {
   return (
     <>
-      <div className="hidden lg:block relative w-full h-[560px] overflow-visible">
+      <div className="hidden lg:block relative w-full h-[560px] overflow-hidden">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(120%,520px)] h-[min(120%,520px)] rounded-full bg-[var(--color-blue)]/10 blur-3xl pointer-events-none" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90%,420px)] h-[min(90%,420px)] rounded-full bg-[var(--color-violet)]/8 blur-2xl pointer-events-none" />
 

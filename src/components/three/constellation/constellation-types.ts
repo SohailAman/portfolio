@@ -5,15 +5,19 @@ import {
   type ConstellationNode,
 } from "@/lib/data";
 
-/** Group color per skill, mirrors the continent palette. */
+/**
+ * Group color per skill. These only show as the focused/hovered accent on a
+ * node — at rest every node is white. Values are slightly desaturated from
+ * the design spec's pure palette so they don't punch through the glass panel.
+ */
 export const CONSTELLATION_GROUP_COLOR: Record<Skill["group"], string> = {
-  primary:    "#5578F0",
-  frameworks: "#8B5CF6",
-  styling:    "#22C4CF",
-  backend:    "#22C55E",
-  tooling:    "#C48C3A",
-  design:     "#F06292",
-  motion:     "#FFD166",
+  primary:    "#6B82E8",
+  frameworks: "#9675D6",
+  styling:    "#3FB0B8",
+  backend:    "#45B872",
+  tooling:    "#B89566",
+  design:     "#E07A9F",
+  motion:     "#E0BC72",
   markup:     "#9CA3AF",
 };
 
@@ -51,3 +55,64 @@ export function sizeForLevel(level: number): number {
 
 /** Focused-node state, or null. */
 export type FocusState = { index: number } | null;
+
+/**
+ * Per-skill short text label used as the "logo" for each node.
+ * Max 4 characters; targeted at glanceable recognition, not full wordmarks.
+ * Keys must match `Skill.name` from `@/lib/data` exactly.
+ */
+const SKILL_ABBREVIATIONS: Record<string, string> = {
+  "TypeScript":       "TS",
+  "JavaScript":       "JS",
+  "Next.js":          "Next",
+  "React":            "R",
+  "Node.js":          "Node",
+  "Redux Toolkit":    "RTK",
+  "Zustand":          "Zus",
+  "TanStack Query":   "TQ",
+  "React Hook Form":  "RHF",
+  "React Router":     "RR",
+  "Express":          "Xpr",
+  "tRPC":             "tRPC",
+  "Tailwind CSS":     "TW",
+  "shadcn/ui":        "sh",
+  "Material UI":      "MUI",
+  "Bootstrap / RB":   "Bs",
+  "Framer Motion":    "FM",
+  "REST APIs":        "API",
+  "GraphQL":          "GQL",
+  "PostgreSQL":       "PG",
+  "MongoDB":          "Mon",
+  "Supabase":         "Sup",
+  "Firebase":         "FB",
+  "Vite":             "Vite",
+  "Turbopack":        "Tb",
+  "Webpack":          "Wp",
+  "Git":              "Git",
+  "GitHub Actions":   "GH",
+  "Vercel":           "Vc",
+  "Netlify":          "Nf",
+  "Jest":             "Jst",
+  "Playwright":       "PW",
+  "PWA":              "PWA",
+  "Electron":         "Ele",
+  "React Native":     "RN",
+  "Figma":            "Fig",
+  "Adobe XD":         "XD",
+  "Photoshop":        "Ps",
+  "GSAP":             "GSAP",
+  "Lottie":           "Lt",
+  "Three.js":         "3js",
+  "R3F":              "R3F",
+  "WebGL / GLSL":     "GLSL",
+  "HTML5":            "HTML",
+  "CSS3 / SCSS":      "CSS",
+  "SVG":              "SVG",
+};
+
+/** Returns the short text label for a skill name. Falls back to the first
+ *  three characters uppercased if no abbreviation is defined — defensive
+ *  guard for any future skills added without updating the map. */
+export function abbreviate(name: string): string {
+  return SKILL_ABBREVIATIONS[name] ?? name.slice(0, 3).toUpperCase();
+}
