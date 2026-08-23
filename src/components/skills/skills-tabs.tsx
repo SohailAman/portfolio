@@ -7,7 +7,7 @@
  *   • Desktop: full tab bar + 3-col card grid.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { SKILLS } from "@/lib/data";
 import type { Skill, SkillGroup } from "@/types";
@@ -28,6 +28,18 @@ const DEFAULT_GROUP: SkillGroup = "frameworks";
 
 export function SkillsTabs() {
   const [active, setActive] = useState<SkillGroup>(DEFAULT_GROUP);
+
+  // Listen for the constellation panel's "View in Skills" action: pre-select
+  // the matching group tab. The constellation also smooth-scrolls to #skills,
+  // so by the time the user arrives here, the right tab is already active.
+  useEffect(() => {
+    const onJump = (e: Event) => {
+      const group = (e as CustomEvent<{ group: SkillGroup }>).detail?.group;
+      if (group) setActive(group);
+    };
+    window.addEventListener("constellation:jump", onJump);
+    return () => window.removeEventListener("constellation:jump", onJump);
+  }, []);
 
   return (
     <Tabs value={active} onValueChange={(v) => setActive(v as SkillGroup)}>
