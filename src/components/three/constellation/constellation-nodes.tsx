@@ -122,7 +122,12 @@ export function ConstellationNodes({ hovered, focus, onHover, onClick }: Props) 
         }}
       >
         <sphereGeometry args={[1, 12, 8]} />
-        <meshBasicMaterial vertexColors toneMapped={false} />
+        {/* No `vertexColors` on the material — the geometry has no `color`
+            attribute, and `vertexColors:true` makes the shader multiply by it,
+            which defaults to (0,0,0) and renders the instanceColor as black.
+            With `vertexColors` absent, the per-instance color from
+            `setColorAt` is used directly via the `instanceColor` define. */}
+        <meshBasicMaterial toneMapped={false} />
       </instancedMesh>
       <instancedMesh
         ref={haloRef}
@@ -136,7 +141,6 @@ export function ConstellationNodes({ hovered, focus, onHover, onClick }: Props) 
           opacity={0.18}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
-          vertexColors
           toneMapped={false}
         />
       </instancedMesh>
