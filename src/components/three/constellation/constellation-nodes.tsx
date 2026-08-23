@@ -15,8 +15,10 @@ type Props = {
   focus: FocusState;
   /** called when a node is hovered (index) or un-hovered (null) */
   onHover: (i: number | null) => void;
-  /** called when a node is clicked (index) */
-  onClick: (i: number) => void;
+  /** called when a node is clicked. The event exposes clientX/Y so the
+   *  caller can capture the actual click point for panel anchoring (more
+   *  stable than re-projecting the 3D position during the focus-zoom lerp). */
+  onClick: (i: number, e: { clientX: number; clientY: number }) => void;
 };
 
 // Bigger base scale — readable at the closer camera distance (IDLE_RADIUS=6.5).
@@ -173,7 +175,7 @@ export function ConstellationNodes({ hovered, focus, onHover, onClick }: Props) 
           }}
           onClick={(e) => {
             e.stopPropagation();
-            onClick(i);
+            onClick(i, e);
           }}
         >
           <spriteMaterial
