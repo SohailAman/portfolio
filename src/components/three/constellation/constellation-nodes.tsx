@@ -21,12 +21,15 @@ type Props = {
   onClick: (i: number, e: { clientX: number; clientY: number }) => void;
 };
 
-// Card geometry: square, scaled by the node's skill level.
-const SPRITE_BASE = 1.0;        // base size at level 100
-const HOVER_BOOST = 1.18;       // grow on hover/focus
+// Card geometry: square, scaled by the node's skill level. The previous
+// 1.0 size dominated the viewport once the camera zoomed in; this
+// iteration drops the base to 0.65 so the cluster reads as a network
+// graph, not a wall of cards.
+const SPRITE_BASE = 0.65;       // base size at level 100
+const HOVER_BOOST = 1.22;       // grow on hover/focus
 // Per-node breathing scale — visible "pop" so users know these are
 // clickable. Phased so the cluster never breathes in unison.
-const PULSE_AMP = 0.06;
+const PULSE_AMP = 0.05;
 const PULSE_HZ = 0.55;
 const TMP_COLOR = new THREE.Color();
 
@@ -194,7 +197,7 @@ export function ConstellationNodes({ hovered, focus, onHover, onClick }: Props) 
     for (let i = 0; i < spriteRefs.current.length; i++) {
       const sprite = spriteRefs.current[i];
       if (!sprite) continue;
-      const levelScale = 0.85 + (NODES[i]!.level / 100) * 0.25; // bigger for higher level
+      const levelScale = 0.88 + (NODES[i]!.level / 100) * 0.2; // smaller range, level still visible
       const pulse = 1 + Math.sin(t * PULSE_HZ * Math.PI * 2 + i * 0.6) * PULSE_AMP;
       const boost =
         hovered === i || focus?.index === i

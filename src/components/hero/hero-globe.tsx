@@ -1,25 +1,33 @@
 import { ConstellationScene } from "@/components/three/constellation/constellation-scene";
 
 /**
- * HeroGlobe — placeholder name retained for import stability. Now hosts the
- * 3D Constellation (skill network) in place of the old Earth-globe.
- *   • Desktop (lg+): interactive constellation on the right column
- *   • Mobile: small decorative cluster in the bottom-right (non-interactive)
+ * HeroGlobe — placeholder name retained for import stability. Hosts the 3D
+ * Constellation (skill network).
  *
- * IMPORTANT: this wrapper uses `overflow-visible` everywhere. The user has
- * explicitly asked for the constellation AND its detail panel to be free
- * to spill into the hero's text column and beyond — clipping is not
- * acceptable. The decorative blurs live in their own `overflow-hidden`
- * layer so they don't bleed out, but the constellation layer never clips.
+ *   • Desktop (lg+): full interactive constellation in the hero's right
+ *     column. The user has explicitly asked for the constellation AND its
+ *     detail panel to spill freely — overflow is never clipped here.
+ *   • Mobile / tablet (<lg): same interactive scene, sized down via the
+ *     scene's level-based sprite scaling + the camera's IDLE radius. Tapping
+ *     a node focuses it; the panel anchors over the centered node.
+ *
+ * No element along the constellation path sets `overflow: hidden`. The
+ * decorative blurs live in their own clipped layer so they don't bleed
+ * into adjacent sections, but the constellation layer is `overflow-visible`
+ * all the way up.
  */
 export function HeroGlobe() {
   return (
     <>
+      {/* Desktop / tablet (lg+): full constellation in the right column.
+          The wrapper uses `aspect-square` so it scales with the column
+          width instead of being a fixed-height box. `min-h-[480px]`
+          keeps it visible on shorter viewports. */}
       <div className="hidden lg:block">
-        <div className="relative w-full h-[560px] overflow-visible">
+        <div className="relative w-full aspect-square min-h-[480px] overflow-visible">
           {/* Decorative blurs — clipped to the hero's footprint so they
-              don't bleed into other sections, but kept off the
-              constellation layer. */}
+              don't bleed into other sections. They sit BELOW the
+              constellation layer (no z-index) so they never catch clicks. */}
           <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(120%,520px)] h-[min(120%,520px)] rounded-full bg-[var(--color-blue)]/10 blur-3xl" />
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90%,420px)] h-[min(90%,420px)] rounded-full bg-[var(--color-violet)]/8 blur-2xl" />
@@ -27,22 +35,25 @@ export function HeroGlobe() {
 
           {/* Constellation — overflow visible. The big logo cards and the
               detail panel can spill into the text column / out of the
-              section as the user has requested. */}
+              section, as the user has repeatedly requested. */}
           <div className="absolute inset-0 overflow-visible">
             <ConstellationScene />
           </div>
         </div>
       </div>
 
-      {/* Mobile / tablet: decorative cluster, non-interactive.
-          On small screens we DO clip — there's no room to let the
-          constellation overflow. */}
-      <div
-        className="lg:hidden relative w-full h-[240px] pointer-events-none overflow-hidden"
-        aria-hidden
-      >
+      {/* Mobile (<lg): same interactive scene, smaller footprint. */}
+      <div className="lg:hidden relative w-full h-[340px] overflow-visible">
+        {/* Constellation only — no decorative blurs on small screens. The
+            wrapper itself is overflow-visible, so the focused panel and any
+            oversized sprite can extend past the section edge. */}
         <ConstellationScene />
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-bg)] via-transparent to-transparent pointer-events-none" />
+
+        {/* A subtle fade so the cluster blends into the section below. */}
+        <div
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[var(--color-bg)] via-transparent to-transparent pointer-events-none"
+        />
       </div>
     </>
   );

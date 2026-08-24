@@ -581,15 +581,19 @@ export type ConstellationNode = {
   position: [number, number, number];
 };
 
+// Radius bands per skill group. The primary stack sits close to the core;
+// markup/design live on the outer shell. Wider bands than the previous
+// build so the cluster reads as a network, not a tight ball — with 32
+// nodes, each band now has room to breathe.
 const RADIUS_BANDS: Record<Skill["group"], [number, number]> = {
-  primary:    [0.5, 1.2],
-  frameworks: [1.6, 2.2],
-  styling:    [2.0, 2.6],
-  backend:    [2.4, 3.0],
-  tooling:    [2.6, 3.2],
-  design:     [2.8, 3.4],
-  motion:     [2.7, 3.3],
-  markup:     [3.0, 3.5],
+  primary:    [0.6, 1.2],
+  frameworks: [1.8, 2.6],
+  styling:    [2.4, 3.2],
+  backend:    [2.8, 3.6],
+  tooling:    [3.2, 4.0],
+  design:     [3.6, 4.4],
+  motion:     [3.5, 4.3],
+  markup:     [4.0, 4.8],
 };
 
 /** Deterministic 3D layout for the constellation — same on SSR + first CSR. */

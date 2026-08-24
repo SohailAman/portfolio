@@ -16,18 +16,16 @@ export function ConstellationScene() {
   // component reads `hovered` as input and writes `focus` (via onFocusChange).
   const [hovered, setHovered] = useState<number | null>(null);
   const [focus, setFocus] = useState<FocusState>(null);
-  // Click position relative to the scene wrapper, captured at click time.
-  // The panel anchors here — using the click point directly (not a
-  // re-projection) keeps the panel stable while the camera radius lerps
-  // from IDLE to FOCUSED. Relative coords (not viewport `clientX/Y`) are
-  // required because the panel is `position: absolute` inside this wrapper,
-  // which is itself offset from the viewport origin (it sits in the hero's
-  // right column, not at (0,0)).
-  const [clickPos, setClickPos] = useState<{ x: number; y: number } | null>(null);
+  // Where the panel currently anchors, in scene-wrapper coords. Starts
+  // as the click point (so the user sees the panel immediately) and
+  // gets replaced by the focused node's projected position once the
+  // camera's center-on-node lerp settles. The two-step keeps the panel
+  // from drifting during the transition (it was visibly "hunting" with
+  // the old per-frame projection approach).
+  const [panelPos, setPanelPos] = useState<{ x: number; y: number } | null>(null);
   // Smart-flip: if the click is in the upper portion of the viewport,
   // render the panel BELOW the click instead of above so the user can
-  // read it without the panel running off the top of the screen. The
-  // panel still overflows freely — flip just makes it more often useful.
+  // read it without the panel running off the top of the screen.
   const [placeBelow, setPlaceBelow] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -55,7 +53,7 @@ export function ConstellationScene() {
   return (
     <div ref={wrapperRef} className="absolute inset-0 w-full h-full">
       <Canvas
-        camera={{ position: [0, 0.4, 5.0], fov: 50 }}
+        camera={{ position: [0, 0.4, 6.0], fov: 50 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         dpr={[1, 1.75]}
         style={{ overflow: "visible" }}
@@ -73,14 +71,14 @@ export function ConstellationScene() {
             // raw viewport point — to land at the click location.
             const rect = wrapperRef.current?.getBoundingClientRect();
             if (rect) {
-              setClickPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+              setPanelPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
               // Smart-flip: if the click is in the upper 45% of the viewport,
               // anchor the panel BELOW the click (18px gap) so the panel
               // doesn't run off the top. Below that threshold, anchor ABOVE.
               const vh = window.innerHeight || document.documentElement.clientHeight;
               setPlaceBelow(e.clientY < vh * 0.45);
             } else {
-              setClickPos({ x: e.clientX, y: e.clientY });
+              setPanelPos({ x: e.clientX, y: e.clientY });
               setPlaceBelow(e.clientY < (window.innerHeight || 800) * 0.45);
             }
           }}
@@ -89,6 +87,7 @@ export function ConstellationScene() {
           hovered={hovered}
           focus={focus}
           onFocusChange={setFocus}
+          onSettledProject={(xy) => setPanelPos(xy)}
         />
       </Canvas>
       {/* Backdrop: when the focus panel is open, this invisible layer sits
@@ -109,7 +108,7 @@ export function ConstellationScene() {
           the panel doesn't always run off the top of the screen. */}
       <ConstellationPanel
         focus={focus}
-        position={clickPos}
+        position={panelPos}
         placeBelow={placeBelow}
         onClose={() => setFocus(null)}
         onJumpToSkills={handleJumpToSkills}
