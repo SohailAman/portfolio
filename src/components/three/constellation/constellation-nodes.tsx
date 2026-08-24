@@ -21,17 +21,30 @@ type Props = {
   onClick: (i: number, e: { clientX: number; clientY: number }) => void;
 };
 
-// Card geometry: square, scaled by the node's skill level. The previous
-// 1.0 size dominated the viewport once the camera zoomed in; this
-// iteration drops the base to 0.65 so the cluster reads as a network
-// graph, not a wall of cards.
-const SPRITE_BASE = 0.65;       // base size at level 100
-const HOVER_BOOST = 1.22;       // grow on hover/focus
+// Card geometry: square, scaled by the node's skill level AND by the
+// node's distance from the camera frustum's centre. The per-frame
+// "size-by-position" projection makes the icons that sit at the centre
+// of the view prominent while the peripheral ones shrink to small
+// dots — the user asked for "only the icons in the view but in the
+// centre should be big/scale-up".
+const SPRITE_BASE = 0.55;       // base size at level 100
+const HOVER_BOOST = 1.28;       // grow on hover/focus (extra pop on the centred node)
+// NDC distance thresholds for the size falloff. At ndcDist=0 (centred)
+// sizeFactor=1; at ndcDist=FAR_NDC (off-screen edge) sizeFactor≈0.32.
+const NEAR_NDC = 0.0;
+const FAR_NDC = 0.85;
+const SIZE_AT_FAR = 0.32;
 // Per-node breathing scale — visible "pop" so users know these are
 // clickable. Phased so the cluster never breathes in unison.
 const PULSE_AMP = 0.05;
 const PULSE_HZ = 0.55;
 const TMP_COLOR = new THREE.Color();
+const TMP_VEC = new THREE.Vector3();
+
+function smoothstep(a: number, b: number, x: number) {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
 
 /**
  * Bake a single node's card into a CanvasTexture:
@@ -190,20 +203,33 @@ export function ConstellationNodes({ hovered, focus, onHover, onClick }: Props) 
     }
   }, [hovered, focus, colors]);
 
-  // Per-node breathing scale + hover/focus boost. Phase offset so nodes
-  // pop at different times and the cluster feels alive.
+  // Per-node breathing scale + position-driven size. The size factor
+  // shrinks with the node's NDC distance from the centre of the camera
+  // frustum — the centred node (idle) or the focused node (post-zoom)
+  // reads as the visual hero, the rest fall off into the background.
+  // The pulse keeps the cluster alive even when scaled small.
   useFrame((state) => {
     const t = state.clock.elapsedTime;
+    const { camera } = state;
     for (let i = 0; i < spriteRefs.current.length; i++) {
       const sprite = spriteRefs.current[i];
       if (!sprite) continue;
+      // Project the sprite's world position into NDC ([-1, 1] on both
+      // axes when on screen). The Z component is the depth — positive
+      // means the node is behind the camera's near plane.
+      TMP_VEC.copy(sprite.position);
+      TMP_VEC.project(camera);
+      const ndcDist = Math.hypot(TMP_VEC.x, TMP_VEC.y);
+      // Smoothstep falloff: 1.0 at the centre, 0.32 at the edge.
+      const sizeFactor =
+        1 - smoothstep(NEAR_NDC, FAR_NDC, ndcDist) * (1 - SIZE_AT_FAR);
       const levelScale = 0.88 + (NODES[i]!.level / 100) * 0.2; // smaller range, level still visible
       const pulse = 1 + Math.sin(t * PULSE_HZ * Math.PI * 2 + i * 0.6) * PULSE_AMP;
       const boost =
         hovered === i || focus?.index === i
           ? HOVER_BOOST
           : 1;
-      const k = SPRITE_BASE * levelScale * pulse * boost;
+      const k = SPRITE_BASE * levelScale * pulse * boost * sizeFactor;
       sprite.scale.set(k, k, 1);
     }
   });

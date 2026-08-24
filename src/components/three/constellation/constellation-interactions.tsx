@@ -10,12 +10,13 @@ const IDLE_RESUME_MS = 1500;
 const DRAG_SENSITIVITY = 0.006;
 const CLICK_MOVE_THRESHOLD_PX = 4;
 const CLICK_DURATION_THRESHOLD_MS = 400;
-// Camera radius (distance from origin). Pulled in from the previous
-// build so the cluster fills more of the viewport — the user noted the
-// structure felt "too small" at the wider IDLE radius. FOCUSED_RADIUS
-// is the closest the camera gets when a node is selected.
-const FOCUSED_RADIUS = 4.2;
-const IDLE_RADIUS = 6.0;
+// Camera radius (distance from origin). Pulled back from the previous
+// build so the WHOLE cluster fits the visible column without the
+// peripheral icons being clipped at the right edge — the user has
+// asked repeatedly for nothing to be cut off. FOCUSED_RADIUS keeps
+// the focused node visually prominent when selected.
+const FOCUSED_RADIUS = 5.5;
+const IDLE_RADIUS = 8.5;
 // Threshold to consider the focus-zoom "settled". Once the camera is
 // within this delta of its target spherical, we move the panel from
 // the click point to the focused node's projected center.
