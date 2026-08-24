@@ -24,6 +24,11 @@ export function ConstellationScene() {
   // which is itself offset from the viewport origin (it sits in the hero's
   // right column, not at (0,0)).
   const [clickPos, setClickPos] = useState<{ x: number; y: number } | null>(null);
+  // Smart-flip: if the click is in the upper portion of the viewport,
+  // render the panel BELOW the click instead of above so the user can
+  // read it without the panel running off the top of the screen. The
+  // panel still overflows freely — flip just makes it more often useful.
+  const [placeBelow, setPlaceBelow] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   const handleJumpToSkills = useCallback((group: Skill["group"]) => {
@@ -69,8 +74,14 @@ export function ConstellationScene() {
             const rect = wrapperRef.current?.getBoundingClientRect();
             if (rect) {
               setClickPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+              // Smart-flip: if the click is in the upper 45% of the viewport,
+              // anchor the panel BELOW the click (18px gap) so the panel
+              // doesn't run off the top. Below that threshold, anchor ABOVE.
+              const vh = window.innerHeight || document.documentElement.clientHeight;
+              setPlaceBelow(e.clientY < vh * 0.45);
             } else {
               setClickPos({ x: e.clientX, y: e.clientY });
+              setPlaceBelow(e.clientY < (window.innerHeight || 800) * 0.45);
             }
           }}
         />
@@ -93,10 +104,13 @@ export function ConstellationScene() {
         )}
         style={{ zIndex: 5 }}
       />
-      {/* DOM side panel — positioned at the click point, sizes to content */}
+      {/* DOM side panel — positioned at the click point, sizes to content.
+          placeBelow flips the anchor above/below based on the click Y so
+          the panel doesn't always run off the top of the screen. */}
       <ConstellationPanel
         focus={focus}
         position={clickPos}
+        placeBelow={placeBelow}
         onClose={() => setFocus(null)}
         onJumpToSkills={handleJumpToSkills}
       />

@@ -11,15 +11,19 @@ import { getBrandIcon } from "./brand-icons";
 
 type Props = {
   focus: FocusState;
-  /** Projected screen position of the focused node (CSS px from the
-   *  Canvas top-left). The panel anchors at this point and sizes to its
-   *  content. When null the panel is not rendered. */
+  /** Click point in scene-wrapper coords (px from the wrapper's top-left).
+   *  When null the panel is not rendered. */
   position: { x: number; y: number } | null;
+  /** If true, anchor the panel BELOW the click (top of panel ≈ click y + 18px).
+   *  If false, anchor ABOVE (bottom of panel ≈ click y - 18px). The scene
+   *  picks this based on the click's viewport Y so the panel rarely runs
+   *  off the top of the screen. */
+  placeBelow?: boolean;
   onClose: () => void;
   onJumpToSkills: (group: Skill["group"]) => void;
 };
 
-export function ConstellationPanel({ focus, position, onClose, onJumpToSkills }: Props) {
+export function ConstellationPanel({ focus, position, placeBelow, onClose, onJumpToSkills }: Props) {
   if (!focus) return null;
   const node = NODES[focus.index];
   if (!node) return null;
@@ -40,10 +44,13 @@ export function ConstellationPanel({ focus, position, onClose, onJumpToSkills }:
       style={{
         left: position ? `${position.x}px` : "50%",
         top: position ? `${position.y}px` : "50%",
-        // Center the card on the click point, then nudge up so the focused
-        // node stays just below the panel rather than behind it.
+        // Anchor: click point is either the panel's BOTTOM (above) or
+        // the panel's TOP (below) with an 18px gap. When `position` is
+        // null, center the panel.
         transform: position
-          ? "translate(-50%, calc(-100% - 18px))"
+          ? placeBelow
+            ? "translate(-50%, 18px)"
+            : "translate(-50%, calc(-100% - 18px))"
           : "translate(-50%, -50%)",
       }}
     >
