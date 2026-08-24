@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { cn } from "@/lib/utils";
 import { ConstellationNodes } from "./constellation-nodes";
@@ -16,10 +16,15 @@ export function ConstellationScene() {
   // component reads `hovered` as input and writes `focus` (via onFocusChange).
   const [hovered, setHovered] = useState<number | null>(null);
   const [focus, setFocus] = useState<FocusState>(null);
-  // Screen-space position captured at click time. The panel anchors here
-  // — using the click position directly (not a re-projection) keeps the
-  // panel stable while the camera radius lerps from IDLE to FOCUSED.
+  // Click position relative to the scene wrapper, captured at click time.
+  // The panel anchors here — using the click point directly (not a
+  // re-projection) keeps the panel stable while the camera radius lerps
+  // from IDLE to FOCUSED. Relative coords (not viewport `clientX/Y`) are
+  // required because the panel is `position: absolute` inside this wrapper,
+  // which is itself offset from the viewport origin (it sits in the hero's
+  // right column, not at (0,0)).
   const [clickPos, setClickPos] = useState<{ x: number; y: number } | null>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
 
   const handleJumpToSkills = useCallback((group: Skill["group"]) => {
     setFocus(null);
@@ -43,7 +48,7 @@ export function ConstellationScene() {
   }, [focus]);
 
   return (
-    <div className="absolute inset-0 w-full h-full">
+    <div ref={wrapperRef} className="absolute inset-0 w-full h-full">
       <Canvas
         camera={{ position: [0, 0.4, 6.5], fov: 55 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
@@ -57,10 +62,16 @@ export function ConstellationScene() {
           onHover={setHovered}
           onClick={(i, e) => {
             setFocus({ index: i });
-            // e.clientX/Y is the actual click point in viewport coords.
-            // Canvas-relative offset isn't needed because the scene wrapper
-            // is `absolute inset-0` of its parent (no offset).
-            setClickPos({ x: e.clientX, y: e.clientY });
+            // Convert viewport coords (clientX/Y) to coords relative to the
+            // scene wrapper. The panel is absolutely positioned inside this
+            // wrapper, so it needs the wrapper-relative point — not the
+            // raw viewport point — to land at the click location.
+            const rect = wrapperRef.current?.getBoundingClientRect();
+            if (rect) {
+              setClickPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+            } else {
+              setClickPos({ x: e.clientX, y: e.clientY });
+            }
           }}
         />
         <ConstellationInteractions
