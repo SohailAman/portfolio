@@ -10,10 +10,12 @@ const IDLE_RESUME_MS = 1500;
 const DRAG_SENSITIVITY = 0.006;
 const CLICK_MOVE_THRESHOLD_PX = 4;
 const CLICK_DURATION_THRESHOLD_MS = 400;
-// Camera radius (distance from origin). Closer than before — the constellation
-// should feel present in the hero, not tucked in the corner.
-const FOCUSED_RADIUS = 4.5;
-const IDLE_RADIUS = 6.5;
+// Camera radius (distance from origin). Closer than the previous build so
+// the big logo cards feel present and clickable. The hero allows the
+// constellation to overflow into the text column, so we don't have to
+// keep the whole cluster inside the right-hand canvas frame.
+const FOCUSED_RADIUS = 3.6;
+const IDLE_RADIUS = 5.0;
 
 const TMP_VEC = new THREE.Vector3();
 

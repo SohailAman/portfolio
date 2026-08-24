@@ -4,11 +4,11 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import {
-  abbreviate,
-  CONSTELLATION_GROUP_COLOR,
+  brandColorFor,
   NODES,
   type FocusState,
 } from "./constellation-types";
+import { getBrandIcon } from "./brand-icons";
 
 type Props = {
   hovered: number | null;
@@ -21,75 +21,114 @@ type Props = {
   onClick: (i: number, e: { clientX: number; clientY: number }) => void;
 };
 
-// Bigger base scale — readable at the closer camera distance (IDLE_RADIUS=6.5).
-const SPRITE_BASE_W = 0.7;
-const SPRITE_BASE_H = 0.35;
-const HOVER_BOOST = 1.25;
-// Per-node pulse amplitude: 0.88 → 1.12. Larger so each node visibly
-// "breathes" through the auto-rotation and pulls the eye toward it.
-const PULSE_AMP = 0.12;
-const TMP_GROUP_COLOR = new THREE.Color();
+// Card geometry: square, scaled by the node's skill level.
+const SPRITE_BASE = 1.0;        // base size at level 100
+const HOVER_BOOST = 1.18;       // grow on hover/focus
+// Per-node breathing scale — visible "pop" so users know these are
+// clickable. Phased so the cluster never breathes in unison.
+const PULSE_AMP = 0.06;
+const PULSE_HZ = 0.55;
+const TMP_COLOR = new THREE.Color();
 
 /**
- * Build a CanvasTexture for one skill label: a rounded-rect "card" with a
- * soft radial fill (reads as a frosted/blurred backdrop) and a subtle border,
- * then the abbreviation drawn in white on top. The material color multiplies
- * the texture, so the actual rendered color is `material.color` — letting us
- * shift every card to white at rest and the group color only on hover/focus
- * without re-baking any textures.
+ * Bake a single node's card into a CanvasTexture:
+ *   ┌────────────────────┐
+ *   │                    │
+ *   │     [LOGO]         │   ← brand SVG, ~50% of card area
+ *   │                    │
+ *   │   · skill name ·   │   ← small text tag
+ *   └────────────────────┘
+ *
+ * The logo is drawn from a real 24x24 Simple-Icon path (CC0) using Path2D
+ * so the silhouette is what the brand looks like — not an abbreviation.
+ * The text tag is the skill's actual name so the node is unambiguous at
+ * a glance. The whole card uses a frosted radial-gradient fill + soft
+ * border so the underlying edge lines don't clash with the surface.
  */
-function makeLabelTexture(text: string): THREE.CanvasTexture {
+function makeLabelTexture(name: string, slug: string | undefined): THREE.CanvasTexture {
+  const W = 384;
+  const H = 384;
   const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 128;
+  canvas.width = W;
+  canvas.height = H;
   const ctx = canvas.getContext("2d");
   if (!ctx) {
     throw new Error("2D canvas context unavailable");
   }
 
-  const pad = 10;
+  // ── Rounded card outline (frosted glass) ─────────────────────
+  const pad = 14;
   const x = pad;
   const y = pad;
-  const w = canvas.width - 2 * pad;
-  const h = canvas.height - 2 * pad;
-  const radius = 24;
+  const w = W - 2 * pad;
+  const h = H - 2 * pad;
+  const radius = 56;
 
-  // Rounded-rect path
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.arcTo(x + w, y, x + w, y + radius, radius);
-  ctx.arcTo(x + w, y + h, x + w - radius, y + h, radius);
-  ctx.arcTo(x, y + h, x, y + h - radius, radius);
-  ctx.arcTo(x, y, x + radius, y, radius);
-  ctx.closePath();
+  function clipCard(c: CanvasRenderingContext2D) {
+    c.beginPath();
+    c.moveTo(x + radius, y);
+    c.arcTo(x + w, y, x + w, y + radius, radius);
+    c.arcTo(x + w, y + h, x + w - radius, y + h, radius);
+    c.arcTo(x, y + h, x, y + h - radius, radius);
+    c.arcTo(x, y, x + radius, y, radius);
+    c.closePath();
+  }
 
-  // Soft radial fill — darker in the center, fading toward the edge.
-  // Simulates a frosted/blurred backdrop so the text is always readable
-  // even when edges/lines pass behind the card.
-  const grad = ctx.createRadialGradient(
-    canvas.width / 2,
-    canvas.height / 2,
-    0,
-    canvas.width / 2,
-    canvas.height / 2,
-    canvas.width / 2,
-  );
-  grad.addColorStop(0, "rgba(15, 22, 42, 0.88)");
+  clipCard(ctx);
+  const grad = ctx.createRadialGradient(W / 2, H * 0.42, 0, W / 2, H / 2, W * 0.62);
+  grad.addColorStop(0, "rgba(28, 36, 60, 0.92)");
   grad.addColorStop(1, "rgba(8, 12, 24, 0.55)");
   ctx.fillStyle = grad;
   ctx.fill();
 
-  // Subtle border
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
-  ctx.lineWidth = 1.5;
+  // Border
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+  ctx.lineWidth = 2;
   ctx.stroke();
 
-  // Text
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "600 64px ui-sans-serif, -apple-system, system-ui, sans-serif";
+  // ── Brand logo (centered, upper area) ───────────────────────
+  const icon = slug ? getBrandIcon(slug) : null;
+  const LOGO_AREA_TOP = y + 50;
+  const LOGO_AREA_BOTTOM = y + h - 90; // leave room for the text tag
+  const LOGO_AREA_HEIGHT = LOGO_AREA_BOTTOM - LOGO_AREA_TOP;
+  const LOGO_SIZE = Math.min(LOGO_AREA_HEIGHT, 150);
+
+  if (icon) {
+    // White silhouette at rest; the spriteMaterial.color multiplies the
+    // texture, so on focus we tint the WHOLE card (bg + logo) to the
+    // brand color, then re-bake a focused card with white logo on top.
+    // For the at-rest bake we just draw the path in white.
+    const path2d = new Path2D(icon.d);
+    ctx.save();
+    // Translate to card center, scale 24x24 viewBox to LOGO_SIZE
+    ctx.translate(W / 2 - LOGO_SIZE / 2, LOGO_AREA_TOP + LOGO_AREA_HEIGHT / 2 - LOGO_SIZE / 2);
+    ctx.scale(LOGO_SIZE / 24, LOGO_SIZE / 24);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill(path2d);
+    ctx.restore();
+  } else {
+    // No icon — show the first letter as a graceful fallback.
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.font = "700 96px ui-sans-serif, -apple-system, system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(name.charAt(0).toUpperCase(), W / 2, LOGO_AREA_TOP + LOGO_AREA_HEIGHT / 2);
+  }
+
+  // ── Name tag (small, under the logo) ────────────────────────
+  ctx.fillStyle = "rgba(255,255,255,0.92)";
+  ctx.font = "600 24px ui-sans-serif, -apple-system, system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+  // Trim long names (e.g. "Bootstrap / RB" → "Bootstrap")
+  const tag = name.length > 14 ? `${name.slice(0, 13)}…` : name;
+  ctx.fillText(tag, W / 2, y + h - 50);
+
+  // Small dot accent above the tag — reads as a "•" separator
+  ctx.fillStyle = "rgba(255,255,255,0.35)";
+  ctx.beginPath();
+  ctx.arc(W / 2, y + h - 84, 3, 0, Math.PI * 2);
+  ctx.fill();
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -99,11 +138,15 @@ function makeLabelTexture(text: string): THREE.CanvasTexture {
 }
 
 export function ConstellationNodes({ hovered, focus, onHover, onClick }: Props) {
-  // One texture per node, generated once.
+  // One texture per node, generated once. Logos are baked in white at
+  // rest; the spriteMaterial.color tints the whole card on hover/focus.
   const textures = useMemo(
-    () => NODES.map((n) => makeLabelTexture(abbreviate(n.name))),
+    () => NODES.map((n) => makeLabelTexture(n.name, n.slug)),
     [],
   );
+
+  // Pre-compute per-node brand color so we don't re-parse on every frame.
+  const colors = useMemo(() => NODES.map(brandColorFor), []);
 
   const matRefs = useRef<(THREE.SpriteMaterial | null)[]>([]);
   const spriteRefs = useRef<(THREE.Sprite | null)[]>([]);
@@ -120,38 +163,45 @@ export function ConstellationNodes({ hovered, focus, onHover, onClick }: Props) 
     for (let i = 0; i < NODES.length; i++) {
       const mat = matRefs.current[i];
       if (!mat) continue;
-      const groupHex = CONSTELLATION_GROUP_COLOR[NODES[i]!.group];
-      TMP_GROUP_COLOR.set(groupHex);
+      const colorHex = colors[i] ?? "#ffffff";
+      TMP_COLOR.set(colorHex);
       if (focus !== null) {
         if (focus.index === i) {
-          mat.color.copy(TMP_GROUP_COLOR);
+          // Focused node: tinted to brand color at full opacity. The
+          // white logo + dark glass multiplies through, producing a
+          // bright "spotlight" effect.
+          mat.color.copy(TMP_COLOR);
           mat.opacity = 1;
         } else {
+          // Everything else: muted to near-white at 0.2 opacity.
           mat.color.set(0xffffff);
-          mat.opacity = 0.22;
+          mat.opacity = 0.2;
         }
       } else if (hovered === i) {
-        mat.color.copy(TMP_GROUP_COLOR);
+        mat.color.copy(TMP_COLOR);
         mat.opacity = 1;
       } else {
         mat.color.set(0xffffff);
-        mat.opacity = 0.85;
+        mat.opacity = 0.88;
       }
     }
-  }, [hovered, focus]);
+  }, [hovered, focus, colors]);
 
-  // Per-node breathing scale — phase offset so nodes pop at different
-  // times as the constellation auto-rotates. Hovered or focused nodes
-  // get an additional 1.25x boost so they read as "the one to click".
+  // Per-node breathing scale + hover/focus boost. Phase offset so nodes
+  // pop at different times and the cluster feels alive.
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     for (let i = 0; i < spriteRefs.current.length; i++) {
       const sprite = spriteRefs.current[i];
       if (!sprite) continue;
-      const pulse = 1 + Math.sin(t * 1.0 + i * 0.5) * PULSE_AMP;
-      const boost = hovered === i || focus?.index === i ? HOVER_BOOST : 1;
-      const k = pulse * boost;
-      sprite.scale.set(SPRITE_BASE_W * k, SPRITE_BASE_H * k, 1);
+      const levelScale = 0.85 + (NODES[i]!.level / 100) * 0.25; // bigger for higher level
+      const pulse = 1 + Math.sin(t * PULSE_HZ * Math.PI * 2 + i * 0.6) * PULSE_AMP;
+      const boost =
+        hovered === i || focus?.index === i
+          ? HOVER_BOOST
+          : 1;
+      const k = SPRITE_BASE * levelScale * pulse * boost;
+      sprite.scale.set(k, k, 1);
     }
   });
 
@@ -164,7 +214,7 @@ export function ConstellationNodes({ hovered, focus, onHover, onClick }: Props) 
             spriteRefs.current[i] = s;
           }}
           position={node.position}
-          scale={[SPRITE_BASE_W, SPRITE_BASE_H, 1]}
+          scale={[SPRITE_BASE, SPRITE_BASE, 1]}
           onPointerMove={(e) => {
             e.stopPropagation();
             onHover(i);
@@ -185,7 +235,7 @@ export function ConstellationNodes({ hovered, focus, onHover, onClick }: Props) 
             map={textures[i]}
             transparent
             depthWrite={false}
-            opacity={0.85}
+            opacity={0.88}
           />
         </sprite>
       ))}

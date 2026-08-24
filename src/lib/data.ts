@@ -25,73 +25,62 @@ export const STATS: Stat[] = [
 
 // ─────────────────────────────────────────────────────────────
 // Skills
-// Order: PRIMARY (TS, JS, Next, React, Node) → frameworks → styling → backend →
-//        tooling → design → motion → MARKUP (HTML, CSS at the bottom).
-// `level` is professional-use years + project breadth, not a self-rating.
+// Curated to FE / BE / web / mobile / Electron. Each entry has a `slug`
+// pointing at the brand logo used by the 3D constellation (see
+// `components/three/constellation/brand-icons.ts`). Order: PRIMARY at the
+// top, MARKUP at the bottom — same seniority ladder as before.
 // ─────────────────────────────────────────────────────────────
 
 export const SKILLS: Skill[] = [
   // ── PRIMARY (top of the stack) ──────────────────────────────
-  { name: "TypeScript", level: 95, group: "primary", note: "default on every project" },
-  { name: "JavaScript", level: 96, group: "primary", note: "since ES5 days" },
-  { name: "Next.js",    level: 93, group: "primary", note: "App Router · RSC · SSR" },
-  { name: "React",      level: 96, group: "primary", note: "hooks, suspense, concurrent" },
-  { name: "Node.js",    level: 84, group: "primary", note: "APIs & tooling" },
+  { name: "TypeScript", level: 95, group: "primary", note: "default on every project",         slug: "typescript" },
+  { name: "JavaScript", level: 96, group: "primary", note: "since ES5 days",                   slug: "javascript" },
+  { name: "Next.js",    level: 93, group: "primary", note: "App Router · RSC · SSR",            slug: "nextdotjs" },
+  { name: "React",      level: 96, group: "primary", note: "hooks, suspense, concurrent",      slug: "react" },
+  { name: "Node.js",    level: 84, group: "primary", note: "APIs & tooling",                   slug: "nodedotjs" },
 
   // ── FRAMEWORKS & STATE ──────────────────────────────────────
-  { name: "Redux Toolkit",    level: 90, group: "frameworks" },
-  { name: "Zustand",          level: 86, group: "frameworks" },
-  { name: "TanStack Query",   level: 88, group: "frameworks" },
-  { name: "React Hook Form",  level: 88, group: "frameworks" },
-  { name: "React Router",     level: 85, group: "frameworks" },
-  { name: "Express",          level: 80, group: "frameworks" },
-  { name: "tRPC",             level: 80, group: "frameworks" },
+  { name: "React Native",     level: 78, group: "frameworks", note: "iOS · Android via Expo",   slug: "reactnative" },
+  { name: "Zustand",          level: 86, group: "frameworks",                                slug: "zustand" },
+  { name: "TanStack Query",   level: 88, group: "frameworks", note: "data-fetching & cache",   slug: "reactquery" },
+  { name: "React Hook Form",  level: 88, group: "frameworks", note: "performant forms",        slug: "reacthookform" },
+  { name: "tRPC",             level: 80, group: "frameworks", note: "end-to-end typesafe APIs",slug: "trpc" },
 
   // ── STYLING & UI ───────────────────────────────────────────
-  { name: "Tailwind CSS",     level: 97, group: "styling" },
-  { name: "shadcn/ui",        level: 90, group: "styling" },
-  { name: "Material UI",      level: 86, group: "styling" },
-  { name: "Bootstrap / RB",   level: 92, group: "styling" },
-  { name: "Framer Motion",    level: 84, group: "styling" },
+  { name: "Tailwind CSS",     level: 97, group: "styling",   note: "utility-first",            slug: "tailwindcss" },
+  { name: "shadcn/ui",        level: 90, group: "styling",   note: "Radix + Tailwind",         slug: "shadcnui" },
+  { name: "Material UI",      level: 86, group: "styling",                                  slug: "mui" },
+  { name: "Bootstrap / RB",   level: 92, group: "styling",   note: "shipped many RB sites",   slug: "bootstrap" },
+  { name: "Framer Motion",    level: 84, group: "styling",   note: "declarative motion",      slug: "framer" },
 
   // ── BACKEND & DATA ─────────────────────────────────────────
-  { name: "REST APIs",  level: 90, group: "backend" },
-  { name: "GraphQL",    level: 78, group: "backend" },
-  { name: "PostgreSQL", level: 78, group: "backend" },
-  { name: "MongoDB",    level: 80, group: "backend" },
-  { name: "Supabase",   level: 82, group: "backend" },
-  { name: "Firebase",   level: 84, group: "backend" },
+  { name: "GraphQL",    level: 78, group: "backend",  slug: "graphql" },
+  { name: "PostgreSQL", level: 78, group: "backend",  slug: "postgresql" },
+  { name: "Supabase",   level: 82, group: "backend",  note: "auth + pg + realtime", slug: "supabase" },
+  { name: "Firebase",   level: 84, group: "backend",  slug: "firebase" },
 
   // ── TOOLING ────────────────────────────────────────────────
-  { name: "Vite",            level: 90, group: "tooling" },
-  { name: "Turbopack",       level: 84, group: "tooling" },
-  { name: "Webpack",         level: 78, group: "tooling" },
-  { name: "Git",             level: 92, group: "tooling" },
-  { name: "GitHub Actions",  level: 82, group: "tooling" },
-  { name: "Vercel",          level: 92, group: "tooling" },
-  { name: "Netlify",         level: 88, group: "tooling" },
-  { name: "Jest",            level: 84, group: "tooling" },
-  { name: "Playwright",      level: 78, group: "tooling" },
-  { name: "PWA",             level: 92, group: "tooling" },
-  { name: "Electron",        level: 88, group: "tooling" },
-  { name: "React Native",    level: 72, group: "tooling" },
-
-  // ── DESIGN ─────────────────────────────────────────────────
-  { name: "Figma",        level: 86, group: "design" },
-  { name: "Adobe XD",     level: 78, group: "design" },
-  { name: "Photoshop",    level: 70, group: "design" },
+  { name: "Vite",            level: 90, group: "tooling", note: "instant dev server",     slug: "vite" },
+  { name: "Git",             level: 92, group: "tooling",                                slug: "git" },
+  { name: "GitHub Actions",  level: 82, group: "tooling", note: "CI/CD pipelines",       slug: "githubactions" },
+  { name: "Vercel",          level: 92, group: "tooling", note: "deploy + edge",          slug: "vercel" },
+  { name: "Jest",            level: 84, group: "tooling",                                slug: "jest" },
+  { name: "Playwright",      level: 78, group: "tooling", note: "E2E browser tests",      slug: "playwright" },
+  { name: "Electron",        level: 88, group: "tooling", note: "cross-platform desktop", slug: "electron" },
+  { name: "PWA",             level: 92, group: "tooling", note: "installable web apps",   slug: "pwa" },
 
   // ── MOTION / 3D ────────────────────────────────────────────
-  { name: "GSAP",         level: 84, group: "motion" },
-  { name: "Lottie",       level: 86, group: "motion" },
-  { name: "Three.js",     level: 82, group: "motion" },
-  { name: "R3F",          level: 80, group: "motion" },
-  { name: "WebGL / GLSL", level: 72, group: "motion" },
+  { name: "Three.js",     level: 82, group: "motion", note: "WebGL scenes",          slug: "threedotjs" },
+  { name: "R3F",          level: 80, group: "motion", note: "declarative Three.js",  slug: "react" },
+  { name: "WebGL / GLSL", level: 72, group: "motion", note: "shaders & pipelines",   slug: "webgl" },
+  { name: "GSAP",         level: 84, group: "motion", note: "timeline tweens",       slug: "gsap" },
+
+  // ── DESIGN ─────────────────────────────────────────────────
+  { name: "Figma",        level: 86, group: "design", note: "design hand-off",       slug: "figma" },
 
   // ── MARKUP (basics — last) ─────────────────────────────────
-  { name: "HTML5",        level: 98, group: "markup" },
-  { name: "CSS3 / SCSS",  level: 96, group: "markup" },
-  { name: "SVG",          level: 90, group: "markup" },
+  { name: "HTML5",        level: 98, group: "markup", slug: "html5" },
+  { name: "CSS3 / SCSS",  level: 96, group: "markup", slug: "css" },
 ];
 
 // ─────────────────────────────────────────────────────────────
@@ -515,96 +504,91 @@ export const CONTACT: ContactInfo = {
 
 // ─────────────────────────────────────────────────────────────
 // Constellation hero — skill-to-skill relationships.
-// Real, opinionated connections. ~60 edges. Undirected.
+// Real, opinionated connections. Undirected. References must match a
+// `name` in SKILLS above (unknowns are silently dropped by the
+// constellation builder — see `constellation-types.ts`).
 // ─────────────────────────────────────────────────────────────
 
 export const SKILL_CONNECTIONS: ReadonlyArray<readonly [string, string]> = [
-  // primary stack
+  // primary stack — the spine
   ["TypeScript", "React"],
   ["TypeScript", "Next.js"],
   ["TypeScript", "Node.js"],
   ["TypeScript", "JavaScript"],
+  ["TypeScript", "Vite"],
+  ["TypeScript", "Electron"],
   ["JavaScript", "React"],
   ["JavaScript", "Node.js"],
   ["React", "Next.js"],
-  ["React", "Redux Toolkit"],
   ["React", "Zustand"],
   ["React", "TanStack Query"],
   ["React", "React Hook Form"],
   ["React", "React Native"],
+  ["React", "Material UI"],
+  ["React", "Electron"],
+  ["React", "PWA"],
+  ["React", "Three.js"],
   ["Next.js", "Vercel"],
-  ["Next.js", "Turbopack"],
   ["Next.js", "tRPC"],
-  // frameworks
-  ["Redux Toolkit", "Zustand"],
-  ["React Router", "React"],
-  ["Express", "Node.js"],
-  ["Express", "tRPC"],
+  ["Next.js", "PostgreSQL"],
+  ["Node.js", "tRPC"],
+
+  // frameworks & state
+  ["Zustand", "TanStack Query"],
+  ["tRPC", "TanStack Query"],
+  ["tRPC", "GraphQL"],
+
   // styling
   ["Tailwind CSS", "shadcn/ui"],
   ["Tailwind CSS", "Framer Motion"],
   ["Tailwind CSS", "CSS3 / SCSS"],
+  ["Tailwind CSS", "Bootstrap / RB"],
   ["shadcn/ui", "Framer Motion"],
-  ["Material UI", "React"],
-  ["Bootstrap / RB", "CSS3 / SCSS"],
-  // backend
-  ["PostgreSQL", "Prisma"],
+  ["shadcn/ui", "Figma"],
+
+  // backend & data
   ["PostgreSQL", "Supabase"],
-  ["MongoDB", "Supabase"],
   ["Supabase", "Firebase"],
-  ["REST APIs", "tRPC"],
-  ["REST APIs", "GraphQL"],
-  ["Redis", "Node.js"],
+  ["Supabase", "GraphQL"],
+
   // tooling
-  ["Vite", "TypeScript"],
   ["Vite", "React"],
-  ["Webpack", "Vite"],
   ["Git", "GitHub Actions"],
   ["GitHub Actions", "Vercel"],
-  ["Vercel", "Netlify"],
   ["Jest", "Playwright"],
-  ["Docker", "Vercel"],
-  ["PWA", "Service Worker"],
-  ["Electron", "React"],
-  ["React Native", "Expo"],
-  // design
-  ["Figma", "Tailwind CSS"],
-  ["Figma", "Adobe XD"],
-  ["Adobe XD", "Photoshop"],
-  // motion
-  ["GSAP", "Framer Motion"],
-  ["Lottie", "Framer Motion"],
+  ["PWA", "HTML5"],
+
+  // motion / 3D
   ["Three.js", "R3F"],
   ["R3F", "WebGL / GLSL"],
-  ["WebGL / GLSL", "Three.js"],
+  ["GSAP", "Framer Motion"],
+
+  // design
+  ["Figma", "Tailwind CSS"],
+
   // markup
   ["HTML5", "CSS3 / SCSS"],
-  ["HTML5", "SVG"],
-  ["CSS3 / SCSS", "SVG"],
-  ["HTML5", "Bootstrap / RB"],
-  // cross-category
-  ["TypeScript", "Electron"],
-  ["React", "Three.js"],
-  ["Next.js", "PostgreSQL"],
-  ["Vite", "Storybook"],
-  ["Figma", "Storybook"],
+  ["HTML5", "React"],
+  ["CSS3 / SCSS", "Framer Motion"],
 ];
 
 export type ConstellationNode = {
   name: string;
   group: Skill["group"];
   level: number;
+  /** Skill slug — used by the constellation to look up the brand icon. */
+  slug?: string;
   position: [number, number, number];
 };
 
 const RADIUS_BANDS: Record<Skill["group"], [number, number]> = {
   primary:    [0.5, 1.2],
-  frameworks: [1.5, 2.2],
-  styling:    [2.2, 2.8],
-  backend:    [2.0, 2.7],
-  tooling:    [2.4, 3.0],
-  design:     [2.6, 3.2],
-  motion:     [2.5, 3.1],
+  frameworks: [1.6, 2.2],
+  styling:    [2.0, 2.6],
+  backend:    [2.4, 3.0],
+  tooling:    [2.6, 3.2],
+  design:     [2.8, 3.4],
+  motion:     [2.7, 3.3],
   markup:     [3.0, 3.5],
 };
 
@@ -621,6 +605,7 @@ export function buildConstellationLayout(): ConstellationNode[] {
       name: s.name,
       group: s.group,
       level: s.level,
+      slug: s.slug,
       position: [
         r * Math.sin(phi) * Math.cos(theta),
         r * Math.sin(phi) * Math.sin(theta),

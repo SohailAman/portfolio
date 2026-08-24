@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SKILLS, PROJECTS } from "@/lib/data";
 import type { Skill } from "@/types";
-import { CONSTELLATION_GROUP_COLOR, NODES, type FocusState } from "./constellation-types";
+import { brandColorFor, NODES, type FocusState } from "./constellation-types";
+import { getBrandIcon } from "./brand-icons";
 
 type Props = {
   focus: FocusState;
@@ -24,7 +25,8 @@ export function ConstellationPanel({ focus, position, onClose, onJumpToSkills }:
   if (!node) return null;
   const skill = SKILLS.find((s) => s.name === node.name);
   if (!skill) return null;
-  const color = CONSTELLATION_GROUP_COLOR[skill.group];
+  const color = brandColorFor(node);
+  const icon = node.slug ? getBrandIcon(node.slug) : null;
 
   // Best-effort match: projects whose tags include the skill name.
   const related = PROJECTS.filter((p) => p.tags.includes(skill.name)).slice(0, 3);
@@ -62,9 +64,23 @@ export function ConstellationPanel({ focus, position, onClose, onJumpToSkills }:
                 {skill.group}
               </span>
             </div>
-            <h3 className="font-display font-medium text-white text-[22px] leading-tight">
-              {skill.name}
-            </h3>
+            <div className="flex items-center gap-2.5">
+              {icon && (
+                <svg
+                  viewBox="0 0 24 24"
+                  width={22}
+                  height={22}
+                  fill={color}
+                  aria-hidden
+                  style={{ flexShrink: 0 }}
+                >
+                  <path d={icon.d} />
+                </svg>
+              )}
+              <h3 className="font-display font-medium text-white text-[22px] leading-tight">
+                {skill.name}
+              </h3>
+            </div>
             <p className="font-mono text-[10px] text-white/40 mt-1">
               level {skill.level}/100 · {skill.note ?? "core tool"}
             </p>

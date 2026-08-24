@@ -4,11 +4,12 @@ import {
   SKILL_CONNECTIONS,
   type ConstellationNode,
 } from "@/lib/data";
+import { getBrandIcon } from "./brand-icons";
 
 /**
- * Group color per skill. These only show as the focused/hovered accent on a
- * node — at rest every node is white. Values are slightly desaturated from
- * the design spec's pure palette so they don't punch through the glass panel.
+ * Group color per skill. Used as the focused/hovered accent when a node has
+ * no brand-specific color (defensive fallback). Desaturated so it doesn't
+ * punch through the glass panel.
  */
 export const CONSTELLATION_GROUP_COLOR: Record<Skill["group"], string> = {
   primary:    "#6B82E8",
@@ -34,9 +35,8 @@ export const NAME_TO_INDEX: ReadonlyMap<string, number> = new Map(
 
 /**
  * Build edges from name-pairs to index-pairs. Unknown names are silently
- * dropped — the brief for Task 1 explicitly allowed this (e.g. "Service
- * Worker", "Prisma", "Redis", "Docker", "Expo", "Storybook" don't exist
- * in SKILLS).
+ * dropped — the brief for the constellation plan explicitly allowed this
+ * (e.g. connections to skills not in the curated list).
  */
 export const EDGES: ReadonlyArray<ConstellationEdge> = (() => {
   const out: ConstellationEdge[] = [];
@@ -57,62 +57,15 @@ export function sizeForLevel(level: number): number {
 export type FocusState = { index: number } | null;
 
 /**
- * Per-skill short text label used as the "logo" for each node.
- * Max 4 characters; targeted at glanceable recognition, not full wordmarks.
- * Keys must match `Skill.name` from `@/lib/data` exactly.
+ * Per-node brand color used to tint the card on hover/focus. Falls back to
+ * the group color when the skill has no brand-specific hex.
  */
-const SKILL_ABBREVIATIONS: Record<string, string> = {
-  "TypeScript":       "TS",
-  "JavaScript":       "JS",
-  "Next.js":          "Next",
-  "React":            "R",
-  "Node.js":          "Node",
-  "Redux Toolkit":    "RTK",
-  "Zustand":          "Zus",
-  "TanStack Query":   "TQ",
-  "React Hook Form":  "RHF",
-  "React Router":     "RR",
-  "Express":          "Xpr",
-  "tRPC":             "tRPC",
-  "Tailwind CSS":     "TW",
-  "shadcn/ui":        "sh",
-  "Material UI":      "MUI",
-  "Bootstrap / RB":   "Bs",
-  "Framer Motion":    "FM",
-  "REST APIs":        "API",
-  "GraphQL":          "GQL",
-  "PostgreSQL":       "PG",
-  "MongoDB":          "Mon",
-  "Supabase":         "Sup",
-  "Firebase":         "FB",
-  "Vite":             "Vite",
-  "Turbopack":        "Tb",
-  "Webpack":          "Wp",
-  "Git":              "Git",
-  "GitHub Actions":   "GH",
-  "Vercel":           "Vc",
-  "Netlify":          "Nf",
-  "Jest":             "Jst",
-  "Playwright":       "PW",
-  "PWA":              "PWA",
-  "Electron":         "Ele",
-  "React Native":     "RN",
-  "Figma":            "Fig",
-  "Adobe XD":         "XD",
-  "Photoshop":        "Ps",
-  "GSAP":             "GSAP",
-  "Lottie":           "Lt",
-  "Three.js":         "3js",
-  "R3F":              "R3F",
-  "WebGL / GLSL":     "GLSL",
-  "HTML5":            "HTML",
-  "CSS3 / SCSS":      "CSS",
-  "SVG":              "SVG",
-};
-
-/** Returns the short text label for a skill name. Falls back to the first
- *  three characters uppercased if no abbreviation is defined — defensive
- *  guard for any future skills added without updating the map. */
-export function abbreviate(name: string): string {
-  return SKILL_ABBREVIATIONS[name] ?? name.slice(0, 3).toUpperCase();
+export function brandColorFor(node: ConstellationNode): string {
+  const slug = node.slug;
+  if (slug) {
+    const icon = getBrandIcon(slug);
+    if (icon) return icon.color;
+  }
+  return CONSTELLATION_GROUP_COLOR[node.group];
 }
+
