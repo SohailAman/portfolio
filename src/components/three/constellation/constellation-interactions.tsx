@@ -10,12 +10,14 @@ const IDLE_RESUME_MS = 1500;
 const DRAG_SENSITIVITY = 0.006;
 const CLICK_MOVE_THRESHOLD_PX = 4;
 const CLICK_DURATION_THRESHOLD_MS = 400;
-// Camera radius (distance from origin). With the new 3-band layout
-// (outer band at radius 3.3) and a gentler size falloff, IDLE 7.0
-// keeps the whole cluster inside the right column without making
-// anything feel far. FOCUSED 4.6 brings the focused node in close.
-const FOCUSED_RADIUS = 4.6;
-const IDLE_RADIUS = 7.0;
+// Camera radius (distance from origin). With the 3-band layout (outer
+// band at radius 3.3) and a wide phi scatter, IDLE 9.0 puts the whole
+// cluster inside the right column without dwarfing the icons. The
+// previous IDLE 7.0 was making the front icons overlap because the
+// perspective foreshortening at that close distance was too aggressive.
+// FOCUSED 5.5 brings the focused node in close.
+const FOCUSED_RADIUS = 5.5;
+const IDLE_RADIUS = 9.0;
 // Threshold to consider the focus-zoom "settled". Once the camera is
 // within this delta of its target spherical, we move the panel from
 // the click point to the focused node's projected center.

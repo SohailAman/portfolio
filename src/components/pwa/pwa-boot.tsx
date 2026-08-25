@@ -3,13 +3,8 @@
 /**
  * PwaBoot — client-only top-level wrapper. Mounts:
  *   • the VibeDev preloader on first paint
+ *   • the PWA install prompt after the preloader dismisses
  *   • the service-worker registration (progressive enhancement)
- *
- * The PWA install prompt used to live here too, but the user does not
- * want a "Get the native app experience" pill in a developer portfolio
- * — a developer's portfolio is a website, not an app. The component
- * file is kept (unused) so the service-worker registration side of
- * `registerServiceWorker` is still called.
  *
  * Everything here is gated behind a `mounted` flag so SSR markup matches
  * the first client render exactly — no hydration warnings.
@@ -17,6 +12,7 @@
 
 import { useEffect, useState } from "react";
 import { Preloader } from "@/components/preloader/preloader";
+import { PwaInstallPrompt } from "./pwa-install-prompt";
 import { registerServiceWorker } from "@/lib/pwa";
 
 export function PwaBoot() {
@@ -33,6 +29,7 @@ export function PwaBoot() {
   return (
     <>
       {!preloaderDone && <Preloader onDone={() => setPreloaderDone(true)} />}
+      {preloaderDone && <PwaInstallPrompt />}
     </>
   );
 }

@@ -613,31 +613,30 @@ const BAND_BY_GROUP: Record<Skill["group"], "inner" | "middle" | "outer"> = {
   markup:     "outer",
 };
 
-// Per-band configuration. Radius in world units (camera IDLE=7,
-// FOCUSED=4.6). Phi in radians — each band sits at a slightly
-// different latitude so they don't all stack on the equator.
+// Per-band configuration. Radius in world units (camera IDLE=9,
+// FOCUSED=5.5). `phiMin` / `phiMax` give the band a HEIGHT RANGE in
+// radians — the previous build used a single `phi` value per band
+// (1.45 / 1.30 / 1.15 rad), which put every node in the band at
+// roughly the same latitude. That's what was producing the "rows" the
+// user saw. With wide phi ranges each band is a 3D shell of nodes
+// scattered across the full vertical extent.
 const BAND_CFG = {
-  inner:  { rMin: 0.5, rMax: 0.9, phi: 1.45, phiJitter: 0.18 },
-  middle: { rMin: 1.7, rMax: 2.4, phi: 1.30, phiJitter: 0.20 },
-  outer:  { rMin: 2.7, rMax: 3.3, phi: 1.15, phiJitter: 0.22 },
+  inner:  { rMin: 0.5, rMax: 0.9, phiMin: 0.35, phiMax: Math.PI - 0.35 },
+  middle: { rMin: 1.7, rMax: 2.4, phiMin: 0.30, phiMax: Math.PI - 0.30 },
+  outer:  { rMin: 2.7, rMax: 3.3, phiMin: 0.25, phiMax: Math.PI - 0.25 },
 } as const;
 
 /**
  * Deterministic 3D layout for the constellation — same on SSR + first CSR.
  *
- * The previous build used `seededRandom` for theta within each band,
- * which produced visual clusters and gaps. This version distributes
- * theta evenly per band with a small ±0.08 rad jitter, so the band
- * reads as an intentional ring rather than a random scatter.
- *
- * Higher-level skills sit a touch further from the centre within their
- * band (linear in the level), giving a subtle inner→outer gradient
- * without crossing bands.
+ * Theta is evenly distributed within each band (no more random-theta
+ * clusters). Phi is spread across the band's HEIGHT range so the
+ * nodes are scattered vertically, not stacked at one latitude. The
+ * higher-level skills sit a touch further from the centre within the
+ * band (linear in the level), giving a subtle inner→outer gradient.
  */
 export function buildConstellationLayout(): ConstellationNode[] {
   const rng = seededRandom(0xc0ffee);
-  // Bucket skills by band, preserving the SKILLS array order so the
-  // ring positions are stable across builds.
   const buckets: Record<keyof typeof BAND_CFG, Skill[]> = {
     inner:  [],
     middle: [],
@@ -652,20 +651,22 @@ export function buildConstellationLayout(): ConstellationNode[] {
     const skills = buckets[band];
     const cfg = BAND_CFG[band];
     const n = skills.length;
-    // Even angular spacing per band, with a deterministic ±0.08 rad
-    // jitter so the ring doesn't look like a perfect grid.
     for (let i = 0; i < n; i++) {
       const s = skills[i]!;
+      // Even theta with a small deterministic jitter.
       const thetaBase = (i / n) * Math.PI * 2;
       const thetaJitter = (rng() - 0.5) * 0.16;
       const theta = thetaBase + thetaJitter;
+      // Even phi across the band's full vertical range, with the same
+      // jitter style. This is what scatters the band in 3D — no
+      // single-latitude "rows" anymore.
+      const phiBase = cfg.phiMin + (i / n) * (cfg.phiMax - cfg.phiMin);
+      const phiJitter = (rng() - 0.5) * 0.20;
+      const phi = Math.max(0.15, Math.min(Math.PI - 0.15, phiBase + phiJitter));
       // Subtle radius offset from level (higher → a touch further out
       // within the band).
-      const tLevel = (s.level - 70) / 30; // 70→0, 100→1
+      const tLevel = (s.level - 70) / 30;
       const r = cfg.rMin + Math.max(0, Math.min(1, tLevel)) * (cfg.rMax - cfg.rMin);
-      // Phi offset per band keeps the three rings at different latitudes
-      // so they don't collapse onto the equator when viewed face-on.
-      const phi = cfg.phi + (rng() - 0.5) * cfg.phiJitter;
       out.push({
         name: s.name,
         group: s.group,
