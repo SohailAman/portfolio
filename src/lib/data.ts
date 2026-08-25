@@ -9,7 +9,6 @@ import type {
   Stat,
   Testimonial,
 } from "@/types";
-import { seededRandom } from "@/lib/utils";
 
 // ─────────────────────────────────────────────────────────────
 // Hero stats strip
@@ -591,83 +590,120 @@ export type ConstellationNode = {
   position: [number, number, number];
 };
 
-// Per-band configuration for the 3D Fibonacci shells. Each shell is
-// a sphere of nodes — not a flat ring. The nodes are distributed
-// using the Fibonacci sphere algorithm, the standard way to evenly
-// place N points on a sphere without clustering.
-const BAND_BY_GROUP: Record<Skill["group"], "inner" | "middle" | "outer"> = {
-  primary:    "inner",
-  frameworks: "middle",
-  styling:    "middle",
-  backend:    "middle",
-  tooling:    "outer",
-  design:     "outer",
-  motion:     "outer",
-  markup:     "outer",
-};
+// ─────────────────────────────────────────────────────────────
+// Constellation layout — DNA double helix
+// ─────────────────────────────────────────────────────────────
+//
+// Replaces the previous 3-shell Fibonacci sphere. The user explicitly
+// asked for "a proper structure — circular or DNA." DNA wins because:
+//   1. The two strands + 17 rungs read as an unambiguous structure
+//      from any angle, where the Fibonacci shells still looked like a
+//      scatter.
+//   2. The bounding box is small and rotationally symmetric, so we
+//      can prove analytically that no card is clipped (worst-case
+//      corner sits at ~22.5°, well inside the 25° half-FOV).
+//   3. The 17 rungs replace the curated 43-edge list as the visible
+//      connection set — clean and structured, not a web.
 
-const BAND_CFG = {
-  inner:  { radius: 1.5 },
-  middle: { radius: 3.0 },
-  outer:  { radius: 4.0 },
-} as const;
+/** DNA helix constants — exported so the scene + interactions can
+ *  reference the same numbers (camera, fit-checks, etc.). */
+export const HELIX_RADIUS = 1.3;   // world units
+export const HELIX_HEIGHT = 5.5;   // world units (y from -2.75 to +2.75)
+export const HELIX_TURNS  = 1.5;   // full turns over the height
+export const STRAND_SIZE  = 17;    // 17 nodes per strand, 17 rungs total
 
-// Golden angle in radians — the irrational step that produces the
-// even, non-repeating Fibonacci spiral on a sphere.
-const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
-const THETA_JITTER = 0.08;   // ±0.04 rad — just enough to break the grid
+/**
+ * Assign each skill to a helix strand.
+ *
+ *   Strand A (17) — the user-facing stack: primary + frameworks +
+ *     modern styling (Tailwind, shadcn/ui, MUI, Framer Motion) +
+ *     design + frontend motion (R3F, GSAP).
+ *   Strand B (17) — the system stack: legacy styling (Bootstrap) +
+ *     backend + tooling + 3D (Three.js, WebGL) + markup.
+ *
+ * The split mirrors the way the skills are used in projects: A is
+ * what the user sees and interacts with, B is what runs underneath
+ * to make A work.
+ */
+function dnaStrandFor(skill: Skill): "A" | "B" {
+  const onA = new Set<string>([
+    // modern styling
+    "Tailwind CSS", "shadcn/ui", "Material UI", "Framer Motion",
+    // frontend motion
+    "R3F", "GSAP",
+  ]);
+  if (skill.group === "primary")    return "A";
+  if (skill.group === "frameworks") return "A";
+  if (skill.group === "design")     return "A";
+  if (onA.has(skill.name))          return "A";
+  return "B";
+}
 
 /**
  * Deterministic 3D layout for the constellation — same on SSR + first CSR.
  *
- * Three concentric 3D shells (inner / middle / outer). Each shell is a
- * sphere of nodes distributed using the Fibonacci sphere algorithm:
+ * Two helical strands of `STRAND_SIZE` nodes each. At each pair index
+ * `i`, the two strands are on opposite sides of the Y axis (B is
+ * `A + π` around the Y axis) and at the same height. The strands
+ * twist around the Y axis together as they go up — the standard DNA
+ * double-helix parametric form:
  *
- *   y_i      = 1 - (i + 0.5) / N * 2          // pole to pole
- *   r_i      = sqrt(1 - y_i * y_i)             // latitude radius
- *   theta_i  = i * GOLDEN_ANGLE + jitter      // golden-angle step
- *   x_i      = cos(theta_i) * r_i * R
- *   y_pos_i  = y_i * R
- *   z_i      = sin(theta_i) * r_i * R
+ *   t            = i / (STRAND_SIZE - 1)        // 0..1 along the height
+ *   y            = (t - 0.5) * HELIX_HEIGHT
+ *   angle        = t * HELIX_TURNS * 2π        // twist around Y
+ *   strandAngle  = angle + (strand === "B" ? π : 0)
+ *   x            = HELIX_RADIUS * cos(strandAngle)
+ *   z            = HELIX_RADIUS * sin(strandAngle)
  *
- * From the camera at (0, 0, 10), the shells appear as concentric
- * circles with depth — the front of each shell is closer, the back
- * is farther. As the cluster rotates, the 3D structure is visible.
+ * Nodes are emitted strand-A first, then strand-B, so the 17 rungs
+ * are simply `(i, i + STRAND_SIZE)` for `i ∈ [0, 16]`. This is used
+ * directly by `SKILL_RUNGS` below.
  */
 export function buildConstellationLayout(): ConstellationNode[] {
-  const rng = seededRandom(0xc0ffee);
-  const buckets: Record<keyof typeof BAND_CFG, Skill[]> = {
-    inner:  [],
-    middle: [],
-    outer:  [],
-  };
-  for (const s of SKILLS) {
-    buckets[BAND_BY_GROUP[s.group]].push(s);
+  const strandA = SKILLS.filter((s) => dnaStrandFor(s) === "A");
+  const strandB = SKILLS.filter((s) => dnaStrandFor(s) === "B");
+  if (strandA.length !== STRAND_SIZE || strandB.length !== STRAND_SIZE) {
+    throw new Error(
+      `DNA helix expects ${STRAND_SIZE} skills per strand — got ` +
+      `A=${strandA.length}, B=${strandB.length}. Update the strand split.`,
+    );
   }
 
   const out: ConstellationNode[] = [];
-  for (const band of ["inner", "middle", "outer"] as const) {
-    const skills = buckets[band];
-    const cfg = BAND_CFG[band];
-    const n = skills.length;
-    const R = cfg.radius;
+  for (let strandIdx = 0; strandIdx < 2; strandIdx++) {
+    const strand = strandIdx === 0 ? strandA : strandB;
+    const n = strand.length;
     for (let i = 0; i < n; i++) {
-      const s = skills[i]!;
-      const y01 = 1 - ((i + 0.5) / n) * 2;          // -1 .. 1 (poles to poles)
-      const rAtY = Math.sqrt(Math.max(0, 1 - y01 * y01));
-      const theta = i * GOLDEN_ANGLE + (rng() - 0.5) * THETA_JITTER;
+      const s = strand[i]!;
+      const t = n === 1 ? 0.5 : i / (n - 1);
+      const y = (t - 0.5) * HELIX_HEIGHT;
+      const angle = t * HELIX_TURNS * 2 * Math.PI;
+      const strandOffset = strandIdx === 0 ? 0 : Math.PI;
+      const theta = angle + strandOffset;
       out.push({
         name: s.name,
         group: s.group,
         level: s.level,
         slug: s.slug,
         position: [
-          Math.cos(theta) * rAtY * R,  // x
-          y01 * R,                      // y
-          Math.sin(theta) * rAtY * R,  // z
+          HELIX_RADIUS * Math.cos(theta),
+          y,
+          HELIX_RADIUS * Math.sin(theta),
         ],
       });
     }
   }
   return out;
 }
+
+/**
+ * 17 DNA rungs — one per paired node. Rung `i` connects `NODES[i]`
+ * (strand A) to `NODES[i + STRAND_SIZE]` (strand B) at the same
+ * height. These are the only edges rendered in the scene; the
+ * curated `SKILL_CONNECTIONS` list is preserved for future use but
+ * no longer drawn.
+ */
+export const SKILL_RUNGS: ReadonlyArray<readonly [number, number]> =
+  Array.from({ length: STRAND_SIZE }, (_, i) =>
+    [i, i + STRAND_SIZE] as const,
+  );

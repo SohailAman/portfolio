@@ -1,7 +1,7 @@
 import type { Skill } from "@/types";
 import {
   buildConstellationLayout,
-  SKILL_CONNECTIONS,
+  SKILL_RUNGS,
   type ConstellationNode,
 } from "@/lib/data";
 import { getBrandIcon } from "./brand-icons";
@@ -34,19 +34,17 @@ export const NAME_TO_INDEX: ReadonlyMap<string, number> = new Map(
 );
 
 /**
- * Build edges from name-pairs to index-pairs. Unknown names are silently
- * dropped — the brief for the constellation plan explicitly allowed this
- * (e.g. connections to skills not in the curated list).
+ * Build edges from the DNA rungs. Each rung is `(i, i + STRAND_SIZE)`,
+ * so this is a direct 1:1 mapping — no name lookups needed.
+ *
+ * Replaces the previous curated 43-edge `SKILL_CONNECTIONS` list, which
+ * was kept as a scatter-overlay and made the structure unreadable. The
+ * curated list is still in `data.ts` for future use; the scene now
+ * shows only the 17 DNA rungs.
  */
-export const EDGES: ReadonlyArray<ConstellationEdge> = (() => {
-  const out: ConstellationEdge[] = [];
-  for (const [from, to] of SKILL_CONNECTIONS) {
-    const a = NAME_TO_INDEX.get(from);
-    const b = NAME_TO_INDEX.get(to);
-    if (a !== undefined && b !== undefined) out.push({ a, b });
-  }
-  return out;
-})();
+export const EDGES: ReadonlyArray<ConstellationEdge> = SKILL_RUNGS.map(
+  ([a, b]) => ({ a, b }),
+);
 
 /** Visual size derived from skill level. */
 export function sizeForLevel(level: number): number {
