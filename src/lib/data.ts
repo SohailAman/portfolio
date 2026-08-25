@@ -510,66 +510,76 @@ export const CONTACT: ContactInfo = {
 // ─────────────────────────────────────────────────────────────
 
 export const SKILL_CONNECTIONS: ReadonlyArray<readonly [string, string]> = [
-  // primary stack — the spine
+  // ── Language family ──────────────────────────────────────
+  ["TypeScript", "JavaScript"],
+
+  // ── Primary stack ↔ core tools (the spine) ────────────────
+  // TypeScript + JavaScript are the typed + untyped language pair.
   ["TypeScript", "React"],
   ["TypeScript", "Next.js"],
   ["TypeScript", "Node.js"],
-  ["TypeScript", "JavaScript"],
   ["TypeScript", "Vite"],
-  ["TypeScript", "Electron"],
   ["JavaScript", "React"],
   ["JavaScript", "Node.js"],
+
+  // React is the UI layer; it composes with these libraries.
   ["React", "Next.js"],
-  ["React", "Zustand"],
-  ["React", "TanStack Query"],
   ["React", "React Hook Form"],
-  ["React", "React Native"],
+  ["React", "TanStack Query"],
+  ["React", "Zustand"],
+  ["React", "Framer Motion"],
+  ["React", "shadcn/ui"],
   ["React", "Material UI"],
-  ["React", "Electron"],
-  ["React", "PWA"],
+  ["React", "React Native"],
   ["React", "Three.js"],
+  ["React", "PWA"],
+
+  // Next.js is the framework; it deploys to Vercel and talks to
+  // the data layer.
   ["Next.js", "Vercel"],
   ["Next.js", "tRPC"],
+  ["Next.js", "Tailwind CSS"],
   ["Next.js", "PostgreSQL"],
+
+  // Node.js is the runtime for the backend + tooling.
   ["Node.js", "tRPC"],
+  ["Node.js", "Supabase"],
+  ["Node.js", "Electron"],
+  ["Node.js", "Jest"],
+  ["Node.js", "PWA"],
 
-  // frameworks & state
-  ["Zustand", "TanStack Query"],
-  ["tRPC", "TanStack Query"],
-  ["tRPC", "GraphQL"],
-
-  // styling
-  ["Tailwind CSS", "shadcn/ui"],
-  ["Tailwind CSS", "Framer Motion"],
-  ["Tailwind CSS", "CSS3 / SCSS"],
-  ["Tailwind CSS", "Bootstrap / RB"],
+  // ── Tool ↔ tool (the ecosystem) ───────────────────────────
+  // The UI triangle: shadcn/ui sits on Tailwind, both sit next
+  // to Framer Motion for animation.
+  ["shadcn/ui", "Tailwind CSS"],
   ["shadcn/ui", "Framer Motion"],
-  ["shadcn/ui", "Figma"],
+  ["Tailwind CSS", "Framer Motion"],
 
-  // backend & data
-  ["PostgreSQL", "Supabase"],
-  ["Supabase", "Firebase"],
-  ["Supabase", "GraphQL"],
+  // Data layer.
+  ["TanStack Query", "tRPC"],
+  ["TanStack Query", "Supabase"],
+  ["Supabase", "PostgreSQL"],
+  ["tRPC", "PostgreSQL"],
 
-  // tooling
+  // 3D + motion.
+  ["R3F", "Three.js"],
+  ["GSAP", "Framer Motion"],
+
+  // Design hand-off.
+  ["Figma", "Tailwind CSS"],
+  ["Figma", "shadcn/ui"],
+
+  // Build / deploy chain.
   ["Vite", "React"],
   ["Git", "GitHub Actions"],
   ["GitHub Actions", "Vercel"],
-  ["Jest", "Playwright"],
-  ["PWA", "HTML5"],
 
-  // motion / 3D
-  ["Three.js", "R3F"],
-  ["R3F", "WebGL / GLSL"],
-  ["GSAP", "Framer Motion"],
+  // Testing.
+  ["Playwright", "Jest"],
 
-  // design
-  ["Figma", "Tailwind CSS"],
-
-  // markup
+  // Cross-platform.
+  ["React Native", "TypeScript"],
   ["HTML5", "CSS3 / SCSS"],
-  ["HTML5", "React"],
-  ["CSS3 / SCSS", "Framer Motion"],
 ];
 
 export type ConstellationNode = {
