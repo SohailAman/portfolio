@@ -591,27 +591,12 @@ export type ConstellationNode = {
   position: [number, number, number];
 };
 
-// Radius bands per skill group. The primary stack sits close to the core;
-// markup/design live on the outer shell. With IDLE_RADIUS=8.5 the outer
-// band at ~4.0 projects well within the right column, so the cluster
-// fits the visible area without the peripheral icons being clipped.
-const RADIUS_BANDS: Record<Skill["group"], [number, number]> = {
-  primary:    [0.6, 1.2],
-  frameworks: [1.6, 2.4],
-  styling:    [2.0, 2.8],
-  backend:    [2.4, 3.2],
-  tooling:    [2.8, 3.4],
-  design:     [3.0, 3.6],
-  motion:     [3.0, 3.6],
-  markup:     [3.4, 4.0],
-};
-
-// Band assignment per skill group. The 32 skills are split into three
-// concentric rings so the visual hierarchy reads at a glance: the
-// primary stack sits in the centre as the hero, the frameworks/styling/
-// backend wrap a middle ring, and tooling/design/motion/markup form
-// the outer ring. Even theta per band (no random placement) prevents
-// the "clustered at centre / far at the edges" the user called out.
+// Per-band configuration for the flat 3-ring layout. Each band sits
+// in the xy-plane (phi = π/2) and has a single radius — no range,
+// no phi scatter. The user explicitly asked for a "circular and
+// properly Structured" arrangement; the previous 3D-scatter build
+// was too random-looking. Three flat rings, evenly distributed in
+// theta, read as clean concentric circles.
 const BAND_BY_GROUP: Record<Skill["group"], "inner" | "middle" | "outer"> = {
   primary:    "inner",
   frameworks: "middle",
@@ -623,27 +608,23 @@ const BAND_BY_GROUP: Record<Skill["group"], "inner" | "middle" | "outer"> = {
   markup:     "outer",
 };
 
-// Per-band configuration. Radius in world units (camera IDLE=9,
-// FOCUSED=5.5). `phiMin` / `phiMax` give the band a HEIGHT RANGE in
-// radians — the previous build used a single `phi` value per band
-// (1.45 / 1.30 / 1.15 rad), which put every node in the band at
-// roughly the same latitude. That's what was producing the "rows" the
-// user saw. With wide phi ranges each band is a 3D shell of nodes
-// scattered across the full vertical extent.
 const BAND_CFG = {
-  inner:  { rMin: 0.5, rMax: 0.9, phiMin: 0.35, phiMax: Math.PI - 0.35 },
-  middle: { rMin: 1.7, rMax: 2.4, phiMin: 0.30, phiMax: Math.PI - 0.30 },
-  outer:  { rMin: 2.7, rMax: 3.3, phiMin: 0.25, phiMax: Math.PI - 0.25 },
+  inner:  { radius: 1.5 },
+  middle: { radius: 3.0 },
+  outer:  { radius: 4.5 },
 } as const;
 
+const PHI = Math.PI / 2;       // all rings in the xy-plane
+const THETA_JITTER = 0.10;     // ±0.05 rad — small, just to break the grid
+
 /**
- * Deterministic 3D layout for the constellation — same on SSR + first CSR.
+ * Deterministic layout for the constellation — same on SSR + first CSR.
  *
- * Theta is evenly distributed within each band (no more random-theta
- * clusters). Phi is spread across the band's HEIGHT range so the
- * nodes are scattered vertically, not stacked at one latitude. The
- * higher-level skills sit a touch further from the centre within the
- * band (linear in the level), giving a subtle inner→outer gradient.
+ * Three flat concentric rings (inner / middle / outer), each sitting
+ * in the xy-plane. Within a ring, theta is evenly distributed across
+ * 2π with a small ±0.05 rad jitter so the ring doesn't look like a
+ * perfect grid. The rings appear as three perfect concentric circles
+ * when the camera looks straight at the origin.
  */
 export function buildConstellationLayout(): ConstellationNode[] {
   const rng = seededRandom(0xc0ffee);
@@ -663,29 +644,20 @@ export function buildConstellationLayout(): ConstellationNode[] {
     const n = skills.length;
     for (let i = 0; i < n; i++) {
       const s = skills[i]!;
-      // Even theta with a small deterministic jitter.
       const thetaBase = (i / n) * Math.PI * 2;
-      const thetaJitter = (rng() - 0.5) * 0.16;
+      const thetaJitter = (rng() - 0.5) * THETA_JITTER;
       const theta = thetaBase + thetaJitter;
-      // Even phi across the band's full vertical range, with the same
-      // jitter style. This is what scatters the band in 3D — no
-      // single-latitude "rows" anymore.
-      const phiBase = cfg.phiMin + (i / n) * (cfg.phiMax - cfg.phiMin);
-      const phiJitter = (rng() - 0.5) * 0.20;
-      const phi = Math.max(0.15, Math.min(Math.PI - 0.15, phiBase + phiJitter));
-      // Subtle radius offset from level (higher → a touch further out
-      // within the band).
-      const tLevel = (s.level - 70) / 30;
-      const r = cfg.rMin + Math.max(0, Math.min(1, tLevel)) * (cfg.rMax - cfg.rMin);
+      const r = cfg.radius;
+      // Flat ring in the xy-plane: z = 0, x and y are the circle.
       out.push({
         name: s.name,
         group: s.group,
         level: s.level,
         slug: s.slug,
         position: [
-          r * Math.sin(phi) * Math.cos(theta),
-          r * Math.cos(phi),
-          r * Math.sin(phi) * Math.sin(theta),
+          r * Math.cos(theta),  // x
+          r * Math.sin(theta),  // y
+          0,                    // z (all flat)
         ],
       });
     }
