@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# transient scratch files (e.g. one-shot commit messages written to
+# .git/COMMIT_EDITMSG_TEMP and then moved out for cleanup)
+/.tmp_*
+/.tmp/
