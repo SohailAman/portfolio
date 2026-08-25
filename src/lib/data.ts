@@ -596,25 +596,88 @@ const RADIUS_BANDS: Record<Skill["group"], [number, number]> = {
   markup:     [3.4, 4.0],
 };
 
-/** Deterministic 3D layout for the constellation — same on SSR + first CSR. */
+// Band assignment per skill group. The 32 skills are split into three
+// concentric rings so the visual hierarchy reads at a glance: the
+// primary stack sits in the centre as the hero, the frameworks/styling/
+// backend wrap a middle ring, and tooling/design/motion/markup form
+// the outer ring. Even theta per band (no random placement) prevents
+// the "clustered at centre / far at the edges" the user called out.
+const BAND_BY_GROUP: Record<Skill["group"], "inner" | "middle" | "outer"> = {
+  primary:    "inner",
+  frameworks: "middle",
+  styling:    "middle",
+  backend:    "middle",
+  tooling:    "outer",
+  design:     "outer",
+  motion:     "outer",
+  markup:     "outer",
+};
+
+// Per-band configuration. Radius in world units (camera IDLE=7,
+// FOCUSED=4.6). Phi in radians — each band sits at a slightly
+// different latitude so they don't all stack on the equator.
+const BAND_CFG = {
+  inner:  { rMin: 0.5, rMax: 0.9, phi: 1.45, phiJitter: 0.18 },
+  middle: { rMin: 1.7, rMax: 2.4, phi: 1.30, phiJitter: 0.20 },
+  outer:  { rMin: 2.7, rMax: 3.3, phi: 1.15, phiJitter: 0.22 },
+} as const;
+
+/**
+ * Deterministic 3D layout for the constellation — same on SSR + first CSR.
+ *
+ * The previous build used `seededRandom` for theta within each band,
+ * which produced visual clusters and gaps. This version distributes
+ * theta evenly per band with a small ±0.08 rad jitter, so the band
+ * reads as an intentional ring rather than a random scatter.
+ *
+ * Higher-level skills sit a touch further from the centre within their
+ * band (linear in the level), giving a subtle inner→outer gradient
+ * without crossing bands.
+ */
 export function buildConstellationLayout(): ConstellationNode[] {
   const rng = seededRandom(0xc0ffee);
-  return SKILLS.map((s) => {
-    const [rmin, rmax] = RADIUS_BANDS[s.group];
-    // Spherical coords with banded radius
-    const theta = rng() * Math.PI * 2;
-    const phi = Math.acos(2 * rng() - 1);
-    const r = rmin + rng() * (rmax - rmin);
-    return {
-      name: s.name,
-      group: s.group,
-      level: s.level,
-      slug: s.slug,
-      position: [
-        r * Math.sin(phi) * Math.cos(theta),
-        r * Math.sin(phi) * Math.sin(theta),
-        r * Math.cos(phi),
-      ],
-    };
-  });
+  // Bucket skills by band, preserving the SKILLS array order so the
+  // ring positions are stable across builds.
+  const buckets: Record<keyof typeof BAND_CFG, Skill[]> = {
+    inner:  [],
+    middle: [],
+    outer:  [],
+  };
+  for (const s of SKILLS) {
+    buckets[BAND_BY_GROUP[s.group]].push(s);
+  }
+
+  const out: ConstellationNode[] = [];
+  for (const band of ["inner", "middle", "outer"] as const) {
+    const skills = buckets[band];
+    const cfg = BAND_CFG[band];
+    const n = skills.length;
+    // Even angular spacing per band, with a deterministic ±0.08 rad
+    // jitter so the ring doesn't look like a perfect grid.
+    for (let i = 0; i < n; i++) {
+      const s = skills[i]!;
+      const thetaBase = (i / n) * Math.PI * 2;
+      const thetaJitter = (rng() - 0.5) * 0.16;
+      const theta = thetaBase + thetaJitter;
+      // Subtle radius offset from level (higher → a touch further out
+      // within the band).
+      const tLevel = (s.level - 70) / 30; // 70→0, 100→1
+      const r = cfg.rMin + Math.max(0, Math.min(1, tLevel)) * (cfg.rMax - cfg.rMin);
+      // Phi offset per band keeps the three rings at different latitudes
+      // so they don't collapse onto the equator when viewed face-on.
+      const phi = cfg.phi + (rng() - 0.5) * cfg.phiJitter;
+      out.push({
+        name: s.name,
+        group: s.group,
+        level: s.level,
+        slug: s.slug,
+        position: [
+          r * Math.sin(phi) * Math.cos(theta),
+          r * Math.cos(phi),
+          r * Math.sin(phi) * Math.sin(theta),
+        ],
+      });
+    }
+  }
+  return out;
 }

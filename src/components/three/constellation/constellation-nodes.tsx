@@ -24,16 +24,18 @@ type Props = {
 // Card geometry: square, scaled by the node's skill level AND by the
 // node's distance from the camera frustum's centre. The per-frame
 // "size-by-position" projection makes the icons that sit at the centre
-// of the view prominent while the peripheral ones shrink to small
-// dots — the user asked for "only the icons in the view but in the
-// centre should be big/scale-up".
-const SPRITE_BASE = 0.55;       // base size at level 100
-const HOVER_BOOST = 1.28;       // grow on hover/focus (extra pop on the centred node)
+// of the view prominent while the peripheral ones shrink — but
+// gently enough that every node stays readable (≥ ~50 px at IDLE on
+// a 913 px viewport).
+const SPRITE_BASE = 0.85;       // base size at level 100
+const HOVER_BOOST = 1.25;       // grow on hover/focus
 // NDC distance thresholds for the size falloff. At ndcDist=0 (centred)
-// sizeFactor=1; at ndcDist=FAR_NDC (off-screen edge) sizeFactor≈0.32.
+// sizeFactor=1; at ndcDist=FAR_NDC sizeFactor=SIZE_AT_FAR. Previous
+// build was 0.32 at 0.85 which made peripheral nodes invisible — this
+// is 0.55 at 0.7, so the outer band is still clearly readable.
 const NEAR_NDC = 0.0;
-const FAR_NDC = 0.85;
-const SIZE_AT_FAR = 0.32;
+const FAR_NDC = 0.7;
+const SIZE_AT_FAR = 0.55;
 // Per-node breathing scale — visible "pop" so users know these are
 // clickable. Phased so the cluster never breathes in unison.
 const PULSE_AMP = 0.05;
