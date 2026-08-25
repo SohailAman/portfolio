@@ -19,12 +19,12 @@ import { ConstellationScene } from "@/components/three/constellation/constellati
 export function HeroGlobe() {
   return (
     <>
-      {/* Desktop / tablet (lg+): full constellation in the right column.
-          The wrapper uses `aspect-square` so it scales with the column
-          width instead of being a fixed-height box. `min-h-[480px]`
-          keeps it visible on shorter viewports. */}
-      <div className="hidden lg:block">
-        <div className="relative w-full aspect-square min-h-[480px] overflow-visible">
+      {/* Desktop / tablet (lg+): full constellation in the LEFT column.
+          The wrapper uses `h-full` so it stretches to match the text
+          column's row height (the hero grid uses `items-stretch`). The
+          `min-h-[480px]` keeps it visible on shorter viewports. */}
+      <div className="hidden lg:block h-full">
+        <div className="relative w-full h-full min-h-[480px] overflow-visible">
           {/* Decorative blurs — clipped to the hero's footprint so they
               don't bleed into other sections. They sit BELOW the
               constellation layer (no z-index) so they never catch clicks. */}

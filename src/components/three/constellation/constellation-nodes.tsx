@@ -31,11 +31,13 @@ const SPRITE_BASE = 0.85;       // base size at level 100
 const HOVER_BOOST = 1.25;       // grow on hover/focus
 // NDC distance thresholds for the size falloff. At ndcDist=0 (centred)
 // sizeFactor=1; at ndcDist=FAR_NDC sizeFactor=SIZE_AT_FAR. Previous
-// build was 0.32 at 0.85 which made peripheral nodes invisible — this
-// is 0.55 at 0.7, so the outer band is still clearly readable.
+// builds were 0.32→0.55, which made the peripheral nodes either
+// invisible or visibly smaller than the centre. The user wants
+// "evenly sized" icons with only a slight centre emphasis — so the
+// falloff is now gentle: 1.0 at the centre, 0.85 at NDC 0.6.
 const NEAR_NDC = 0.0;
-const FAR_NDC = 0.7;
-const SIZE_AT_FAR = 0.55;
+const FAR_NDC = 0.6;
+const SIZE_AT_FAR = 0.85;
 // Per-node breathing scale — visible "pop" so users know these are
 // clickable. Phased so the cluster never breathes in unison.
 const PULSE_AMP = 0.05;
