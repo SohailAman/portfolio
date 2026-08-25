@@ -11,10 +11,10 @@ import { type FocusState } from "./constellation-types";
 import type { Skill } from "@/types";
 
 /** Static tilt of the helix around the Z axis, in degrees. The top of
- *  the DNA leans slightly LEFT (toward the hero text) so the eye flows
- *  from copy → constellation. 10° is noticeable but not dramatic — it
- *  reads as "leaning in," not "falling over." */
-const TILT_DEG = 10;
+ *  the DNA leans toward the upper-right corner of the hero column
+ *  (positive X, away from the text on the left). 15° is noticeable
+ *  without becoming unstable. */
+const TILT_DEG = -15;                // negative = top leans RIGHT
 const TILT_RAD = (TILT_DEG * Math.PI) / 180;
 
 export function ConstellationScene() {
@@ -60,7 +60,7 @@ export function ConstellationScene() {
   return (
     <div ref={wrapperRef} className="absolute inset-0 w-full h-full">
       <Canvas
-        camera={{ position: [0, 0, 11.5], fov: 50 }}
+        camera={{ position: [0, 0, 14.5], fov: 50 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         dpr={[1, 1.75]}
         style={{ overflow: "visible" }}
