@@ -21,32 +21,19 @@ type Props = {
   onClick: (i: number, e: { clientX: number; clientY: number }) => void;
 };
 
-// Card geometry: square, scaled by the node's skill level AND by the
-// node's distance from the camera frustum's centre. The per-frame
-// "size-by-position" projection gives a gentle centre emphasis. The
-// base size is tuned so the cards stay readable (~60–80 px) without
-// overlapping — the previous 0.85 was producing 150+ px icons that
-// ran into each other.
-const SPRITE_BASE = 0.6;        // base size at level 100
-const HOVER_BOOST = 1.25;       // grow on hover/focus
-// NDC distance thresholds for the size falloff. At ndcDist=0 (centred)
-// sizeFactor=1; at ndcDist=FAR_NDC sizeFactor=SIZE_AT_FAR. Previous
-// build was 0.32 at 0.85 which made peripheral nodes invisible — this
-// is 0.55 at 0.7, so the outer band is still clearly readable.
-const NEAR_NDC = 0.0;
-const FAR_NDC = 0.7;
-const SIZE_AT_FAR = 0.55;
-// Per-node breathing scale — visible "pop" so users know these are
-// clickable. Phased so the cluster never breathes in unison.
-const PULSE_AMP = 0.05;
+// Card geometry: with `sizeAttenuation: false` on each sprite, the
+// scale is interpreted as a fraction of the screen height. 0.09 gives
+// ~63 px on a 700 px canvas — the user wanted "evenly sized" icons
+// in the 55–65 px range, and constant screen size (no perspective
+// foreshortening) is what gives the cluster a real 3D feel via
+// overlap + lines + rotation rather than via size variation.
+const SPRITE_BASE = 0.09;       // ~63 px on a 700 px canvas
+const HOVER_BOOST = 1.3;        // focused/hovered node ~82 px
+// Tiny breathing pulse so the cluster feels alive. 2 % at 0.55 Hz,
+// phased per node so it never breathes in unison.
+const PULSE_AMP = 0.02;
 const PULSE_HZ = 0.55;
 const TMP_COLOR = new THREE.Color();
-const TMP_VEC = new THREE.Vector3();
-
-function smoothstep(a: number, b: number, x: number) {
-  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-}
 
 /**
  * Bake a single node's card into a CanvasTexture:
@@ -210,28 +197,22 @@ export function ConstellationNodes({ hovered, focus, onHover, onClick }: Props) 
   // frustum — the centred node (idle) or the focused node (post-zoom)
   // reads as the visual hero, the rest fall off into the background.
   // The pulse keeps the cluster alive even when scaled small.
+  // Per-node breathing scale. With `sizeAttenuation: false` on the
+  // sprite, the scale is screen-relative — so this just gives a tiny
+  // "alive" pulse around the base size, with a hover/focus boost on
+  // top. The 3D feel comes from the arrangement, not from per-sprite
+  // size tricks.
   useFrame((state) => {
     const t = state.clock.elapsedTime;
-    const { camera } = state;
     for (let i = 0; i < spriteRefs.current.length; i++) {
       const sprite = spriteRefs.current[i];
       if (!sprite) continue;
-      // Project the sprite's world position into NDC ([-1, 1] on both
-      // axes when on screen). The Z component is the depth — positive
-      // means the node is behind the camera's near plane.
-      TMP_VEC.copy(sprite.position);
-      TMP_VEC.project(camera);
-      const ndcDist = Math.hypot(TMP_VEC.x, TMP_VEC.y);
-      // Smoothstep falloff: 1.0 at the centre, 0.32 at the edge.
-      const sizeFactor =
-        1 - smoothstep(NEAR_NDC, FAR_NDC, ndcDist) * (1 - SIZE_AT_FAR);
-      const levelScale = 0.88 + (NODES[i]!.level / 100) * 0.2; // smaller range, level still visible
       const pulse = 1 + Math.sin(t * PULSE_HZ * Math.PI * 2 + i * 0.6) * PULSE_AMP;
       const boost =
         hovered === i || focus?.index === i
           ? HOVER_BOOST
           : 1;
-      const k = SPRITE_BASE * levelScale * pulse * boost * sizeFactor;
+      const k = SPRITE_BASE * pulse * boost;
       sprite.scale.set(k, k, 1);
     }
   });
@@ -264,6 +245,13 @@ export function ConstellationNodes({ hovered, focus, onHover, onClick }: Props) 
               matRefs.current[i] = m;
             }}
             map={textures[i]}
+            // sizeAttenuation: false makes the sprite render at a
+            // constant screen-space size regardless of 3D position.
+            // Combined with the 3-band layout, this gives every icon
+            // the same on-screen size — "evenly sized" — while the 3D
+            // feel comes from the arrangement + overlap + lines +
+            // auto-rotation, not from perspective foreshortening.
+            sizeAttenuation={false}
             transparent
             depthWrite={false}
             opacity={0.88}
