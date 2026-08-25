@@ -607,9 +607,9 @@ export type ConstellationNode = {
 
 /** DNA helix constants — exported so the scene + interactions can
  *  reference the same numbers (camera, fit-checks, etc.). */
-export const HELIX_RADIUS = 1.3;   // world units
-export const HELIX_HEIGHT = 5.5;   // world units (y from -2.75 to +2.75)
-export const HELIX_TURNS  = 1.5;   // full turns over the height
+export const HELIX_RADIUS = 1.0;   // world units
+export const HELIX_HEIGHT = 8.5;   // world units (y from -4.25 to +4.25) — fills ~88% of the hero section height
+export const HELIX_TURNS  = 2.0;   // full turns over the height — enough twist to read clearly when taller
 export const STRAND_SIZE  = 17;    // 17 nodes per strand, 17 rungs total
 
 /**

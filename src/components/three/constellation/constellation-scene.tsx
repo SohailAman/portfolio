@@ -10,6 +10,13 @@ import { ConstellationPanel } from "./constellation-panel";
 import { type FocusState } from "./constellation-types";
 import type { Skill } from "@/types";
 
+/** Static tilt of the helix around the Z axis, in degrees. The top of
+ *  the DNA leans slightly LEFT (toward the hero text) so the eye flows
+ *  from copy → constellation. 10° is noticeable but not dramatic — it
+ *  reads as "leaning in," not "falling over." */
+const TILT_DEG = 10;
+const TILT_RAD = (TILT_DEG * Math.PI) / 180;
+
 export function ConstellationScene() {
   // Scene-owned state. R3F pointer events on each sprite (via
   // ConstellationNodes' onHover prop) update `hovered`. The interactions
@@ -53,36 +60,42 @@ export function ConstellationScene() {
   return (
     <div ref={wrapperRef} className="absolute inset-0 w-full h-full">
       <Canvas
-        camera={{ position: [0, 0, 10], fov: 50 }}
+        camera={{ position: [0, 0, 11.5], fov: 50 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         dpr={[1, 1.75]}
         style={{ overflow: "visible" }}
       >
-        <ConstellationEdges hovered={hovered} focusIndex={focus?.index ?? -1} />
-        <ConstellationNodes
-          hovered={hovered}
-          focus={focus}
-          onHover={setHovered}
-          onClick={(i, e) => {
-            setFocus({ index: i });
-            // Convert viewport coords (clientX/Y) to coords relative to the
-            // scene wrapper. The panel is absolutely positioned inside this
-            // wrapper, so it needs the wrapper-relative point — not the
-            // raw viewport point — to land at the click location.
-            const rect = wrapperRef.current?.getBoundingClientRect();
-            if (rect) {
-              setPanelPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-              // Smart-flip: if the click is in the upper 45% of the viewport,
-              // anchor the panel BELOW the click (18px gap) so the panel
-              // doesn't run off the top. Below that threshold, anchor ABOVE.
-              const vh = window.innerHeight || document.documentElement.clientHeight;
-              setPlaceBelow(e.clientY < vh * 0.45);
-            } else {
-              setPanelPos({ x: e.clientX, y: e.clientY });
-              setPlaceBelow(e.clientY < (window.innerHeight || 800) * 0.45);
-            }
-          }}
-        />
+        {/* Tilted group: the whole DNA helix leans TILT_DEG around Z so
+            the structure fills the hero vertically. The auto-rotation
+            (theta) still orbits the camera around world Y, so the user
+            sees the tilted structure from different sides as it spins. */}
+        <group rotation={[0, 0, TILT_RAD]}>
+          <ConstellationEdges hovered={hovered} focusIndex={focus?.index ?? -1} />
+          <ConstellationNodes
+            hovered={hovered}
+            focus={focus}
+            onHover={setHovered}
+            onClick={(i, e) => {
+              setFocus({ index: i });
+              // Convert viewport coords (clientX/Y) to coords relative to the
+              // scene wrapper. The panel is absolutely positioned inside this
+              // wrapper, so it needs the wrapper-relative point — not the
+              // raw viewport point — to land at the click location.
+              const rect = wrapperRef.current?.getBoundingClientRect();
+              if (rect) {
+                setPanelPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                // Smart-flip: if the click is in the upper 45% of the viewport,
+                // anchor the panel BELOW the click (18px gap) so the panel
+                // doesn't run off the top. Below that threshold, anchor ABOVE.
+                const vh = window.innerHeight || document.documentElement.clientHeight;
+                setPlaceBelow(e.clientY < vh * 0.45);
+              } else {
+                setPanelPos({ x: e.clientX, y: e.clientY });
+                setPlaceBelow(e.clientY < (window.innerHeight || 800) * 0.45);
+              }
+            }}
+          />
+        </group>
         <ConstellationInteractions
           hovered={hovered}
           focus={focus}

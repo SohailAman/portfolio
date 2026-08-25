@@ -11,11 +11,12 @@ const DRAG_SENSITIVITY = 0.006;
 const CLICK_MOVE_THRESHOLD_PX = 4;
 const CLICK_DURATION_THRESHOLD_MS = 400;
 // Camera position is fixed at (0, 0, CAMERA_DISTANCE). The DNA helix
-// is a vertical structure (height 5.5, radius 1.3) so the camera at
-// z=10 looks straight at the side-on silhouette. The user can drag
+// is a tall vertical structure (height 8.5, radius 1.0) tilted 10°
+// around the Z axis. The camera at z=11.5 sits well outside the
+// bounding box and shows the structure head-on. The user can drag
 // to rotate (theta spins around y, showing the twist; phi tilts the
 // whole structure into ellipses).
-const CAMERA_DISTANCE = 10.0;
+const CAMERA_DISTANCE = 11.5;
 // Keep the camera away from the poles to avoid gimbal lock. With a
 // vertical DNA helix, the user can tilt up to ~23° in either
 // direction before the helix collapses into a line at the poles.
