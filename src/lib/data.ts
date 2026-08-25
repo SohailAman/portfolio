@@ -606,37 +606,46 @@ export type ConstellationNode = {
 //      connection set — clean and structured, not a web.
 
 /** DNA helix constants — exported so the scene + interactions can
- *  reference the same numbers (camera, fit-checks, etc.). */
-export const HELIX_RADIUS = 3.4;   // world units — wide enough that the two strands are clearly separated as a DNA, not a thin column
-export const HELIX_HEIGHT = 10.0;  // world units (y from -5.0 to +5.0) — fills the column vertically
-export const HELIX_TURNS  = 2.5;   // full turns over the height — extra twist for the bigger silhouette
-export const STRAND_SIZE  = 17;    // 17 nodes per strand, 17 rungs total
+ *  reference the same numbers (camera, fit-checks, etc.).
+ *
+ *  v3 (2026-08-25): The previous attempt with 17 nodes per strand and
+ *  2.5 turns looked like a chaotic cloud — 2.5 wraps of 34 nodes is
+ *  far too dense, and the rungs crisscross at every angle. Cut down
+ *  to 8 nodes per strand (16 total, the "spine" skills) and a single
+ *  full turn. The DNA is now immediately recognisable: two clear
+ *  helical lines + 8 visible rungs, no self-crossing.
+ */
+export const HELIX_RADIUS = 3.0;   // world units — two strands 6 units apart
+export const HELIX_HEIGHT = 12.0;  // world units (y from -6 to +6) — fills the column
+export const HELIX_TURNS  = 1.0;   // exactly ONE full turn — single clear twist
+export const STRAND_SIZE  = 8;     // 8 nodes per strand, 8 rungs total
 
 /**
- * Assign each skill to a helix strand.
+ * Assign each skill to a helix strand — or null if the skill isn't
+ * part of the curated 16 that form the DNA.
  *
- *   Strand A (17) — the user-facing stack: primary + frameworks +
- *     modern styling (Tailwind, shadcn/ui, MUI, Framer Motion) +
- *     design + frontend motion (R3F, GSAP).
- *   Strand B (17) — the system stack: legacy styling (Bootstrap) +
- *     backend + tooling + 3D (Three.js, WebGL) + markup.
+ *   Strand A (8, user-facing): the top of the stack — the languages,
+ *     frameworks, styling, and design tools that ship visible UI.
+ *   Strand B (8, system): the runtime, data, build, and deploy side
+ *     that makes the user-facing stack actually work.
  *
- * The split mirrors the way the skills are used in projects: A is
- * what the user sees and interacts with, B is what runs underneath
- * to make A work.
+ * 16 (not 34) — see HELIX_* above. With more than ~8 nodes per
+ * strand, the DNA stops reading as a DNA and starts looking like a
+ * cloud. The remaining 18 skills still exist in `SKILLS` and are
+ * available for other sections (skills legend, projects, etc.).
  */
-function dnaStrandFor(skill: Skill): "A" | "B" {
+function dnaStrandFor(skill: Skill): "A" | "B" | null {
   const onA = new Set<string>([
-    // modern styling
-    "Tailwind CSS", "shadcn/ui", "Material UI", "Framer Motion",
-    // frontend motion
-    "R3F", "GSAP",
+    "TypeScript", "React", "Next.js", "JavaScript",
+    "Tailwind CSS", "shadcn/ui", "TanStack Query", "Figma",
   ]);
-  if (skill.group === "primary")    return "A";
-  if (skill.group === "frameworks") return "A";
-  if (skill.group === "design")     return "A";
-  if (onA.has(skill.name))          return "A";
-  return "B";
+  const onB = new Set<string>([
+    "Node.js", "PostgreSQL", "Supabase", "Vite",
+    "Git", "Vercel", "Electron", "PWA",
+  ]);
+  if (onA.has(skill.name)) return "A";
+  if (onB.has(skill.name)) return "B";
+  return null;
 }
 
 /**
