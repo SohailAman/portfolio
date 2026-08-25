@@ -10,13 +10,15 @@ const IDLE_RESUME_MS = 1500;
 const DRAG_SENSITIVITY = 0.006;
 const CLICK_MOVE_THRESHOLD_PX = 4;
 const CLICK_DURATION_THRESHOLD_MS = 400;
-// Camera position is fixed at (0, 0, CAMERA_DISTANCE). The rings are
-// in the xy-plane; the user can drag to rotate the view (theta spins
-// around y, phi tilts the rings into slight ellipses).
-const CAMERA_DISTANCE = 7.0;
-// Keep the camera away from the poles to avoid gimbal lock. When the
-// rings are flat (phi = π/2), this allows the user to tilt up to ~30°
-// in either direction before the rings collapse into a line.
+// Camera position is fixed at (0, 0, CAMERA_DISTANCE). The shells are
+// full 3D spheres around the origin, so the camera sits well outside
+// the outer shell (radius 4) and looks straight at (0, 0, 0). The
+// user can drag to rotate the view (theta spins around y, phi tilts
+// the whole structure into ellipses).
+const CAMERA_DISTANCE = 10.0;
+// Keep the camera away from the poles to avoid gimbal lock. With 3D
+// shells, the user can tilt up to ~23° in either direction before
+// the structure collapses into a line at the poles.
 const PHI_MIN = 0.4;
 const PHI_MAX = Math.PI - 0.4;
 
@@ -29,8 +31,8 @@ type Props = {
    */
   hovered: number | null;
   /**
-   * The currently focused node, or null. With the flat layout the
-   * camera doesn't move to centre on the focused node — the
+   * The currently focused node, or null. With 3D shells the camera
+   * doesn't move to centre on the focused node — the
    * constellation-nodes effect highlights the node in place.
    */
   focus: FocusState;
@@ -46,9 +48,9 @@ export function ConstellationInteractions({
   const { gl, camera } = useThree();
 
   // Spherical coords around the origin. Only theta + phi are mutated;
-  // radius is fixed at CAMERA_DISTANCE because the rings are flat and
-  // the user doesn't need to zoom in/out (the node highlight does
-  // the "focus" job).
+  // radius is fixed at CAMERA_DISTANCE because the shells are static
+  // 3D structures and the user doesn't need to zoom in/out (the node
+  // highlight does the "focus" job).
   const spherical = useRef(new THREE.Spherical(
     CAMERA_DISTANCE,
     Math.PI / 2, // start looking straight at the xy-plane
@@ -130,7 +132,7 @@ export function ConstellationInteractions({
   }, [gl, focus, onFocusChange]);
 
   // Per-frame: apply spherical to camera position; auto-rotate around
-  // y-axis when idle. The flat layout means no camera centering on
+  // y-axis when idle. The 3D shell layout means no camera centering on
   // focus, no radius lerp — the camera is always at CAMERA_DISTANCE.
   useFrame((_, dt) => {
     // Auto-rotate only after a beat of no input.

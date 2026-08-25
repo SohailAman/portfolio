@@ -591,12 +591,10 @@ export type ConstellationNode = {
   position: [number, number, number];
 };
 
-// Per-band configuration for the flat 3-ring layout. Each band sits
-// in the xy-plane (phi = π/2) and has a single radius — no range,
-// no phi scatter. The user explicitly asked for a "circular and
-// properly Structured" arrangement; the previous 3D-scatter build
-// was too random-looking. Three flat rings, evenly distributed in
-// theta, read as clean concentric circles.
+// Per-band configuration for the 3D Fibonacci shells. Each shell is
+// a sphere of nodes — not a flat ring. The nodes are distributed
+// using the Fibonacci sphere algorithm, the standard way to evenly
+// place N points on a sphere without clustering.
 const BAND_BY_GROUP: Record<Skill["group"], "inner" | "middle" | "outer"> = {
   primary:    "inner",
   frameworks: "middle",
@@ -611,20 +609,30 @@ const BAND_BY_GROUP: Record<Skill["group"], "inner" | "middle" | "outer"> = {
 const BAND_CFG = {
   inner:  { radius: 1.5 },
   middle: { radius: 3.0 },
-  outer:  { radius: 4.5 },
+  outer:  { radius: 4.0 },
 } as const;
 
-const PHI = Math.PI / 2;       // all rings in the xy-plane
-const THETA_JITTER = 0.10;     // ±0.05 rad — small, just to break the grid
+// Golden angle in radians — the irrational step that produces the
+// even, non-repeating Fibonacci spiral on a sphere.
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+const THETA_JITTER = 0.08;   // ±0.04 rad — just enough to break the grid
 
 /**
- * Deterministic layout for the constellation — same on SSR + first CSR.
+ * Deterministic 3D layout for the constellation — same on SSR + first CSR.
  *
- * Three flat concentric rings (inner / middle / outer), each sitting
- * in the xy-plane. Within a ring, theta is evenly distributed across
- * 2π with a small ±0.05 rad jitter so the ring doesn't look like a
- * perfect grid. The rings appear as three perfect concentric circles
- * when the camera looks straight at the origin.
+ * Three concentric 3D shells (inner / middle / outer). Each shell is a
+ * sphere of nodes distributed using the Fibonacci sphere algorithm:
+ *
+ *   y_i      = 1 - (i + 0.5) / N * 2          // pole to pole
+ *   r_i      = sqrt(1 - y_i * y_i)             // latitude radius
+ *   theta_i  = i * GOLDEN_ANGLE + jitter      // golden-angle step
+ *   x_i      = cos(theta_i) * r_i * R
+ *   y_pos_i  = y_i * R
+ *   z_i      = sin(theta_i) * r_i * R
+ *
+ * From the camera at (0, 0, 10), the shells appear as concentric
+ * circles with depth — the front of each shell is closer, the back
+ * is farther. As the cluster rotates, the 3D structure is visible.
  */
 export function buildConstellationLayout(): ConstellationNode[] {
   const rng = seededRandom(0xc0ffee);
@@ -642,22 +650,21 @@ export function buildConstellationLayout(): ConstellationNode[] {
     const skills = buckets[band];
     const cfg = BAND_CFG[band];
     const n = skills.length;
+    const R = cfg.radius;
     for (let i = 0; i < n; i++) {
       const s = skills[i]!;
-      const thetaBase = (i / n) * Math.PI * 2;
-      const thetaJitter = (rng() - 0.5) * THETA_JITTER;
-      const theta = thetaBase + thetaJitter;
-      const r = cfg.radius;
-      // Flat ring in the xy-plane: z = 0, x and y are the circle.
+      const y01 = 1 - ((i + 0.5) / n) * 2;          // -1 .. 1 (poles to poles)
+      const rAtY = Math.sqrt(Math.max(0, 1 - y01 * y01));
+      const theta = i * GOLDEN_ANGLE + (rng() - 0.5) * THETA_JITTER;
       out.push({
         name: s.name,
         group: s.group,
         level: s.level,
         slug: s.slug,
         position: [
-          r * Math.cos(theta),  // x
-          r * Math.sin(theta),  // y
-          0,                    // z (all flat)
+          Math.cos(theta) * rAtY * R,  // x
+          y01 * R,                      // y
+          Math.sin(theta) * rAtY * R,  // z
         ],
       });
     }
