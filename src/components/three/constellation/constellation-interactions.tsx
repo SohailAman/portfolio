@@ -11,10 +11,10 @@ const DRAG_SENSITIVITY = 0.006;
 const CLICK_MOVE_THRESHOLD_PX = 4;
 const CLICK_DURATION_THRESHOLD_MS = 400;
 // Camera position is fixed at (0, 0, CAMERA_DISTANCE). The DNA helix
-// is a clean single-turn structure (8 rungs, height 12, radius 3.0)
-// tilted 15° around the Z axis (top leans right). The camera at z=15.5
+// is a tall single-turn structure (17 rungs, height 24, radius 4.0)
+// tilted 15° around the Z axis (top leans right). The camera at z=31
 // sits well outside the bounding box; the helix fills the right column.
-const CAMERA_DISTANCE = 15.8;
+const CAMERA_DISTANCE = 31.0;
 // Keep the camera away from the poles to avoid gimbal lock. With a
 // vertical DNA helix, the user can tilt up to ~23° in either
 // direction before the helix collapses into a line at the poles.

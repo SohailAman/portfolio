@@ -608,17 +608,16 @@ export type ConstellationNode = {
 /** DNA helix constants — exported so the scene + interactions can
  *  reference the same numbers (camera, fit-checks, etc.).
  *
- *  v3 (2026-08-25): The previous attempt with 17 nodes per strand and
- *  2.5 turns looked like a chaotic cloud — 2.5 wraps of 34 nodes is
- *  far too dense, and the rungs crisscross at every angle. Cut down
- *  to 8 nodes per strand (16 total, the "spine" skills) and a single
- *  full turn. The DNA is now immediately recognisable: two clear
- *  helical lines + 8 visible rungs, no self-crossing.
+ *  v4 (2026-08-25): Bring all 34 skills back. The previous v3 with
+ *  only 8 per strand was too sparse — the user wants every skill
+ *  in the DNA. To fit 17 per strand without overlap, cards shrink
+ *  (SPRITE_BASE 0.09 → 0.05) and the helix grows (h 12 → 24). One
+ *  full turn gives 17 visible rungs, no crisscrossing.
  */
-export const HELIX_RADIUS = 3.0;   // world units — two strands 6 units apart
-export const HELIX_HEIGHT = 12.0;  // world units (y from -6 to +6) — fills the column
+export const HELIX_RADIUS = 4.0;   // world units — two strands 8 units apart, DNA-like proportion
+export const HELIX_HEIGHT = 24.0;  // world units (y from -12 to +12) — tall enough to spread 17 rungs cleanly
 export const HELIX_TURNS  = 1.0;   // exactly ONE full turn — single clear twist
-export const STRAND_SIZE  = 8;     // 8 nodes per strand, 8 rungs total
+export const STRAND_SIZE  = 17;    // 17 nodes per strand, 17 rungs total — all 34 skills
 
 /**
  * Assign each skill to a helix strand — or null if the skill isn't
@@ -634,18 +633,18 @@ export const STRAND_SIZE  = 8;     // 8 nodes per strand, 8 rungs total
  * cloud. The remaining 18 skills still exist in `SKILLS` and are
  * available for other sections (skills legend, projects, etc.).
  */
-function dnaStrandFor(skill: Skill): "A" | "B" | null {
+function dnaStrandFor(skill: Skill): "A" | "B" {
   const onA = new Set<string>([
-    "TypeScript", "React", "Next.js", "JavaScript",
-    "Tailwind CSS", "shadcn/ui", "TanStack Query", "Figma",
+    // modern styling
+    "Tailwind CSS", "shadcn/ui", "Material UI", "Framer Motion",
+    // frontend motion
+    "R3F", "GSAP",
   ]);
-  const onB = new Set<string>([
-    "Node.js", "PostgreSQL", "Supabase", "Vite",
-    "Git", "Vercel", "Electron", "PWA",
-  ]);
-  if (onA.has(skill.name)) return "A";
-  if (onB.has(skill.name)) return "B";
-  return null;
+  if (skill.group === "primary")    return "A";
+  if (skill.group === "frameworks") return "A";
+  if (skill.group === "design")     return "A";
+  if (onA.has(skill.name))          return "A";
+  return "B";
 }
 
 /**

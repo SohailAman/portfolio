@@ -60,7 +60,7 @@ export function ConstellationScene() {
   return (
     <div ref={wrapperRef} className="absolute inset-0 w-full h-full">
       <Canvas
-        camera={{ position: [0, 0, 15.8], fov: 50 }}
+        camera={{ position: [0, 0, 31], fov: 50 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         dpr={[1, 1.75]}
         style={{ overflow: "visible" }}

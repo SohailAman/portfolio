@@ -22,13 +22,16 @@ type Props = {
 };
 
 // Card geometry: with `sizeAttenuation: false` on each sprite, the
-// scale is interpreted as a fraction of the screen height. 0.09 gives
-// ~63 px on a 700 px canvas — the user wanted "evenly sized" icons
-// in the 55–65 px range, and constant screen size (no perspective
-// foreshortening) is what gives the cluster a real 3D feel via
-// overlap + lines + rotation rather than via size variation.
-const SPRITE_BASE = 0.09;       // ~63 px on a 700 px canvas
-const HOVER_BOOST = 1.3;        // focused/hovered node ~82 px
+// scale is interpreted as a fraction of the screen height. 0.05 gives
+// ~40 px on an 800 px canvas. The DNA packs 17 rungs × 2 strands = 34
+// cards into one column, so each card has to shrink to avoid
+// vertical overlap between adjacent nodes (vertical gap = h/16 minus
+// the card's screen height). With the helix at h=24 and camera at
+// z=31, 0.05 is the largest value that keeps the cards from
+// merging. Smaller cards are the price of showing all 34 skills in
+// a single, clean DNA.
+const SPRITE_BASE = 0.05;       // ~40 px on an 800 px canvas (34 cards)
+const HOVER_BOOST = 1.3;        // focused/hovered node ~52 px
 // Tiny breathing pulse so the cluster feels alive. 2 % at 0.55 Hz,
 // phased per node so it never breathes in unison.
 const PULSE_AMP = 0.02;
