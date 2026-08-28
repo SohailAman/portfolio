@@ -8,7 +8,6 @@ import { ConstellationNodes } from "./constellation-nodes";
 import { ConstellationEdges } from "./constellation-edges";
 import { ConstellationInteractions } from "./constellation-interactions";
 import { ConstellationPanel } from "./constellation-panel";
-import { StrandBackbones } from "./constellation-backbones";
 import { NODES, type FocusState } from "./constellation-types";
 import type { Skill } from "@/types";
 
@@ -79,10 +78,11 @@ export function ConstellationScene() {
             keeps the DNA leaning toward the upper-right of the column. */}
         <group ref={dnaGroupRef}>
           <group rotation={[0, 0, TILT_RAD]}>
-            {/* Backbone tubes along each strand — the two helical
-                rails that make this read as an actual DNA molecule, not
-                a cloud of floating cards. */}
-            <StrandBackbones hovered={hovered} focusIndex={focus?.index ?? -1} />
+            {/* Rungs first, nodes on top — the nodes are the "strands"
+                of the DNA (chain of skill cards wrapping around the
+                helix axis), and the rungs (lines) connect paired
+                nodes. No solid tube backbones: the strands are made
+                of nodes themselves, as the user asked. */}
             <ConstellationEdges hovered={hovered} focusIndex={focus?.index ?? -1} />
             <ConstellationNodes
               hovered={hovered}
