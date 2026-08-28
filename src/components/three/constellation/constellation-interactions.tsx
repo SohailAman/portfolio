@@ -25,7 +25,11 @@ import { type FocusState } from "./constellation-types";
 const DRAG_SENSITIVITY = 0.006;        // rad/px
 const CLICK_MOVE_THRESHOLD_PX = 4;
 const CLICK_DURATION_THRESHOLD_MS = 400;
-const SPRING_RATE = 6.0;              // higher = faster return to rest
+// Spring-back rate. Slower than the first attempt (was 6.0) so the
+// user can clearly see the DNA return to its rest position when they
+// release the drag. At 3.5, half-life ≈ 0.20 s and the structure is
+// visually settled in roughly 0.9 s.
+const SPRING_RATE = 3.5;
 
 // Camera distance — unchanged, still pulled well outside the helix.
 const CAMERA_DISTANCE = 31.0;

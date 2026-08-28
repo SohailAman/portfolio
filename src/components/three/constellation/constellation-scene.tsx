@@ -9,7 +9,7 @@ import { ConstellationEdges } from "./constellation-edges";
 import { ConstellationInteractions } from "./constellation-interactions";
 import { ConstellationPanel } from "./constellation-panel";
 import { StrandBackbones } from "./constellation-backbones";
-import { type FocusState } from "./constellation-types";
+import { NODES, type FocusState } from "./constellation-types";
 import type { Skill } from "@/types";
 
 /** Static tilt of the helix around the Z axis, in degrees. The top of
@@ -41,6 +41,9 @@ export function ConstellationScene() {
   // user-driven X/Y rotation and spring-back-to-rest. The structure is
   // always tilted at TILT_RAD around Z; user rotation is layered on top.
   const dnaGroupRef = useRef<THREE.Group>(null);
+
+  // The skill name shown in the big hover label, derived from hovered.
+  const hoveredName = hovered !== null ? NODES[hovered]?.name ?? "" : "";
 
   const handleJumpToSkills = useCallback((group: Skill["group"]) => {
     setFocus(null);
@@ -137,6 +140,30 @@ export function ConstellationScene() {
         onClose={() => setFocus(null)}
         onJumpToSkills={handleJumpToSkills}
       />
+      {/* Hover label — fixed-position badge at the top of the column
+          that shows the currently-hovered skill's name in large,
+          readable type. Addresses "you removed the important text":
+          every card has its name visible the moment the user hovers
+          it, in prominent typography, without needing to click. */}
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-20",
+          "rounded-md border border-white/20 bg-black/75 px-4 py-2",
+          "shadow-[0_8px_32px_-8px_rgba(0,0,0,0.7)] backdrop-blur-md",
+          "transition-opacity duration-150",
+        )}
+        style={{
+          opacity: hovered !== null && focus === null ? 1 : 0,
+        }}
+      >
+        <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/50">
+          skill
+        </div>
+        <div className="font-sans text-[18px] font-semibold leading-tight text-white">
+          {hoveredName}
+        </div>
+      </div>
     </div>
   );
 }

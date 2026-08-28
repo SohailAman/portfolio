@@ -42,8 +42,8 @@ const FRAG = /* glsl */ `
   void main() {
     float pulse = 0.5 + 0.5 * sin(vIntensity * 6.2831 - uTime * 1.6);
     float edgeFade = smoothstep(0.0, 0.08, vT) * smoothstep(0.0, 0.08, 1.0 - vT);
-    vec3 col = vColor * (0.4 + 0.6 * pulse);
-    gl_FragColor = vec4(col, uOpacity * (0.5 + 0.5 * pulse) * edgeFade);
+    vec3 col = vColor * (0.75 + 0.4 * pulse);
+    gl_FragColor = vec4(col, uOpacity * (0.78 + 0.22 * pulse) * edgeFade);
   }
 `;
 

@@ -28,7 +28,7 @@ type Props = {
 };
 
 const TUBULAR_SEGMENTS = 96;       // smoothness around the tube
-const TUBE_RADIUS = 0.085;          // half of the strand visual weight
+const TUBE_RADIUS = 0.22;           // thick enough to read as a real rail, not a hair-thin line
 
 // Same parametric form as buildConstellationLayout in data.ts. We
 // sample an extra point at i=0 and i=STRAND_SIZE so the tube extends
@@ -77,11 +77,11 @@ function StrandBackbone({
     return new THREE.MeshStandardMaterial({
       color: target,
       emissive: baseColor,
-      emissiveIntensity: bright ? 0.7 : 0.25,
-      roughness: 0.4,
-      metalness: 0.1,
+      emissiveIntensity: bright ? 1.4 : 0.65,
+      roughness: 0.35,
+      metalness: 0.15,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.96,
     });
   }, [color, bright]);
 
