@@ -1,12 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import * as THREE from "three";
 import { Canvas } from "@react-three/fiber";
 import { cn } from "@/lib/utils";
 import { ConstellationNodes } from "./constellation-nodes";
 import { ConstellationEdges } from "./constellation-edges";
 import { ConstellationInteractions } from "./constellation-interactions";
 import { ConstellationPanel } from "./constellation-panel";
+import { StrandBackbones } from "./constellation-backbones";
 import { type FocusState } from "./constellation-types";
 import type { Skill } from "@/types";
 
@@ -35,6 +37,10 @@ export function ConstellationScene() {
   // read it without the panel running off the top of the screen.
   const [placeBelow, setPlaceBelow] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  // Ref to the structure group so the interactions component can apply
+  // user-driven X/Y rotation and spring-back-to-rest. The structure is
+  // always tilted at TILT_RAD around Z; user rotation is layered on top.
+  const dnaGroupRef = useRef<THREE.Group>(null);
 
   const handleJumpToSkills = useCallback((group: Skill["group"]) => {
     setFocus(null);
@@ -65,38 +71,44 @@ export function ConstellationScene() {
         dpr={[1, 1.75]}
         style={{ overflow: "visible" }}
       >
-        {/* Tilted group: the whole DNA helix leans TILT_DEG around Z so
-            the structure fills the hero vertically. The auto-rotation
-            (theta) still orbits the camera around world Y, so the user
-            sees the tilted structure from different sides as it spins. */}
-        <group rotation={[0, 0, TILT_RAD]}>
-          <ConstellationEdges hovered={hovered} focusIndex={focus?.index ?? -1} />
-          <ConstellationNodes
-            hovered={hovered}
-            focus={focus}
-            onHover={setHovered}
-            onClick={(i, e) => {
-              setFocus({ index: i });
-              // Convert viewport coords (clientX/Y) to coords relative to the
-              // scene wrapper. The panel is absolutely positioned inside this
-              // wrapper, so it needs the wrapper-relative point — not the
-              // raw viewport point — to land at the click location.
-              const rect = wrapperRef.current?.getBoundingClientRect();
-              if (rect) {
-                setPanelPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-                // Smart-flip: if the click is in the upper 45% of the viewport,
-                // anchor the panel BELOW the click (18px gap) so the panel
-                // doesn't run off the top. Below that threshold, anchor ABOVE.
-                const vh = window.innerHeight || document.documentElement.clientHeight;
-                setPlaceBelow(e.clientY < vh * 0.45);
-              } else {
-                setPanelPos({ x: e.clientX, y: e.clientY });
-                setPlaceBelow(e.clientY < (window.innerHeight || 800) * 0.45);
-              }
-            }}
-          />
+        {/* Outer group: the user-driven X/Y rotation. Spring-back returns
+            this to (0, 0, 0) on release. Inside, the static -15° Z tilt
+            keeps the DNA leaning toward the upper-right of the column. */}
+        <group ref={dnaGroupRef}>
+          <group rotation={[0, 0, TILT_RAD]}>
+            {/* Backbone tubes along each strand — the two helical
+                rails that make this read as an actual DNA molecule, not
+                a cloud of floating cards. */}
+            <StrandBackbones hovered={hovered} focusIndex={focus?.index ?? -1} />
+            <ConstellationEdges hovered={hovered} focusIndex={focus?.index ?? -1} />
+            <ConstellationNodes
+              hovered={hovered}
+              focus={focus}
+              onHover={setHovered}
+              onClick={(i, e) => {
+                setFocus({ index: i });
+                // Convert viewport coords (clientX/Y) to coords relative to the
+                // scene wrapper. The panel is absolutely positioned inside this
+                // wrapper, so it needs the wrapper-relative point — not the
+                // raw viewport point — to land at the click location.
+                const rect = wrapperRef.current?.getBoundingClientRect();
+                if (rect) {
+                  setPanelPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                  // Smart-flip: if the click is in the upper 45% of the viewport,
+                  // anchor the panel BELOW the click (18px gap) so the panel
+                  // doesn't run off the top. Below that threshold, anchor ABOVE.
+                  const vh = window.innerHeight || document.documentElement.clientHeight;
+                  setPlaceBelow(e.clientY < vh * 0.45);
+                } else {
+                  setPanelPos({ x: e.clientX, y: e.clientY });
+                  setPlaceBelow(e.clientY < (window.innerHeight || 800) * 0.45);
+                }
+              }}
+            />
+          </group>
         </group>
         <ConstellationInteractions
+          dnaGroupRef={dnaGroupRef}
           hovered={hovered}
           focus={focus}
           onFocusChange={setFocus}

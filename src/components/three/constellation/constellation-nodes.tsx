@@ -96,10 +96,10 @@ function makeLabelTexture(name: string, slug: string | undefined): THREE.CanvasT
 
   // ── Brand logo (centered, upper area) ───────────────────────
   const icon = slug ? getBrandIcon(slug) : null;
-  const LOGO_AREA_TOP = y + 50;
-  const LOGO_AREA_BOTTOM = y + h - 90; // leave room for the text tag
+  const LOGO_AREA_TOP = y + 40;
+  const LOGO_AREA_BOTTOM = y + h - 110; // leave room for the larger text tag
   const LOGO_AREA_HEIGHT = LOGO_AREA_BOTTOM - LOGO_AREA_TOP;
-  const LOGO_SIZE = Math.min(LOGO_AREA_HEIGHT, 150);
+  const LOGO_SIZE = Math.min(LOGO_AREA_HEIGHT, 140);
 
   if (icon) {
     // White silhouette at rest; the spriteMaterial.color multiplies the
@@ -123,19 +123,24 @@ function makeLabelTexture(name: string, slug: string | undefined): THREE.CanvasT
     ctx.fillText(name.charAt(0).toUpperCase(), W / 2, LOGO_AREA_TOP + LOGO_AREA_HEIGHT / 2);
   }
 
-  // ── Name tag (small, under the logo) ────────────────────────
-  ctx.fillStyle = "rgba(255,255,255,0.92)";
-  ctx.font = "600 24px ui-sans-serif, -apple-system, system-ui, sans-serif";
+  // ── Name tag (larger, more prominent under the logo) ─────────
+  // The user reported that the text had become invisible at the
+  // smaller card size. Bumped from 24px → 38px, weight 600 → 700,
+  // and increased letter-spacing a touch so the name reads even at
+  // a glance. The logo area was reduced (140 max, was 150) to make
+  // room.
+  ctx.fillStyle = "rgba(255,255,255,0.96)";
+  ctx.font = "700 38px ui-sans-serif, -apple-system, system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   // Trim long names (e.g. "Bootstrap / RB" → "Bootstrap")
-  const tag = name.length > 14 ? `${name.slice(0, 13)}…` : name;
-  ctx.fillText(tag, W / 2, y + h - 50);
+  const tag = name.length > 12 ? `${name.slice(0, 11)}…` : name;
+  ctx.fillText(tag, W / 2, y + h - 60);
 
   // Small dot accent above the tag — reads as a "•" separator
-  ctx.fillStyle = "rgba(255,255,255,0.35)";
+  ctx.fillStyle = "rgba(255,255,255,0.45)";
   ctx.beginPath();
-  ctx.arc(W / 2, y + h - 84, 3, 0, Math.PI * 2);
+  ctx.arc(W / 2, y + h - 95, 4, 0, Math.PI * 2);
   ctx.fill();
 
   const tex = new THREE.CanvasTexture(canvas);

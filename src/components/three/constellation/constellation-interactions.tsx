@@ -1,60 +1,56 @@
 "use client";
 
+/**
+ * ConstellationInteractions — grab-to-rotate with spring-back-to-rest.
+ *
+ * v5 (2026-08-25): The user wanted two things the previous orbit
+ * model didn't provide:
+ *   1. Rotate the DNA on the X and Y axes (drag horizontally → spin
+ *      around Y; drag vertically → tilt around X).
+ *   2. Spring back to the initial orientation (X=0, Y=0) when the
+ *      user releases the drag.
+ *
+ * The camera stays fixed at (0, 0, CAMERA_DISTANCE). The structure
+ * group is the thing that rotates. When the user releases, an
+ * exponential decay (`SPRING_RATE`) brings the rotation back to
+ * (0, 0) in ~0.5 s. Click detection (drag < threshold) still works
+ * for the focus panel.
+ */
+
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { type FocusState } from "./constellation-types";
 
-const AUTO_ROTATE_SPEED = 0.04;   // rad/s — slow, elegant
-const IDLE_RESUME_MS = 1500;
-const DRAG_SENSITIVITY = 0.006;
+const DRAG_SENSITIVITY = 0.006;        // rad/px
 const CLICK_MOVE_THRESHOLD_PX = 4;
 const CLICK_DURATION_THRESHOLD_MS = 400;
-// Camera position is fixed at (0, 0, CAMERA_DISTANCE). The DNA helix
-// is a tall single-turn structure (17 rungs, height 24, radius 4.0)
-// tilted 15° around the Z axis (top leans right). The camera at z=31
-// sits well outside the bounding box; the helix fills the right column.
-const CAMERA_DISTANCE = 31.0;
-// Keep the camera away from the poles to avoid gimbal lock. With a
-// vertical DNA helix, the user can tilt up to ~23° in either
-// direction before the helix collapses into a line at the poles.
-const PHI_MIN = 0.4;
-const PHI_MAX = Math.PI - 0.4;
+const SPRING_RATE = 6.0;              // higher = faster return to rest
 
-const TMP_VEC = new THREE.Vector3();
+// Camera distance — unchanged, still pulled well outside the helix.
+const CAMERA_DISTANCE = 31.0;
 
 type Props = {
-  /**
-   * The currently hovered node index, or `null`. Owned by the scene
-   * (populated by R3F's sprite pointer events) and passed in.
-   */
+  /** Ref to the structure group. We mutate its rotation directly each
+   *  frame so the user sees their drag in real time. */
+  dnaGroupRef: React.RefObject<THREE.Group | null>;
   hovered: number | null;
-  /**
-   * The currently focused node, or null. With the DNA helix the
-   * camera doesn't move to centre on the focused node — the
-   * constellation-nodes effect highlights the node in place.
-   */
   focus: FocusState;
-  /** Called whenever this controller changes the focus state. */
   onFocusChange: (f: FocusState) => void;
 };
 
 export function ConstellationInteractions({
+  dnaGroupRef,
   hovered,
   focus,
   onFocusChange,
 }: Props) {
   const { gl, camera } = useThree();
 
-  // Spherical coords around the origin. Only theta + phi are mutated;
-  // radius is fixed at CAMERA_DISTANCE because the DNA helix is a
-  // bounded structure and the user doesn't need to zoom in/out (the
-  // node highlight does the "focus" job).
-  const spherical = useRef(new THREE.Spherical(
-    CAMERA_DISTANCE,
-    Math.PI / 2, // start looking straight at the xy-plane
-    0,            // theta = 0 (any starting angle is fine)
-  ));
+  // User-driven rotation around the structure's local X and Y axes.
+  // We mutate these in pointermove and decay them in useFrame.
+  const userRotX = useRef(0);
+  const userRotY = useRef(0);
   const drag = useRef({
     active: false,
     lx: 0,
@@ -63,7 +59,6 @@ export function ConstellationInteractions({
     downX: 0,
     downY: 0,
   });
-  const lastInput = useRef(performance.now());
 
   // Mirror `hovered` into a ref so the long-lived event listeners can
   // read the latest value without re-binding.
@@ -82,22 +77,20 @@ export function ConstellationInteractions({
       drag.current.downTime = performance.now();
       drag.current.downX = e.clientX;
       drag.current.downY = e.clientY;
-      lastInput.current = performance.now();
       try { el.setPointerCapture(e.pointerId); } catch { /* no-op */ }
       el.style.cursor = "grabbing";
     };
     const onMove = (e: PointerEvent) => {
-      lastInput.current = performance.now();
       if (!drag.current.active) return;
       const dx = e.clientX - drag.current.lx;
       const dy = e.clientY - drag.current.ly;
       drag.current.lx = e.clientX;
       drag.current.ly = e.clientY;
       // Drag horizontally → spin around y-axis. Drag vertically → tilt
-      // (rings become slight ellipses).
-      spherical.current.theta -= dx * DRAG_SENSITIVITY;
-      spherical.current.phi   -= dy * DRAG_SENSITIVITY;
-      spherical.current.phi = Math.max(PHI_MIN, Math.min(PHI_MAX, spherical.current.phi));
+      // around x-axis. (We invert the X delta so dragging right rotates
+      // the DNA to the right, which feels like "grabbing and pulling".)
+      userRotY.current -= dx * DRAG_SENSITIVITY;
+      userRotX.current += dy * DRAG_SENSITIVITY;
     };
     const onUp = (e: PointerEvent) => {
       const moved = Math.hypot(e.clientX - drag.current.downX, e.clientY - drag.current.downY);
@@ -105,6 +98,9 @@ export function ConstellationInteractions({
       drag.current.active = false;
       el.style.cursor = "grab";
       try { el.releasePointerCapture(e.pointerId); } catch { /* no-op */ }
+      // Detect a click (small move, short duration) — used to open the
+      // focus panel on the underlying node. Spring-back-to-rest happens
+      // either way; the click just toggles focus.
       const isClick = moved < CLICK_MOVE_THRESHOLD_PX && dur < CLICK_DURATION_THRESHOLD_MS;
       if (isClick) {
         if (hoveredRef.current !== null) {
@@ -130,20 +126,25 @@ export function ConstellationInteractions({
     };
   }, [gl, focus, onFocusChange]);
 
-  // Per-frame: apply spherical to camera position; auto-rotate around
-  // y-axis when idle. The DNA helix means no camera centering on
-  // focus, no radius lerp — the camera is always at CAMERA_DISTANCE.
+  // Per-frame: spring-back-to-rest when not dragging, and apply the
+  // resulting X/Y rotation to the structure group. Camera is fixed.
   useFrame((_, dt) => {
-    // Auto-rotate only after a beat of no input.
-    if (focus === null) {
-      const idle = performance.now() - lastInput.current > IDLE_RESUME_MS;
-      if (idle) {
-        spherical.current.theta += AUTO_ROTATE_SPEED * dt;
-      }
+    if (!drag.current.active) {
+      // Exponential decay toward 0. At SPRING_RATE=6, half-life is
+      // ~0.12 s; the structure is visually settled in ~0.5 s.
+      const decay = Math.exp(-SPRING_RATE * dt);
+      userRotX.current *= decay;
+      userRotY.current *= decay;
+      // Snap to zero when tiny so we don't decay forever.
+      if (Math.abs(userRotX.current) < 0.0005) userRotX.current = 0;
+      if (Math.abs(userRotY.current) < 0.0005) userRotY.current = 0;
     }
-    spherical.current.radius = CAMERA_DISTANCE;
-    TMP_VEC.setFromSpherical(spherical.current);
-    camera.position.copy(TMP_VEC);
+    if (dnaGroupRef.current) {
+      dnaGroupRef.current.rotation.x = userRotX.current;
+      dnaGroupRef.current.rotation.y = userRotY.current;
+    }
+    // Camera stays at (0, 0, CAMERA_DISTANCE) looking at origin.
+    camera.position.set(0, 0, CAMERA_DISTANCE);
     camera.lookAt(0, 0, 0);
   });
 
