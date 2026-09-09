@@ -608,43 +608,66 @@ export type ConstellationNode = {
 /** DNA helix constants — exported so the scene + interactions can
  *  reference the same numbers (camera, fit-checks, etc.).
  *
- *  v4 (2026-08-25): Bring all 34 skills back. The previous v3 with
- *  only 8 per strand was too sparse — the user wants every skill
- *  in the DNA. To fit 17 per strand without overlap, cards shrink
- *  (SPRITE_BASE 0.09 → 0.05) and the helix grows (h 12 → 24). One
- *  full turn gives 17 visible rungs, no crisscrossing.
+ *  v5 (2026-08-25): The user wants the structure to take the WHOLE
+ *  height of the section and the cards to be visibly bigger. With
+ *  17 rungs the cards were tiny (SPRITE_BASE 0.05). Cutting to
+ *  10 per strand (20 skills shown) lets us push SPRITE_BASE to
+ *  0.08 (~64 px on 800 px) and stretch the helix to 30 units
+ *  tall — essentially 100 % of the visible section height. The
+ *  remaining 14 skills stay in `SKILLS` for the skills section
+ *  and any future visualisation; the DNA is now a curated spine,
+ *  not a data dump.
  */
-export const HELIX_RADIUS = 4.0;   // world units — two strands 8 units apart, DNA-like proportion
-export const HELIX_HEIGHT = 24.0;  // world units (y from -12 to +12) — tall enough to spread 17 rungs cleanly
+export const HELIX_RADIUS = 5.0;   // world units — two strands 10 units apart
+export const HELIX_HEIGHT = 30.0;  // world units — fills the section vertically
 export const HELIX_TURNS  = 1.0;   // exactly ONE full turn — single clear twist
-export const STRAND_SIZE  = 17;    // 17 nodes per strand, 17 rungs total — all 34 skills
+export const STRAND_SIZE  = 10;    // 10 nodes per strand, 10 rungs total
 
 /**
  * Assign each skill to a helix strand — or null if the skill isn't
- * part of the curated 16 that form the DNA.
+ * part of the curated 20 that form the DNA.
  *
- *   Strand A (8, user-facing): the top of the stack — the languages,
- *     frameworks, styling, and design tools that ship visible UI.
- *   Strand B (8, system): the runtime, data, build, and deploy side
- *     that makes the user-facing stack actually work.
+ *   Strand A (10, user-facing surface): the languages, the framework,
+ *     the styling, the form library, the motion library, and the
+ *     design hand-off. Everything the user sees and touches.
+ *   Strand B (10, runtime + data + ship): the Node runtime, the
+ *     mobile cousin, the data-fetching/state/forms trio, the
+ *     end-to-end type pipe, the database, the BaaS, the bundler,
+ *     the deploy, and the installable web surface.
  *
- * 16 (not 34) — see HELIX_* above. With more than ~8 nodes per
- * strand, the DNA stops reading as a DNA and starts looking like a
- * cloud. The remaining 18 skills still exist in `SKILLS` and are
- * available for other sections (skills legend, projects, etc.).
+ * Explicit allowlists per strand — easier to reason about than
+ * group rules (which gave 17/17) and easier to tune when a new
+ * skill shows up. The remaining 14 skills still exist in `SKILLS`
+ * and feed the skills section; they're not part of the DNA.
  */
-function dnaStrandFor(skill: Skill): "A" | "B" {
-  const onA = new Set<string>([
-    // modern styling
-    "Tailwind CSS", "shadcn/ui", "Material UI", "Framer Motion",
-    // frontend motion
-    "R3F", "GSAP",
+function dnaStrandFor(skill: Skill): "A" | "B" | null {
+  const A = new Set<string>([
+    "TypeScript",
+    "JavaScript",
+    "React",
+    "Next.js",
+    "Tailwind CSS",
+    "shadcn/ui",
+    "Framer Motion",
+    "React Hook Form",
+    "GSAP",
+    "Figma",
   ]);
-  if (skill.group === "primary")    return "A";
-  if (skill.group === "frameworks") return "A";
-  if (skill.group === "design")     return "A";
-  if (onA.has(skill.name))          return "A";
-  return "B";
+  const B = new Set<string>([
+    "Node.js",
+    "React Native",
+    "TanStack Query",
+    "Zustand",
+    "tRPC",
+    "PostgreSQL",
+    "Supabase",
+    "Vite",
+    "Vercel",
+    "PWA",
+  ]);
+  if (A.has(skill.name)) return "A";
+  if (B.has(skill.name)) return "B";
+  return null;
 }
 
 /**

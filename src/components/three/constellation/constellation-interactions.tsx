@@ -31,8 +31,12 @@ const CLICK_DURATION_THRESHOLD_MS = 400;
 // visually settled in roughly 0.9 s.
 const SPRING_RATE = 3.5;
 
-// Camera distance — unchanged, still pulled well outside the helix.
-const CAMERA_DISTANCE = 31.0;
+// Camera distance — pulled back to fit the taller h=30 helix. At
+// FOV=50° and z=37, the visible vertical extent is ~34.5 world units,
+// so a 30-unit-tall helix fits with ~2.25 units of margin top and
+// bottom. Closer than this and the end rungs clip the top/bottom
+// edges of the canvas.
+const CAMERA_DISTANCE = 37.0;
 
 type Props = {
   /** Ref to the structure group. We mutate its rotation directly each
