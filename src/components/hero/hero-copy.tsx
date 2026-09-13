@@ -162,12 +162,43 @@ export function HeroCopy() {
           </span>
         </p>
 
-        <h1 className="relative font-display font-medium leading-[0.82] tracking-[-0.075em] select-none">
-          <span className="block text-white text-[clamp(64px,13vw,148px)]">Sohail</span>
-          <span className="block text-[clamp(64px,13vw,148px)] leading-[0.82]">
-            <GradientText className="italic font-semibold">Aman</GradientText>
-            <span className="text-[var(--color-blue)]">.</span>
-          </span>
+        <h1 className="relative font-display leading-[0.88] tracking-[-0.05em] select-none">
+          {/* Index / eyebrow strip — sits above the name like a serial
+              plate. Mono caps + a thin horizontal rule; subtle but
+              enough to feel like a designed wordmark. */}
+          <div className="flex items-center gap-3 mb-5">
+            <span className="inline-flex items-center gap-2 font-mono text-[10px] text-white/40 tracking-[0.22em] uppercase">
+              <span className="w-1 h-1 rounded-full bg-[var(--color-teal)] animate-pulse" />
+              identity.mark
+            </span>
+            <span className="h-px w-12 bg-white/15" />
+            <span className="font-mono text-[10px] text-white/30 tracking-[0.18em] uppercase">
+              v01
+            </span>
+          </div>
+
+          {/* Wordmark — first name light + tight, second name bold +
+              italic gradient with a slight left-indent. The negative
+              top margin pulls the two lines visually together; the
+              indent on "Aman" gives the stack a deliberate, designed
+              cadence instead of a centered two-line block. */}
+          <div className="grid">
+            <span className="block text-white font-light text-[clamp(54px,11vw,124px)] leading-[0.88] tracking-[-0.04em]">
+              Sohail
+            </span>
+            <span className="block text-[clamp(72px,14.5vw,168px)] leading-[0.86] tracking-[-0.05em] -mt-2 pl-[0.16em]">
+              <GradientText className="font-bold italic">Aman</GradientText>
+              <span className="text-[var(--color-blue)] font-bold">.</span>
+            </span>
+          </div>
+
+          {/* Hairline accent — a thin gradient line under the wordmark
+              that visually links the two lines. Fades to transparent
+              so it never feels boxed-in. */}
+          <div
+            aria-hidden
+            className="mt-4 h-px w-2/3 max-w-[420px] bg-gradient-to-r from-[var(--color-blue)]/70 via-[var(--color-violet)]/40 to-transparent"
+          />
         </h1>
 
         <p className="mt-5 max-w-[600px] font-display text-[clamp(17px,2vw,22px)] text-white/85 leading-[1.3] tracking-[-0.015em]">
@@ -211,6 +242,7 @@ export function HeroCopy() {
           href={CONTACT.upwork}
           target="_blank"
           rel="noopener noreferrer"
+          data-target-cursor="action"
           className="group inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full text-[12px] font-semibold transition-all bg-[var(--color-blue)] text-white hover:bg-[var(--color-blue)]/90 shadow-[0_8px_32px_-8px_rgba(85,120,240,0.55)] hover:shadow-[0_12px_40px_-8px_rgba(85,120,240,0.7)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-blue)]/40"
         >
           Hire me on Upwork
@@ -220,6 +252,7 @@ export function HeroCopy() {
           href={`https://wa.me/${CONTACT.whatsapp}`}
           target="_blank"
           rel="noopener noreferrer"
+          data-target-cursor="action"
           className="group inline-flex items-center justify-center gap-2 h-12 px-5 rounded-full text-[12px] font-semibold transition-all border border-[#25D366]/50 text-[#25D366] hover:bg-[#25D366]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]/40"
         >
           <MessageCircle className="size-4" />
@@ -227,6 +260,7 @@ export function HeroCopy() {
         </a>
         <a
           href="#projects"
+          data-target-cursor="action"
           className="group inline-flex items-center justify-center gap-2 h-12 px-5 rounded-full text-[12px] font-semibold transition-all border border-white/15 text-white/75 hover:border-white/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
         >
           See my work
