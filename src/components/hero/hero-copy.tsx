@@ -242,7 +242,7 @@ export function HeroCopy() {
           href={CONTACT.upwork}
           target="_blank"
           rel="noopener noreferrer"
-          data-target-cursor="action"
+          data-cursor-target="action"
           className="group inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full text-[12px] font-semibold transition-all bg-[var(--color-blue)] text-white hover:bg-[var(--color-blue)]/90 shadow-[0_8px_32px_-8px_rgba(85,120,240,0.55)] hover:shadow-[0_12px_40px_-8px_rgba(85,120,240,0.7)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-blue)]/40"
         >
           Hire me on Upwork
@@ -252,7 +252,7 @@ export function HeroCopy() {
           href={`https://wa.me/${CONTACT.whatsapp}`}
           target="_blank"
           rel="noopener noreferrer"
-          data-target-cursor="action"
+          data-cursor-target="action"
           className="group inline-flex items-center justify-center gap-2 h-12 px-5 rounded-full text-[12px] font-semibold transition-all border border-[#25D366]/50 text-[#25D366] hover:bg-[#25D366]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]/40"
         >
           <MessageCircle className="size-4" />
@@ -260,7 +260,7 @@ export function HeroCopy() {
         </a>
         <a
           href="#projects"
-          data-target-cursor="action"
+          data-cursor-target="action"
           className="group inline-flex items-center justify-center gap-2 h-12 px-5 rounded-full text-[12px] font-semibold transition-all border border-white/15 text-white/75 hover:border-white/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
         >
           See my work

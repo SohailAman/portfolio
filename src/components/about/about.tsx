@@ -33,6 +33,7 @@ export function About() {
           <div className="flex flex-wrap gap-2 mt-1">
             <a
               href="#"
+              data-cursor-target="action"
               className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-[12px] font-semibold bg-[var(--color-blue)] text-white hover:opacity-90 transition-opacity"
             >
               View Resume
@@ -45,6 +46,7 @@ export function About() {
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-cursor-target="action"
                   className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-[12px] font-medium border border-white/10 text-white/70 hover:text-white hover:border-white/30 transition-colors"
                 >
                   {s.label}

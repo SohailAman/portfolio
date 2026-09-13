@@ -106,7 +106,13 @@ export function ContactForm() {
       </div>
 
       <div className="relative flex gap-3 mt-5">
-        <Button type="submit" variant="default" size="lg" className="flex-1">
+        <Button
+          type="submit"
+          variant="default"
+          size="lg"
+          data-cursor-target="action"
+          className="flex-1"
+        >
           Send Message <span aria-hidden>→</span>
         </Button>
         <Button
