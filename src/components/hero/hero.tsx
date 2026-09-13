@@ -47,7 +47,10 @@ export function Hero() {
           <div className="order-1 lg:order-1 overflow-visible relative z-3">
             <HeroCopy />
           </div>
-          <div className="order-2 lg:order-2 -mx-2 sm:mx-0 overflow-visible relative z-2">
+          <div
+            className="order-2 lg:order-2 -mx-2 sm:mx-0 overflow-visible relative z-2"
+            style={{ contentVisibility: "auto", containIntrinsicSize: "100vh" }}
+          >
             <HeroGlobe />
           </div>
         </Container>

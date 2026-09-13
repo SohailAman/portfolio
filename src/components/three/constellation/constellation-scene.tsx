@@ -70,7 +70,7 @@ export function ConstellationScene() {
       <Canvas
         camera={{ position: [0, 0, 37], fov: 50 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-        dpr={[1, 1.75]}
+        dpr={[1, 1.5]}
         style={{ overflow: "visible" }}
       >
         {/* Outer group: the user-driven X/Y rotation. Spring-back returns
