@@ -1,35 +1,48 @@
 "use client";
 
 /**
- * PwaBoot — client-only top-level wrapper. Mounts:
- *   • the VibeDev preloader on first paint
- *   • the PWA install prompt after the preloader dismisses
- *   • the service-worker registration (progressive enhancement)
+ * PwaBoot — top-level wrapper that mounts the preloader and
+ * registers the service worker for offline caching.
  *
- * Everything here is gated behind a `mounted` flag so SSR markup matches
- * the first client render exactly — no hydration warnings.
+ * The remount guard: once the preloader has fired `onDone` we set a
+ * flag on `window`. If `PwaBoot` re-mounts later (HMR, dev refresh,
+ * parent re-render), the new instance reads the flag and skips the
+ * preloader entirely. The flag is reset by a real page reload
+ * (Ctrl/Cmd+R), so a fresh visit still gets the preloader.
  */
 
 import { useEffect, useState } from "react";
 import { Preloader } from "@/components/preloader/preloader";
-import { PwaInstallPrompt } from "./pwa-install-prompt";
 import { registerServiceWorker } from "@/lib/pwa";
 
+declare global {
+  interface Window {
+    __VIBEDEV_PRELOADER_DONE__?: boolean;
+  }
+}
+
+const FLAG = "__VIBEDEV_PRELOADER_DONE__";
+
+function readFlag(): boolean {
+  if (typeof window === "undefined") return false;
+  return window[FLAG] === true;
+}
+
 export function PwaBoot() {
-  const [mounted, setMounted] = useState(false);
-  const [preloaderDone, setPreloaderDone] = useState(false);
+  const [done, setDone] = useState(readFlag);
 
   useEffect(() => {
-    setMounted(true);
     registerServiceWorker();
   }, []);
 
-  if (!mounted) return null;
+  if (done) return null;
 
   return (
-    <>
-      {!preloaderDone && <Preloader onDone={() => setPreloaderDone(true)} />}
-      {preloaderDone && <PwaInstallPrompt />}
-    </>
+    <Preloader
+      onDone={() => {
+        if (typeof window !== "undefined") window[FLAG] = true;
+        setDone(true);
+      }}
+    />
   );
 }

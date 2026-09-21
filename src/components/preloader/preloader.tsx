@@ -1,44 +1,115 @@
 "use client";
 
 /**
- * Preloader — futuristic full-screen brand loader shown on the very first
- * paint. Renders a rotating wireframe globe, the "VibeDev" wordmark and a
- * progress dot, then fades out on `appReady` (fired by the main app once
- * the canvas + fonts have settled).
+ * Preloader — single-screen terminal-style loader.
  *
- * Locked behind `useState` so the markup is identical on SSR + first
- * hydration — no hydration mismatch.
+ *   $ welcome
+ *   $ vibedev.sohailaman.com
+ *   ──────────────────────────────────────────
+ *   → loading
+ *   ──────────────────────────────────────────
+ *   ████████████░░░░░░░░░░░░░░░░░ 42%
+ *
+ * One screen, one mount. Progress drives the bar's width directly
+ * (no CSS transition that hides the fill behind a slow easing) so
+ * the bar tracks the percentage tick-for-tick.
+ *
+ * When the bar hits 100% the status flips from "loading" to
+ * "ready.", then the whole panel fades out and `onDone` fires.
+ *
+ * The remount guard in PwaBoot (`window.__VIBEDEV_PRELOADER_DONE__`)
+ * prevents HMR-driven re-appearances within the same page session.
  */
 
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
+const MIN_TOTAL_MS = 1400;
+const HOLD_AT_100_MS = 320;
+const FADE_MS = 320;
+const LERP_K = 0.18;
+
 export function Preloader({ onDone }: { onDone?: () => void }) {
-  const [visible, setVisible] = useState(true);
+  const [progress, setProgress] = useState(0);
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    // 700ms brand moment, then 500ms fade-out → total ≈1.2s before we hand off.
-    const dismiss = setTimeout(() => setExiting(true), 700);
-    // Hard ceiling in case the app is unusually slow to settle.
-    const ceiling = setTimeout(() => setExiting(true), 2400);
+    const start = performance.now();
+    let cancelled = false;
+    let raf = 0;
+    let eventTarget = 0;
+
+    const bumpEvent = (v: number) => {
+      if (v > eventTarget) eventTarget = v;
+    };
+
+    if (typeof document !== "undefined") {
+      if (document.readyState !== "loading") bumpEvent(35);
+      if (document.readyState === "complete") bumpEvent(75);
+    }
+
+    const onDomLoaded = () => bumpEvent(35);
+    const onLoad = () => {
+      bumpEvent(75);
+      const finish = () => {
+        const elapsed = performance.now() - start;
+        const remaining = Math.max(0, MIN_TOTAL_MS - elapsed);
+        setTimeout(() => bumpEvent(100), remaining);
+      };
+      if ("requestIdleCallback" in window) {
+        (window as any).requestIdleCallback(finish, {
+          timeout: MIN_TOTAL_MS,
+        });
+      } else {
+        finish();
+      }
+    };
+
+    if (typeof document !== "undefined" && document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", onDomLoaded, { once: true });
+    }
+    if (typeof window !== "undefined" && document.readyState !== "complete") {
+      window.addEventListener("load", onLoad, { once: true });
+    }
+
+    const fallback = setTimeout(() => bumpEvent(100), MIN_TOTAL_MS);
+
+    const tick = () => {
+      if (cancelled) return;
+      const elapsed = performance.now() - start;
+      const timeTarget = Math.min(100, (elapsed / MIN_TOTAL_MS) * 100);
+      const goal = Math.max(eventTarget, timeTarget);
+      setProgress((p) => {
+        if (p >= goal) return p;
+        const next = p + (goal - p) * LERP_K;
+        return next >= 99.95 ? 100 : next;
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
     return () => {
-      clearTimeout(dismiss);
-      clearTimeout(ceiling);
+      cancelled = true;
+      cancelAnimationFrame(raf);
+      clearTimeout(fallback);
     };
   }, []);
 
+  const pct = Math.round(progress);
+  const isDone = progress >= 100;
+  const status = isDone ? "ready." : "loading";
+
+  useEffect(() => {
+    if (!isDone || exiting) return;
+    const t = setTimeout(() => setExiting(true), HOLD_AT_100_MS);
+    return () => clearTimeout(t);
+  }, [isDone, exiting]);
+
   useEffect(() => {
     if (!exiting) return;
-    // 500ms = the fade-out duration; fire onDone exactly when the loader leaves the DOM.
-    const t = setTimeout(() => {
-      setVisible(false);
-      onDone?.();
-    }, 500);
+    const t = setTimeout(() => onDone?.(), FADE_MS);
     return () => clearTimeout(t);
   }, [exiting, onDone]);
-
-  if (!visible) return null;
 
   return (
     <div
@@ -46,86 +117,62 @@ export function Preloader({ onDone }: { onDone?: () => void }) {
       aria-label="Loading VibeDev"
       className={cn(
         "fixed inset-0 z-[100] grid place-items-center",
-        "bg-[var(--color-bg)] transition-opacity duration-500",
+        "bg-[var(--color-bg)] transition-opacity",
         exiting ? "opacity-0 pointer-events-none" : "opacity-100",
       )}
+      style={{ transitionDuration: `${FADE_MS}ms` }}
     >
-      {/* Soft radial glow */}
-      <div
-        aria-hidden
-        className="absolute inset-0 opacity-60"
-        style={{
-          background:
-            "radial-gradient(ellipse at center, rgba(85,120,240,0.10) 0%, transparent 60%)",
-        }}
-      />
-
-      <div className="relative flex flex-col items-center gap-7">
-        {/* Animated wireframe globe */}
-        <div
-          aria-hidden
-          className="relative w-[120px] h-[120px] animate-float"
-        >
-          <svg viewBox="0 0 120 120" className="w-full h-full">
-            <defs>
-              <linearGradient id="pl-grad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#5578F0" />
-                <stop offset="50%" stopColor="#8B5CF6" />
-                <stop offset="100%" stopColor="#22C4CF" />
-              </linearGradient>
-            </defs>
-            {/* Equator + 4 latitudes + 6 meridians */}
-            {[0, 30, -30, 60, -60].map((lat) => (
-              <ellipse
-                key={`lat-${lat}`}
-                cx="60"
-                cy="60"
-                rx="48"
-                ry={48 * Math.cos((lat * Math.PI) / 180)}
-                fill="none"
-                stroke="url(#pl-grad)"
-                strokeWidth="0.8"
-                opacity={lat === 0 ? 0.9 : 0.5}
-              />
-            ))}
-            {Array.from({ length: 6 }, (_, i) => (
-              <ellipse
-                key={`lon-${i}`}
-                cx="60"
-                cy="60"
-                rx={48 * Math.abs(Math.cos((i * 30 * Math.PI) / 180))}
-                ry="48"
-                fill="none"
-                stroke="url(#pl-grad)"
-                strokeWidth="0.8"
-                opacity="0.5"
-                transform={`rotate(${i * 30} 60 60)`}
-              />
-            ))}
-            {/* Highlight node */}
-            <circle cx="60" cy="12" r="2.5" fill="#22C4CF" />
-          </svg>
+      <div className="font-mono text-[12px] sm:text-[13px] tracking-tight select-none w-[min(560px,90vw)] px-2">
+        {/* Header — text above */}
+        <div className="text-white/45 mb-2">
+          <span className="text-white/25">$ </span>welcome
+        </div>
+        <div className="mb-5">
+          <span className="text-white/25">$ </span>
+          <span className="text-white">vibedev.sohailaman.com</span>
+        </div>
+        <div className="text-white/10 mb-5 overflow-hidden whitespace-nowrap">
+          ──────────────────────────────────────────────────
         </div>
 
-        {/* Wordmark */}
-        <div className="text-center">
-          <p className="font-mono text-[10px] tracking-[0.32em] text-[var(--color-teal)] uppercase mb-1.5">
-            // loading
-          </p>
-          <p className="font-display font-bold text-[28px] tracking-tight text-white">
-            Vibe<span className="bg-gradient-to-r from-[#5578F0] via-[#8B5CF6] to-[#22C4CF] bg-clip-text text-transparent">Dev</span>
-          </p>
-        </div>
-
-        {/* Progress bar */}
-        <div className="w-40 h-[2px] rounded-full bg-white/[0.06] overflow-hidden">
-          <div
+        {/* Status — single static line, flips to "ready." at 100 */}
+        <div className="flex items-center gap-3 mb-5 min-h-[1.2em]">
+          <span className="text-[var(--color-teal)] leading-none">→</span>
+          <span
             className={cn(
-              "h-full rounded-full",
-              "bg-gradient-to-r from-[#5578F0] via-[#8B5CF6] to-[#22C4CF]",
-              "animate-[preloader-bar_1.6s_ease-in-out_forwards]",
+              "transition-colors duration-300",
+              isDone ? "text-[var(--color-teal)]" : "text-white/85",
             )}
-          />
+          >
+            {status}
+          </span>
+          {!isDone && (
+            <span className="text-white/35 animate-pulse">...</span>
+          )}
+        </div>
+
+        <div className="text-white/10 mb-5 overflow-hidden whitespace-nowrap">
+          ──────────────────────────────────────────────────
+        </div>
+
+        {/* Progress bar — width tracks `progress` directly, no
+            CSS transition so the fill is visually obvious. */}
+        <div className="flex items-center gap-4">
+          <div className="flex-1 h-[6px] bg-white/10 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-[var(--color-teal)] rounded-full"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <span
+            className={cn(
+              "text-[13px] font-mono font-medium tabular-nums shrink-0 min-w-[4ch] text-right transition-colors duration-300",
+              isDone ? "text-[var(--color-teal)]" : "text-white/60",
+            )}
+          >
+            {pct}
+            <span className="text-white/30">%</span>
+          </span>
         </div>
       </div>
     </div>

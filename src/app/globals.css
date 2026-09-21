@@ -118,14 +118,6 @@ html.cursor-none button {
   box-shadow: 0 8px 32px -16px rgba(0, 0, 0, 0.5);
 }
 
-/* ── Preloader bar animation ─────────────────────────────────────────── */
-@keyframes preloader-bar {
-  0%   { width: 0%;   transform: translateX(0); }
-  40%  { width: 60%;  transform: translateX(0); }
-  80%  { width: 90%;  transform: translateX(0); }
-  100% { width: 100%; transform: translateX(0); }
-}
-
 .section-pad {
   padding-top: clamp(56px, 7vh, 88px);
   padding-bottom: clamp(56px, 7vh, 88px);
@@ -163,13 +155,52 @@ html.cursor-none button {
   animation: marquee 28s linear infinite;
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-6px); }
+/* Preloader cursor blink — terminal-style caret next to the
+   typewriter wordmark. 50/50 on/off, 1.05s loop, slightly off
+   human-cursor rate (1s) so it reads as deliberate. */
+@keyframes blink {
+  0%, 49.999% { opacity: 1; }
+  50%, 100% { opacity: 0; }
 }
-.animate-float {
-  animation: float 6s ease-in-out infinite;
+.cursor-blink {
+  animation: blink 1.05s infinite;
 }
+
+/* Preloader "ready." confirmation line — soft fade + 4px slide once
+   the progress bar hits 100. Runs once (forwards), 280ms, ease-out. */
+@keyframes preloader-ready {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.preloader-ready {
+  animation: preloader-ready 280ms ease-out both;
+}
+
+/* Preloader cycling status message — every time React swaps the text,
+   the new node runs this once. 240ms ease-out fade + 6px slide-up. */
+@keyframes preloader-msg-swap {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.preloader-msg-swap {
+  animation: preloader-msg-swap 240ms ease-out both;
+}
+
+/* Preloader "VibeDev." period — fades + nudges in once progress hits 100.
+   Keeps the wordmark readable the whole time, just adds a soft punctuation
+   confirmation. */
+@keyframes preloader-dot {
+  from { opacity: 0; transform: translateX(-3px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.preloader-dot {
+  animation: preloader-dot 260ms ease-out both;
+}
+
+/* float keyframe + .animate-float removed — was only used by the old
+   preloader globe; no other consumers. */
+
+
 
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(8px); }
