@@ -1,26 +1,14 @@
 "use client";
 
 /**
- * ConstellationInteractions — grab-to-rotate with spring-back-to-rest.
- *
- * v5 (2026-08-25): The user wanted two things the previous orbit
- * model didn't provide:
- *   1. Rotate the DNA on the X and Y axes (drag horizontally → spin
- *      around Y; drag vertically → tilt around X).
- *   2. Spring back to the initial orientation (X=0, Y=0) when the
- *      user releases the drag.
- *
- * The camera stays fixed at (0, 0, CAMERA_DISTANCE). The structure
- * group is the thing that rotates. When the user releases, an
- * exponential decay (`SPRING_RATE`) brings the rotation back to
- * (0, 0) in ~0.5 s. Click detection (drag < threshold) still works
- * for the focus panel.
+ * HelixInteractions — horizontal drag-to-rotate the DNA group around Y with
+ * spring-back to rest, plus a slow continuous Y auto-rotation.
  */
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
-import { type FocusState } from "./constellation-types";
+import { type FocusState } from "./helix-types";
 
 const DRAG_SENSITIVITY = 0.006;        // rad/px
 const CLICK_MOVE_THRESHOLD_PX = 4;
@@ -30,13 +18,15 @@ const CLICK_DURATION_THRESHOLD_MS = 400;
 // release the drag. At 3.5, half-life ≈ 0.20 s and the structure is
 // visually settled in roughly 0.9 s.
 const SPRING_RATE = 3.5;
+// Auto-rotation rate around the Y axis when the user isn't dragging.
+// 0.06 rad/s ≈ one full turn every ~104 s — slow enough to read each
+// strand, fast enough to feel "alive" on first paint.
+const AUTO_Y_SPEED = 0.06;
 
-// Camera distance — pulled back to fit the taller h=30 helix. At
-// FOV=50° and z=37, the visible vertical extent is ~34.5 world units,
-// so a 30-unit-tall helix fits with ~2.25 units of margin top and
-// bottom. Closer than this and the end rungs clip the top/bottom
-// edges of the canvas.
-const CAMERA_DISTANCE = 37.0;
+// Camera distance — leaves room around the denser h=34 helix so both ends
+// remain visible in the desktop hero instead of touching the canvas bounds.
+const CAMERA_DISTANCE = 46.0;
+const MOBILE_CAMERA_DISTANCE = 36.0;
 
 type Props = {
   /** Ref to the structure group. We mutate its rotation directly each
@@ -47,7 +37,7 @@ type Props = {
   onFocusChange: (f: FocusState) => void;
 };
 
-export function ConstellationInteractions({
+export function HelixInteractions({
   dnaGroupRef,
   hovered,
   focus,
@@ -55,10 +45,12 @@ export function ConstellationInteractions({
 }: Props) {
   const { gl, camera } = useThree();
 
-  // User-driven rotation around the structure's local X and Y axes.
-  // We mutate these in pointermove and decay them in useFrame.
-  const userRotX = useRef(0);
+  // User-driven rotation around the structure's Y axis. The static Z tilt
+  // stays on the scene group and cannot be disturbed by pointer movement.
   const userRotY = useRef(0);
+  // Auto-rotation accumulator — gets added to userRotY every frame so the
+  // DNA structure keeps spinning around its vertical axis.
+  const autoY = useRef(0);
   const drag = useRef({
     active: false,
     lx: 0,
@@ -91,14 +83,10 @@ export function ConstellationInteractions({
     const onMove = (e: PointerEvent) => {
       if (!drag.current.active) return;
       const dx = e.clientX - drag.current.lx;
-      const dy = e.clientY - drag.current.ly;
       drag.current.lx = e.clientX;
-      drag.current.ly = e.clientY;
-      // Drag horizontally → spin around y-axis. Drag vertically → tilt
-      // around x-axis. (We invert the X delta so dragging right rotates
-      // the DNA to the right, which feels like "grabbing and pulling".)
+      // Horizontal drag spins around Y. Vertical movement is intentionally
+      // ignored so the established helix tilt stays visually consistent.
       userRotY.current -= dx * DRAG_SENSITIVITY;
-      userRotX.current += dy * DRAG_SENSITIVITY;
     };
     const onUp = (e: PointerEvent) => {
       const moved = Math.hypot(e.clientX - drag.current.downX, e.clientY - drag.current.downY);
@@ -134,25 +122,32 @@ export function ConstellationInteractions({
     };
   }, [gl, focus, onFocusChange]);
 
-  // Per-frame: spring-back-to-rest when not dragging, and apply the
-  // resulting X/Y rotation to the structure group. Camera is fixed.
+  // Per-frame: spring-back-to-rest when not dragging, AND add a slow
+  // continuous Y-axis auto-rotation so the DNA keeps spinning even when
+  // the user isn't interacting with it. User-driven rotation is layered
+  // on top so a drag adds onto (and pauses) the auto-rotation.
   useFrame((_, dt) => {
     if (!drag.current.active) {
-      // Exponential decay toward 0. At SPRING_RATE=6, half-life is
-      // ~0.12 s; the structure is visually settled in ~0.5 s.
+      // Exponential decay toward 0. At SPRING_RATE=3.5, half-life is
+      // ~0.20 s; the structure is visually settled in roughly 0.9 s.
       const decay = Math.exp(-SPRING_RATE * dt);
-      userRotX.current *= decay;
       userRotY.current *= decay;
       // Snap to zero when tiny so we don't decay forever.
-      if (Math.abs(userRotX.current) < 0.0005) userRotX.current = 0;
       if (Math.abs(userRotY.current) < 0.0005) userRotY.current = 0;
+      // Auto-rotation: accumulate Y angle. Additive on top of any
+      // residual user rotation (which we just decayed to ~0).
+      autoY.current += AUTO_Y_SPEED * dt;
     }
     if (dnaGroupRef.current) {
-      dnaGroupRef.current.rotation.x = userRotX.current;
-      dnaGroupRef.current.rotation.y = userRotY.current;
+      dnaGroupRef.current.rotation.x = 0;
+      dnaGroupRef.current.rotation.y = userRotY.current + autoY.current;
     }
     // Camera stays at (0, 0, CAMERA_DISTANCE) looking at origin.
-    camera.position.set(0, 0, CAMERA_DISTANCE);
+    const cameraDistance =
+      typeof window !== "undefined" && window.innerWidth < 768
+        ? MOBILE_CAMERA_DISTANCE
+        : CAMERA_DISTANCE;
+    camera.position.set(0, 0, cameraDistance);
     camera.lookAt(0, 0, 0);
   });
 

@@ -7,14 +7,16 @@
 
 export function registerServiceWorker() {
   if (typeof window === "undefined") return;
+  if (process.env.NODE_ENV !== "production") return;
   if (!("serviceWorker" in navigator)) return;
-  // Vite/NexPWA-style: register the file at /sw.js if it's been built.
-  // In Next 16, we can place it under /public so it's served as a static asset.
+
   window.addEventListener("load", () => {
     navigator.serviceWorker
-      .register("/sw.js", { scope: "/" })
+      .register("/sw.js", {
+        scope: "/",
+        updateViaCache: "none",
+      })
       .catch((err) => {
-        // Service worker is a progressive enhancement — failure is fine.
         console.warn("[PWA] SW registration failed:", err);
       });
   });

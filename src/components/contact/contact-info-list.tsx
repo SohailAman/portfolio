@@ -16,7 +16,7 @@ const rows: Row[] = [
     value: CONTACT.email,
     href: `mailto:${CONTACT.email}`,
     icon: Mail,
-    tone: "text-[var(--color-blue)]",
+    tone: "text-blue",
   },
   {
     label: "Phone",
@@ -37,7 +37,7 @@ const rows: Row[] = [
     value: "@SohailAman",
     href: CONTACT.upwork,
     icon: Briefcase,
-    tone: "text-[var(--color-green)]",
+    tone: "text-green",
   },
   {
     label: "Location",
@@ -59,7 +59,7 @@ export function ContactInfoList() {
       {rows.map((r) => {
         const Icon = r.icon;
         const inner = (
-          <div className="group flex items-center gap-3 px-4 py-3 rounded-lg border border-white/[0.06] bg-[var(--color-card)]/60 hover:border-white/15 transition-colors">
+          <div className="group flex items-center gap-3 px-4 py-3 rounded-lg border border-white/6 bg-card/60 hover:border-white/15 transition-colors">
             <span className={r.tone}>
               <Icon size={14} strokeWidth={1.6} />
             </span>

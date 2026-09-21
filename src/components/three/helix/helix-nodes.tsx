@@ -7,7 +7,8 @@ import {
   brandColorFor,
   NODES,
   type FocusState,
-} from "./constellation-types";
+} from "./helix-types";
+import { HELIX_HEIGHT } from "@/lib/data";
 import { getBrandIcon } from "./brand-icons";
 
 type Props = {
@@ -22,19 +23,20 @@ type Props = {
 };
 
 // Card geometry: with `sizeAttenuation: false` on each sprite, the
-// scale is interpreted as a fraction of the screen height. 0.08 gives
-// ~64 px on an 800 px canvas — big enough to read at a glance but
-// still leaves clean vertical gaps between adjacent rungs. The DNA
-// now packs 10 rungs × 2 strands = 20 cards, with vertical gap =
-// h/9 = 30/9 ≈ 3.3 world units, so the cards have room to breathe
-// even at the bigger size.
-const SPRITE_BASE = 0.08;       // ~64 px on an 800 px canvas (20 cards)
-const HOVER_BOOST = 1.25;       // focused/hovered node ~80 px
+// scale is interpreted as a fraction of the screen height. The smaller
+// cards leave room for 17 rungs per strand while keeping the labels legible.
+const SPRITE_BASE = 0.065;      // ~52 px on an 800 px canvas (34 cards)
+const HOVER_BOOST = 1.2;        // focused/hovered node ~58 px
 // Tiny breathing pulse so the cluster feels alive. 2 % at 0.55 Hz,
 // phased per node so it never breathes in unison.
 const PULSE_AMP = 0.02;
 const PULSE_HZ = 0.55;
 const TMP_COLOR = new THREE.Color();
+
+function heightScale(y: number): number {
+  const normalizedHeight = Math.min(1, Math.abs(y) / (HELIX_HEIGHT / 2));
+  return 1 + (1 - normalizedHeight) * 0.12;
+}
 
 /**
  * Bake a single node's card into a CanvasTexture:
@@ -148,7 +150,7 @@ function makeLabelTexture(name: string, slug: string | undefined): THREE.CanvasT
   return tex;
 }
 
-export function ConstellationNodes({ hovered, focus, onHover, onClick }: Props) {
+export function HelixNodes({ hovered, focus, onHover, onClick }: Props) {
   // One texture per node, generated once. Logos are baked in white at
   // rest; the spriteMaterial.color tints the whole card on hover/focus.
   const textures = useMemo(
@@ -218,7 +220,7 @@ export function ConstellationNodes({ hovered, focus, onHover, onClick }: Props) 
         hovered === i || focus?.index === i
           ? HOVER_BOOST
           : 1;
-      const k = SPRITE_BASE * pulse * boost;
+      const k = SPRITE_BASE * heightScale(sprite.position.y) * pulse * boost;
       sprite.scale.set(k, k, 1);
     }
   });

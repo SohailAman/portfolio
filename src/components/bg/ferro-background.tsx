@@ -185,14 +185,39 @@ export function FerroBackground({
     };
     console.warn = filteredWarn;
 
-    const start = performance.now();
+    // ── pause rAF when scrolled off-screen ─────────────────────────────
+    // The shader does fBm noise every frame; without this the GPU keeps
+    // eating budget even when the page is parked somewhere past the hero.
     let raf = 0;
+    let ticking = false;
+    const start = performance.now();
+
     const tick = () => {
       uniforms.uTime.value = (performance.now() - start) / 1000;
       renderer.render(scene, camera);
+      ticking = false;
+    };
+    const schedule = () => {
+      if (ticking) return;
+      ticking = true;
       raf = requestAnimationFrame(tick);
     };
-    tick();
+    schedule();
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            schedule();
+          } else {
+            cancelAnimationFrame(raf);
+            ticking = false;
+          }
+        }
+      },
+      { rootMargin: "100px" },
+    );
+    io.observe(mount);
 
     const ro = new ResizeObserver(() => {
       const w = mount.clientWidth;
@@ -206,6 +231,7 @@ export function FerroBackground({
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      io.disconnect();
       console.warn = origWarn;
       geometry.dispose();
       material.dispose();

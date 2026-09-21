@@ -33,9 +33,9 @@ export function Services() {
           </div>
 
           {/* 2-col grid of the rest */}
-          {rest.map((s) => (
+          {rest.map((s, i) => (
             <ServiceCard
-              key={s.title}
+              key={i}
               service={s}
               active={open === s.title}
               onClick={() => setOpen((cur) => (cur === s.title ? null : s.title))}
@@ -45,17 +45,17 @@ export function Services() {
 
         {/* Expanded detail panel — slides in when a small card is selected */}
         {openService && (
-          <div className="relative rounded-2xl border border-[var(--color-blue)]/25 bg-gradient-to-br from-[var(--color-blue)]/[0.06] via-[var(--color-card)] to-[var(--color-violet)]/[0.04] p-6 lg:p-7 animate-fade-up">
-            <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-[var(--color-blue)]/15 blur-3xl pointer-events-none" />
+          <div className="relative rounded-2xl border border-blue/25 bg-linear-to-br from-blue/6 via-card to-violet/4 p-6 lg:p-7 animate-fade-up">
+            <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-blue/15 blur-3xl pointer-events-none" />
             <div className="relative flex items-start justify-between gap-4 flex-wrap">
               <div>
-                <p className="font-mono text-[10px] text-[var(--color-blue)] tracking-[0.18em] uppercase">
+                <p className="font-mono text-[10px] text-blue tracking-[0.18em] uppercase">
                   / {openService.kind}
                 </p>
                 <h3 className="font-display font-medium text-white text-[24px] leading-tight mt-1">
                   {openService.title}
                 </h3>
-                <p className="font-sans text-[13px] text-white/65 leading-[1.7] mt-3 max-w-[640px]">
+                <p className="font-sans text-[13px] text-white/65 leading-[1.7] mt-3 max-w-160">
                   {openService.description}
                 </p>
               </div>
@@ -73,15 +73,15 @@ export function Services() {
                 {openService.points.map((p) => (
                   <div
                     key={p}
-                    className="px-3 py-2 rounded-lg border border-white/[0.08] bg-[var(--color-bg2)]/40 font-mono text-[10px] text-white/65"
+                    className="px-3 py-2 rounded-lg border border-white/8 bg-bg2/40 font-mono text-[10px] text-white/65"
                   >
-                    <span className="text-[var(--color-blue)]">›</span> {p}
+                    <span className="text-blue">›</span> {p}
                   </div>
                 ))}
               </div>
             )}
 
-            <div className="relative flex flex-wrap items-center gap-4 mt-5 pt-4 border-t border-white/[0.06]">
+            <div className="relative flex flex-wrap items-center gap-4 mt-5 pt-4 border-t border-white/6">
               {openService.delivery && (
                 <div>
                   <span className="font-mono text-[9px] text-white/35 tracking-[0.18em] uppercase">Delivery</span>
@@ -97,12 +97,12 @@ export function Services() {
               {openService.priceHint && (
                 <div>
                   <span className="font-mono text-[9px] text-white/35 tracking-[0.18em] uppercase">Starts</span>
-                  <span className="ml-2 text-[var(--color-blue)] text-[11px] font-semibold">{openService.priceHint}</span>
+                  <span className="ml-2 text-blue text-[11px] font-semibold">{openService.priceHint}</span>
                 </div>
               )}
               <a
                 href="#contact"
-                className="ml-auto inline-flex items-center gap-2 h-9 px-4 rounded-full text-[11px] font-semibold bg-[var(--color-blue)] text-white hover:opacity-90 transition-opacity"
+                className="ml-auto inline-flex items-center gap-2 h-9 px-4 rounded-full text-[11px] font-semibold bg-blue text-white hover:opacity-90 transition-opacity"
               >
                 Discuss this <span aria-hidden>→</span>
               </a>

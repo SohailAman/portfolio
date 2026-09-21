@@ -22,7 +22,7 @@ export function About() {
           {/* BIG photo + quote side-by-side */}
           <div className="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-6 items-center pt-2">
             <Avatar photo={ABOUT.photo} initials="SA" size={200} />
-            <div className="font-sans text-[13px] text-white/55 leading-[1.75] italic border-l border-[var(--color-blue)]/30 pl-4">
+            <div className="font-sans text-[13px] text-white/55 leading-[1.75] italic border-l border-blue/30 pl-4">
               &ldquo;I work remote-first with a tight 5-7 day increment loop. My stack
               is opinionated where it matters (TypeScript, Next, Tailwind, shadcn)
               and flexible where it doesn&apos;t. I treat your codebase like my own.&rdquo;
@@ -34,7 +34,7 @@ export function About() {
             <a
               href="#"
               data-cursor-target="action"
-              className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-[12px] font-semibold bg-[var(--color-blue)] text-white hover:opacity-90 transition-opacity"
+              className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-[12px] font-semibold bg-blue text-white hover:opacity-90 transition-opacity"
             >
               View Resume
             </a>

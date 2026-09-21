@@ -11,8 +11,9 @@
  * whatever is in the cache).
  */
 
-const CACHE = "vibedev-v1";
+const CACHE = "vibedev-v2";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+const CACHEABLE_DESTINATIONS = new Set(["audio", "font", "image", "script", "style"]);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -50,6 +51,10 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
+
+  // Never cache opaque application/data requests. Keep the offline cache
+  // limited to static browser assets owned by this portfolio.
+  if (!CACHEABLE_DESTINATIONS.has(req.destination)) return;
 
   // For static assets: cache first, fall back to network.
   event.respondWith(

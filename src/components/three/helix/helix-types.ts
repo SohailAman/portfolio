@@ -1,8 +1,8 @@
 import type { Skill } from "@/types";
 import {
-  buildConstellationLayout,
+  buildHelixLayout,
   SKILL_RUNGS,
-  type ConstellationNode,
+  type HelixNode,
 } from "@/lib/data";
 import { getBrandIcon } from "./brand-icons";
 
@@ -11,7 +11,7 @@ import { getBrandIcon } from "./brand-icons";
  * no brand-specific color (defensive fallback). Desaturated so it doesn't
  * punch through the glass panel.
  */
-export const CONSTELLATION_GROUP_COLOR: Record<Skill["group"], string> = {
+export const HELIX_GROUP_COLOR: Record<Skill["group"], string> = {
   primary:    "#6B82E8",
   frameworks: "#9675D6",
   styling:    "#3FB0B8",
@@ -22,11 +22,11 @@ export const CONSTELLATION_GROUP_COLOR: Record<Skill["group"], string> = {
   markup:     "#9CA3AF",
 };
 
-/** Edge between two node indices. */
-export type ConstellationEdge = { a: number; b: number };
+/** Edge between two node indices — one DNA rung. */
+export type HelixEdge = { a: number; b: number };
 
 /** Build the node list once at module load (pure, deterministic). */
-export const NODES: ReadonlyArray<ConstellationNode> = buildConstellationLayout();
+export const NODES: ReadonlyArray<HelixNode> = buildHelixLayout();
 
 /** Build a name → index lookup once. */
 export const NAME_TO_INDEX: ReadonlyMap<string, number> = new Map(
@@ -34,15 +34,10 @@ export const NAME_TO_INDEX: ReadonlyMap<string, number> = new Map(
 );
 
 /**
- * Build edges from the DNA rungs. Each rung is `(i, i + STRAND_SIZE)`,
- * so this is a direct 1:1 mapping — no name lookups needed.
- *
- * Replaces the previous curated 43-edge `SKILL_CONNECTIONS` list, which
- * was kept as a scatter-overlay and made the structure unreadable. The
- * curated list is still in `data.ts` for future use; the scene now
- * shows only the 17 DNA rungs.
+ * Edges are the DNA rungs. Each rung `(i, i + STRAND_SIZE)` connects the
+ * two strands at the same height. Direct 1:1 mapping, no name lookups.
  */
-export const EDGES: ReadonlyArray<ConstellationEdge> = SKILL_RUNGS.map(
+export const EDGES: ReadonlyArray<HelixEdge> = SKILL_RUNGS.map(
   ([a, b]) => ({ a, b }),
 );
 
@@ -58,12 +53,11 @@ export type FocusState = { index: number } | null;
  * Per-node brand color used to tint the card on hover/focus. Falls back to
  * the group color when the skill has no brand-specific hex.
  */
-export function brandColorFor(node: ConstellationNode): string {
+export function brandColorFor(node: HelixNode): string {
   const slug = node.slug;
   if (slug) {
     const icon = getBrandIcon(slug);
     if (icon) return icon.color;
   }
-  return CONSTELLATION_GROUP_COLOR[node.group];
+  return HELIX_GROUP_COLOR[node.group];
 }
-

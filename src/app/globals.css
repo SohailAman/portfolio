@@ -23,7 +23,7 @@
 
   --font-sans: "Space Grotesk", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
-  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-display: "Syne", "Space Grotesk", system-ui, sans-serif;
 }
 
 * {
@@ -373,11 +373,11 @@ html.cursor-none button {
   }
 }
 
-/* ── Constellation focus panel ─────────────────────────────────── */
-@keyframes constellation-panel-enter {
+/* ── Helix focus panel ─────────────────────────────────────── */
+@keyframes helix-panel-enter {
   0%   { opacity: 0; transform: translate3d(20px, 0, 0) scale(0.96); }
   100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
-.constellation-panel-enter {
-  animation: constellation-panel-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.helix-panel-enter {
+  animation: helix-panel-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }

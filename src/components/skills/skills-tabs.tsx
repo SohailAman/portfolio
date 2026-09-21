@@ -29,16 +29,16 @@ const DEFAULT_GROUP: SkillGroup = "frameworks";
 export function SkillsTabs() {
   const [active, setActive] = useState<SkillGroup>(DEFAULT_GROUP);
 
-  // Listen for the constellation panel's "View in Skills" action: pre-select
-  // the matching group tab. The constellation also smooth-scrolls to #skills,
-  // so by the time the user arrives here, the right tab is already active.
+  // Listen for the helix panel's "View in Skills" action: pre-select the
+  // matching group tab. The helix also smooth-scrolls to #skills, so by
+  // the time the user arrives here, the right tab is already active.
   useEffect(() => {
     const onJump = (e: Event) => {
       const group = (e as CustomEvent<{ group: SkillGroup }>).detail?.group;
       if (group) setActive(group);
     };
-    window.addEventListener("constellation:jump", onJump);
-    return () => window.removeEventListener("constellation:jump", onJump);
+    window.addEventListener("helix:jump", onJump);
+    return () => window.removeEventListener("helix:jump", onJump);
   }, []);
 
   return (

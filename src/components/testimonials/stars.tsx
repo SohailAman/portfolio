@@ -13,7 +13,7 @@ export function Stars({ rating = 5, size = 12, className }: { rating?: number; s
             strokeWidth={1.4}
             className={
               filled
-                ? "fill-[var(--color-amber)] text-[var(--color-amber)]"
+                ? "fill-amber text-amber"
                 : "text-white/20"
             }
           />

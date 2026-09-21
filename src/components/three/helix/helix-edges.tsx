@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { CONSTELLATION_GROUP_COLOR, EDGES, NODES } from "./constellation-types";
+import { HELIX_GROUP_COLOR, EDGES, NODES } from "./helix-types";
+import { HELIX_HEIGHT } from "@/lib/data";
 
 /**
  * Vertex shader: pass through position, plus per-vertex attributes:
@@ -47,6 +48,11 @@ const FRAG = /* glsl */ `
   }
 `;
 
+function heightScale(y: number): number {
+  const normalizedHeight = Math.min(1, Math.abs(y) / (HELIX_HEIGHT / 2));
+  return 1 + (1 - normalizedHeight) * 0.12;
+}
+
 type Props = {
   hovered: number | null;
   /**
@@ -58,7 +64,7 @@ type Props = {
   focusIndex: number;
 };
 
-export function ConstellationEdges({ hovered, focusIndex }: Props) {
+export function HelixEdges({ hovered, focusIndex }: Props) {
   const matRef = useRef<THREE.ShaderMaterial>(null);
 
   // Build geometry + uniforms once. The data is fully static; recomputing
@@ -73,16 +79,18 @@ export function ConstellationEdges({ hovered, focusIndex }: Props) {
     EDGES.forEach((e, i) => {
       const a = NODES[e.a]!;
       const b = NODES[e.b]!;
-      positions.set([a.position[0], a.position[1], a.position[2]], i * 6);
-      positions.set([b.position[0], b.position[1], b.position[2]], i * 6 + 3);
+      const aScale = heightScale(a.position[1]);
+      const bScale = heightScale(b.position[1]);
+      positions.set([a.position[0] * aScale, a.position[1], a.position[2] * aScale], i * 6);
+      positions.set([b.position[0] * bScale, b.position[1], b.position[2] * bScale], i * 6 + 3);
       // intensity encodes the edge's identity (so the shader pulse is per-edge)
       intensity[i * 2]     = i / EDGES.length;
       intensity[i * 2 + 1] = i / EDGES.length;
       // t: 0 at the start of the segment, 1 at the end (interpolated by the GPU)
       tParam[i * 2]     = 0;
       tParam[i * 2 + 1] = 1;
-      const ca = new THREE.Color(CONSTELLATION_GROUP_COLOR[a.group]);
-      const cb = new THREE.Color(CONSTELLATION_GROUP_COLOR[b.group]);
+      const ca = new THREE.Color(HELIX_GROUP_COLOR[a.group]);
+      const cb = new THREE.Color(HELIX_GROUP_COLOR[b.group]);
       colorA.set([ca.r, ca.g, ca.b], i * 6);
       colorA.set([cb.r, cb.g, cb.b], i * 6 + 3);
       colorB.set([ca.r, ca.g, ca.b], i * 6);

@@ -34,8 +34,8 @@ export function ProjectsFilters({
             className={cn(
               "font-mono text-[10px] px-3.5 py-1.5 rounded-full transition-colors",
               active
-                ? "bg-[var(--color-blue)]/15 text-[var(--color-blue)] border border-[var(--color-blue)]/35"
-                : "text-white/45 border border-white/[0.06] hover:text-white/80 hover:border-white/20",
+                ? "bg-blue/15 text-blue border border-blue/35"
+                : "text-white/45 border border-white/6 hover:text-white/80 hover:border-white/20",
             )}
           >
             {f}

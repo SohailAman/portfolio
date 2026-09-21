@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { Geist } from "next/font/google";
+import { Geist, Syne } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { PwaBoot } from "@/components/pwa/pwa-boot";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
+const syne = Syne({ subsets: ["latin"], variable: "--font-display" });
 
 export const metadata: Metadata = {
   title: "Sohail Aman — Senior Frontend Developer | VibeDev",
@@ -34,7 +35,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={cn("font-sans dark", geist.variable)}>
+    <html lang="en" className={cn("font-sans dark", geist.variable, syne.variable)}>
       {/* suppressHydrationWarning: browser extensions (Grammarly, password managers) inject
           data-gr-c-s-check-loaded, data-gr-ext-installed, fdprocessedid etc. onto <body> and form
           elements before React hydrates. We accept those as extension-side mutations, not ours. */}

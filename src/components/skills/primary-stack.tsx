@@ -38,13 +38,13 @@ const SINCE: Record<string, string> = {
 
 export function PrimaryStack({ items }: { items: Skill[] }) {
   return (
-    <div className="relative rounded-2xl border border-white/[0.08] bg-[var(--color-card)] overflow-hidden">
+    <div className="relative rounded-2xl border border-white/8 bg-card overflow-hidden">
       {/* Top status row */}
-      <div className="flex items-center justify-between px-5 py-3 border-b border-white/[0.06] bg-[var(--color-bg2)]/40">
+      <div className="flex items-center justify-between px-5 py-3 border-b border-white/6 bg-bg2/40">
         <div className="flex items-center gap-2">
           <span className="relative flex w-1.5 h-1.5">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-[var(--color-green)] opacity-60 animate-ping" />
-            <span className="relative inline-flex w-1.5 h-1.5 rounded-full bg-[var(--color-green)]" />
+            <span className="absolute inline-flex h-full w-full rounded-full bg-green opacity-60 animate-ping" />
+            <span className="relative inline-flex w-1.5 h-1.5 rounded-full bg-green" />
           </span>
           <span className="font-mono text-[9px] text-white/40 tracking-[0.18em] uppercase">
             live · production stack
@@ -65,7 +65,7 @@ export function PrimaryStack({ items }: { items: Skill[] }) {
           return (
             <div
               key={s.name}
-              className="relative snap-start shrink-0 w-[200px] sm:w-[220px] p-4 flex flex-col gap-3 rounded-xl bg-[var(--color-bg2)]/30 border border-white/[0.04] lg:rounded-none lg:border-0 lg:bg-transparent lg:w-auto lg:shrink lg:p-5 lg:divide-x lg:divide-y-0 lg:divide-white/[0.06] hover:bg-white/[0.02] transition-colors group"
+              className="relative snap-start shrink-0 w-[200px] sm:w-[220px] p-4 flex flex-col gap-3 rounded-xl bg-bg2/30 border border-white/4 lg:rounded-none lg:border-0 lg:bg-transparent lg:w-auto lg:shrink lg:p-5 lg:divide-x lg:divide-y-0 lg:divide-white/6 hover:bg-white/[0.02] transition-colors group"
             >
               {/* corner glow */}
               <div
@@ -80,7 +80,7 @@ export function PrimaryStack({ items }: { items: Skill[] }) {
                 >
                   {s.group}
                 </span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-green)] shadow-[0_0_4px_var(--color-green)]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-green shadow-[0_0_4px_var(--color-green)]" />
               </div>
 
               <div>
@@ -93,7 +93,7 @@ export function PrimaryStack({ items }: { items: Skill[] }) {
               </div>
 
               {/* level bar */}
-              <div className="h-1 rounded-full bg-white/[0.04] overflow-hidden">
+              <div className="h-1 rounded-full bg-white/4 overflow-hidden">
                 <div
                   className="h-full rounded-full"
                   style={{

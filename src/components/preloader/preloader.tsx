@@ -117,7 +117,7 @@ export function Preloader({ onDone }: { onDone?: () => void }) {
       aria-label="Loading VibeDev"
       className={cn(
         "fixed inset-0 z-[100] grid place-items-center",
-        "bg-[var(--color-bg)] transition-opacity",
+        "bg-bg transition-opacity",
         exiting ? "opacity-0 pointer-events-none" : "opacity-100",
       )}
       style={{ transitionDuration: `${FADE_MS}ms` }}
@@ -137,11 +137,11 @@ export function Preloader({ onDone }: { onDone?: () => void }) {
 
         {/* Status — single static line, flips to "ready." at 100 */}
         <div className="flex items-center gap-3 mb-5 min-h-[1.2em]">
-          <span className="text-[var(--color-teal)] leading-none">→</span>
+          <span className="text-teal leading-none">→</span>
           <span
             className={cn(
               "transition-colors duration-300",
-              isDone ? "text-[var(--color-teal)]" : "text-white/85",
+              isDone ? "text-teal" : "text-white/85",
             )}
           >
             {status}
@@ -160,14 +160,14 @@ export function Preloader({ onDone }: { onDone?: () => void }) {
         <div className="flex items-center gap-4">
           <div className="flex-1 h-[6px] bg-white/10 rounded-full overflow-hidden">
             <div
-              className="h-full bg-[var(--color-teal)] rounded-full"
+              className="h-full bg-teal rounded-full"
               style={{ width: `${progress}%` }}
             />
           </div>
           <span
             className={cn(
               "text-[13px] font-mono font-medium tabular-nums shrink-0 min-w-[4ch] text-right transition-colors duration-300",
-              isDone ? "text-[var(--color-teal)]" : "text-white/60",
+              isDone ? "text-teal" : "text-white/60",
             )}
           >
             {pct}

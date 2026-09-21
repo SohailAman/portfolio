@@ -31,11 +31,11 @@ export function SectionHeader({
       className={cn(
         "flex flex-col gap-3",
         align === "center" ? "items-center text-center" : "items-start",
-        "max-w-[640px]",
+        "max-w-160",
         className,
       )}
     >
-      <p className="font-mono text-[10px] text-[var(--color-blue)] tracking-[0.18em] uppercase">
+      <p className="font-mono text-[10px] text-blue tracking-[0.18em] uppercase">
         <span className="text-white/30">/</span> {index} — {eyebrow}
       </p>
       <h2

@@ -19,16 +19,16 @@ export function NowCard() {
   }, []);
 
   return (
-    <div className="relative p-6 lg:p-7 rounded-2xl border border-white/[0.08] bg-[var(--color-card)] overflow-hidden">
+    <div className="relative p-6 lg:p-7 rounded-2xl border border-white/8 bg-card overflow-hidden">
       {/* animated gradient backdrop */}
       <div
         aria-hidden
-        className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-[var(--color-blue)]/20 blur-3xl"
+        className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-blue/20 blur-3xl"
         style={{ transform: `translate(${tick * 8 % 24}px, ${tick * 4 % 16}px)` }}
       />
       <div
         aria-hidden
-        className="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-[var(--color-violet)]/15 blur-3xl"
+        className="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-violet/15 blur-3xl"
         style={{ transform: `translate(${-tick * 6 % 20}px, ${-tick * 3 % 14}px)` }}
       />
 
@@ -38,10 +38,10 @@ export function NowCard() {
         </span>
         <span className="flex items-center gap-1.5">
           <span className="relative flex w-1.5 h-1.5">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-[var(--color-green)] opacity-60 animate-ping" />
-            <span className="relative inline-flex w-1.5 h-1.5 rounded-full bg-[var(--color-green)]" />
+            <span className="absolute inline-flex h-full w-full rounded-full bg-green opacity-60 animate-ping" />
+            <span className="relative inline-flex w-1.5 h-1.5 rounded-full bg-green" />
           </span>
-          <span className="font-mono text-[9px] text-[var(--color-green)] tracking-[0.18em] uppercase">
+          <span className="font-mono text-[9px] text-green tracking-[0.18em] uppercase">
             live
           </span>
         </span>
@@ -80,7 +80,7 @@ export function NowCard() {
         })}
       </div>
 
-      <div className="relative grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-white/[0.06]">
+      <div className="relative grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-white/6">
         <div>
           <div className="font-mono text-[9px] text-white/30 tracking-[0.18em] uppercase">
             Response
@@ -97,13 +97,13 @@ export function NowCard() {
           <div className="font-mono text-[9px] text-white/30 tracking-[0.18em] uppercase">
             Capacity
           </div>
-          <div className="font-sans text-[12px] text-[var(--color-green)] mt-1">Open</div>
+          <div className="font-sans text-[12px] text-green mt-1">Open</div>
         </div>
       </div>
 
       <a
         href={`mailto:${CONTACT.email}`}
-        className="relative inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-[11px] font-semibold bg-[var(--color-blue)] text-white hover:opacity-90 transition-opacity mt-5"
+        className="relative inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-[11px] font-semibold bg-blue text-white hover:opacity-90 transition-opacity mt-5"
       >
         Start a conversation <span aria-hidden>→</span>
       </a>

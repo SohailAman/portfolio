@@ -26,27 +26,27 @@ export function SectionFrame({
 }) {
   const surfaceClass =
     surface === "raised"
-      ? "bg-[var(--color-bg2)]/30"
+      ? "bg-bg2/30"
       : surface === "muted"
-        ? "bg-[var(--color-bg2)]"
-        : "bg-[var(--color-bg)]";
+        ? "bg-bg2"
+        : "bg-bg";
 
   return (
     <section
       id={id}
       className={cn(
-        "snap-s relative flex flex-col lg:flex-row border-t border-white/[0.06]",
+        "snap-s relative flex flex-col lg:flex-row border-t border-white/6",
         surfaceClass,
         className,
       )}
     >
       {/* Desktop vertical rail (left) — hidden on mobile */}
-      <div className="hidden lg:flex w-[68px] flex-shrink-0 border-r border-white/[0.06] items-center justify-center bg-[var(--color-bg2)]">
+      <div className="hidden lg:flex w-17 shrink-0 border-r border-white/6 items-center justify-center bg-bg2">
         <VerticalLabel>{label}</VerticalLabel>
       </div>
 
       {/* Mobile top bar — small horizontal label */}
-      <div className="lg:hidden flex items-center justify-between px-5 py-2.5 border-b border-white/[0.06] bg-[var(--color-bg2)]/60">
+      <div className="lg:hidden flex items-center justify-between px-5 py-2.5 border-b border-white/6 bg-bg2/60">
         <span className="font-mono uppercase tracking-[0.2em] text-[9px] text-white/35">
           {label}
         </span>

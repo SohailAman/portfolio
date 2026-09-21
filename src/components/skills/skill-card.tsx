@@ -25,13 +25,13 @@ export function SkillCard({ skill, featured }: { skill: Skill; featured?: boolea
     <div
       className={cn(
         "group relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl",
-        "border border-white/[0.06] bg-[var(--color-card)]",
+        "border border-white/6 bg-card",
         "hover:border-white/20 transition-all",
-        featured && "ring-1 ring-[var(--color-blue)]/30 bg-[var(--color-blue)]/[0.04]",
+        featured && "ring-1 ring-blue/30 bg-blue/4",
       )}
     >
       {/* Circular meter */}
-      <div className="relative w-9 h-9 flex-shrink-0">
+      <div className="relative w-9 h-9 shrink-0">
         <svg viewBox="0 0 36 36" className="w-9 h-9 -rotate-90">
           <circle
             cx="18"

@@ -32,7 +32,9 @@ export function PwaBoot() {
   const [done, setDone] = useState(readFlag);
 
   useEffect(() => {
-    registerServiceWorker();
+    if (process.env.NODE_ENV === "production") {
+      registerServiceWorker();
+    }
   }, []);
 
   if (done) return null;

@@ -25,8 +25,8 @@ export const STATS: Stat[] = [
 // ─────────────────────────────────────────────────────────────
 // Skills
 // Curated to FE / BE / web / mobile / Electron. Each entry has a `slug`
-// pointing at the brand logo used by the 3D constellation (see
-// `components/three/constellation/brand-icons.ts`). Order: PRIMARY at the
+// pointing at the brand logo used by the 3D helix scene (see
+// `components/three/helix/brand-icons.ts`). Order: PRIMARY at the
 // top, MARKUP at the bottom — same seniority ladder as before.
 // ─────────────────────────────────────────────────────────────
 
@@ -463,7 +463,7 @@ export const TICKER_ITEMS = [
 
 // ─────────────────────────────────────────────────────────────
 // About profile
-// Photo at /public/images/me.jpg — drop your image in and the page picks it up.
+// Photo at /public/images/me.jpg — drop your browser-compatible image in and the page picks it up.
 // ─────────────────────────────────────────────────────────────
 
 export const ABOUT: AboutProfile = {
@@ -502,10 +502,10 @@ export const CONTACT: ContactInfo = {
 };
 
 // ─────────────────────────────────────────────────────────────
-// Constellation hero — skill-to-skill relationships.
-// Real, opinionated connections. Undirected. References must match a
-// `name` in SKILLS above (unknowns are silently dropped by the
-// constellation builder — see `constellation-types.ts`).
+// Skill-to-skill relationships (curated, undirected). References must
+// match a `name` in SKILLS above. The DNA helix scene only renders the
+// paired strands + rungs (see `helix-types.ts`); this list is preserved
+// for future use.
 // ─────────────────────────────────────────────────────────────
 
 export const SKILL_CONNECTIONS: ReadonlyArray<readonly [string, string]> = [
@@ -581,17 +581,17 @@ export const SKILL_CONNECTIONS: ReadonlyArray<readonly [string, string]> = [
   ["HTML5", "CSS3 / SCSS"],
 ];
 
-export type ConstellationNode = {
+export type HelixNode = {
   name: string;
   group: Skill["group"];
   level: number;
-  /** Skill slug — used by the constellation to look up the brand icon. */
+  /** Skill slug — used by the helix scene to look up the brand icon. */
   slug?: string;
   position: [number, number, number];
 };
 
 // ─────────────────────────────────────────────────────────────
-// Constellation layout — DNA double helix
+// DNA helix layout
 // ─────────────────────────────────────────────────────────────
 //
 // Replaces the previous 3-shell Fibonacci sphere. The user explicitly
@@ -618,19 +618,19 @@ export type ConstellationNode = {
  *  and any future visualisation; the DNA is now a curated spine,
  *  not a data dump.
  */
-export const HELIX_RADIUS = 5.0;   // world units — two strands 10 units apart
-export const HELIX_HEIGHT = 30.0;  // world units — fills the section vertically
+export const HELIX_RADIUS = 6.2;   // world units — two strands 12.4 units apart
+export const HELIX_HEIGHT = 42.0;  // world units — reaches the hero boundaries
 export const HELIX_TURNS  = 1.0;   // exactly ONE full turn — single clear twist
-export const STRAND_SIZE  = 10;    // 10 nodes per strand, 10 rungs total
+export const STRAND_SIZE  = 17;    // 17 nodes per strand, 17 rungs total
 
 /**
  * Assign each skill to a helix strand — or null if the skill isn't
  * part of the curated 20 that form the DNA.
  *
- *   Strand A (10, user-facing surface): the languages, the framework,
+ *   Strand A (17, user-facing surface): the languages, the framework,
  *     the styling, the form library, the motion library, and the
  *     design hand-off. Everything the user sees and touches.
- *   Strand B (10, runtime + data + ship): the Node runtime, the
+ *   Strand B (17, runtime + data + ship): the Node runtime, the
  *     mobile cousin, the data-fetching/state/forms trio, the
  *     end-to-end type pipe, the database, the BaaS, the bundler,
  *     the deploy, and the installable web surface.
@@ -652,6 +652,13 @@ function dnaStrandFor(skill: Skill): "A" | "B" | null {
     "React Hook Form",
     "GSAP",
     "Figma",
+    "HTML5",
+    "CSS3 / SCSS",
+    "Material UI",
+    "Bootstrap / RB",
+    "Three.js",
+    "R3F",
+    "WebGL / GLSL",
   ]);
   const B = new Set<string>([
     "Node.js",
@@ -664,6 +671,13 @@ function dnaStrandFor(skill: Skill): "A" | "B" | null {
     "Vite",
     "Vercel",
     "PWA",
+    "GraphQL",
+    "Firebase",
+    "Jest",
+    "Playwright",
+    "Git",
+    "GitHub Actions",
+    "Electron",
   ]);
   if (A.has(skill.name)) return "A";
   if (B.has(skill.name)) return "B";
@@ -671,7 +685,7 @@ function dnaStrandFor(skill: Skill): "A" | "B" | null {
 }
 
 /**
- * Deterministic 3D layout for the constellation — same on SSR + first CSR.
+ * Deterministic 3D layout for the DNA helix — same on SSR + first CSR.
  *
  * Two helical strands of `STRAND_SIZE` nodes each. At each pair index
  * `i`, the two strands are on opposite sides of the Y axis (B is
@@ -690,7 +704,7 @@ function dnaStrandFor(skill: Skill): "A" | "B" | null {
  * are simply `(i, i + STRAND_SIZE)` for `i ∈ [0, 16]`. This is used
  * directly by `SKILL_RUNGS` below.
  */
-export function buildConstellationLayout(): ConstellationNode[] {
+export function buildHelixLayout(): HelixNode[] {
   const strandA = SKILLS.filter((s) => dnaStrandFor(s) === "A");
   const strandB = SKILLS.filter((s) => dnaStrandFor(s) === "B");
   if (strandA.length !== STRAND_SIZE || strandB.length !== STRAND_SIZE) {
@@ -700,7 +714,7 @@ export function buildConstellationLayout(): ConstellationNode[] {
     );
   }
 
-  const out: ConstellationNode[] = [];
+  const out: HelixNode[] = [];
   for (let strandIdx = 0; strandIdx < 2; strandIdx++) {
     const strand = strandIdx === 0 ? strandA : strandB;
     const n = strand.length;

@@ -40,7 +40,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="relative p-7 lg:p-9 rounded-2xl border border-white/8 bg-(--color-card) overflow-hidden">
+    <form onSubmit={handleSubmit} className="relative p-7 lg:p-9 rounded-2xl border border-white/8 bg-card overflow-hidden">
       <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-blue/10 blur-3xl pointer-events-none" />
 
       <div className="relative flex items-center gap-2 mb-5">
@@ -83,10 +83,10 @@ export function ContactForm() {
           name="subject"
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
-          className="flex h-11 w-full rounded-lg border border-white/6 bg-(--color-card) px-3 py-2 text-[12px] text-white focus-visible:outline-none focus-visible:border-blue/50 focus-visible:ring-1 focus-visible:ring-blue/30"
+          className="flex h-11 w-full rounded-lg border border-white/6 bg-card px-3 py-2 text-[12px] text-white focus-visible:outline-none focus-visible:border-blue/50 focus-visible:ring-1 focus-visible:ring-blue/30"
         >
           {SUBJECTS.map((s) => (
-            <option key={s} value={s} className="bg-(--color-card) text-white">
+            <option key={s} value={s} className="bg-card text-white">
               {s}
             </option>
           ))}
