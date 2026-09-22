@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import emailjs from "@emailjs/browser";
+import { useEffect, useState } from "react";
 import { CONTACT } from "@/lib/data";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { Label } from "../ui/label";
 import { Textarea } from "../ui/textarea";
 
@@ -18,25 +20,103 @@ const SUBJECTS = [
   "Other",
 ];
 
-/** ContactForm — opens the user's mail client with a pre-filled body. */
+const SUBJECT_OPTIONS = SUBJECTS.map((value) => ({ label: value, value }));
+
+const EMAILJS_SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+const EMAILJS_TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
+const EMAILJS_PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+const SUCCESS_DISPLAY_MS = 5 * 1000;
+
+function getEmailSubject(value: string) {
+  return value.replace(/\s*\/\s*/g, " and ");
+}
+
+/** ContactForm — sends the submitted project brief through EmailJS. */
 export function ContactForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [subject, setSubject] = useState(SUBJECTS[0]!);
   const [body, setBody] = useState("");
+  const [sending, setSending] = useState(false);
+  const [status, setStatus] = useState<"idle" | "sent" | "error" | "missing">("idle");
 
-  function handleSubmit(e: React.FormEvent) {
+  useEffect(() => {
+    if (status !== "sent") return;
+
+    const timeout = window.setTimeout(() => {
+      setStatus("idle");
+    }, SUCCESS_DISPLAY_MS);
+
+    return () => window.clearTimeout(timeout);
+  }, [status]);
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const subjectLine = `[VibeDev] ${subject}`;
-    const bodyText = [
-      `Hi Sohail,`,
-      ``,
-      body || "(Tell me about your project, the stack, timeline and budget.)",
-      ``,
-      `— ${name || "Your name"}${email ? ` (${email})` : ""}`,
+    setStatus("idle");
+
+    if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
+      setStatus("error");
+      return;
+    }
+
+    setSending(true);
+    try {
+      await emailjs.send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        {
+          to_email: CONTACT.email,
+          name,
+          email,
+          phone: phone || "Not provided",
+          whatsapp: phone || "Not provided",
+          reply_to: email,
+          subject: getEmailSubject(subject),
+          message: body || "(No additional project details provided.)",
+          time: new Date().toLocaleString("en-US", {
+            dateStyle: "medium",
+            timeStyle: "short",
+            timeZone: "Asia/Karachi",
+          }),
+        },
+        { publicKey: EMAILJS_PUBLIC_KEY },
+      );
+      setStatus("sent");
+      setName("");
+      setEmail("");
+      setPhone("");
+      setSubject(SUBJECTS[0]!);
+      setBody("");
+    } catch {
+      setStatus("error");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  function handleWhatsApp() {
+    if (!name.trim() || !email.trim() || !phone.trim()) {
+      setStatus("missing");
+      return;
+    }
+
+    const message = [
+      "Hi Sohail,",
+      "I would like to discuss a project with you.",
+      "",
+      "Personal details",
+      `${name} · ${email} · ${phone}`,
+      "",
+      "Project",
+      `Type: ${getEmailSubject(subject)}`,
+      body.trim() || "I have not added any further details yet.",
+      "",
+      "Thanks,",
+      name,
     ].join("\n");
-    const href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subjectLine)}&body=${encodeURIComponent(bodyText)}`;
-    window.location.href = href;
+
+    window.open(`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
   }
 
   return (
@@ -75,22 +155,30 @@ export function ContactForm() {
           />
         </div>
       </div>
+        <div className="flex flex-col gap-1.5 mt-4">
+          <Label htmlFor="phone">WhatsApp / phone</Label>
+          <Input
+            id="phone"
+            name="phone"
+            type="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="+92 300 000 0000"
+            autoComplete="tel"
+            required
+          />
+        </div>
 
       <div className="relative flex flex-col gap-1.5 mt-4">
         <Label htmlFor="subject">Project type</Label>
-        <select
+        <Select
           id="subject"
           name="subject"
           value={subject}
-          onChange={(e) => setSubject(e.target.value)}
-          className="flex h-11 w-full rounded-lg border border-white/6 bg-card px-3 py-2 text-[12px] text-white focus-visible:outline-none focus-visible:border-blue/50 focus-visible:ring-1 focus-visible:ring-blue/30"
-        >
-          {SUBJECTS.map((s) => (
-            <option key={s} value={s} className="bg-card text-white">
-              {s}
-            </option>
-          ))}
-        </select>
+          onValueChange={setSubject}
+          options={SUBJECT_OPTIONS}
+          aria-label="Project type"
+        />
       </div>
 
       <div className="relative flex flex-col gap-1.5 mt-4">
@@ -101,34 +189,64 @@ export function ContactForm() {
           value={body}
           onChange={(e) => setBody(e.target.value)}
           placeholder="Stack, timeline, budget, links to Figma / GitHub — anything that helps me scope it."
-          rows={5}
+          rows={6}
         />
       </div>
 
       <div className="relative flex gap-3 mt-5">
-        <Button
-          type="submit"
-          variant="default"
-          size="lg"
-          data-cursor-target="action"
-          className="flex-1"
-        >
-          Send Message <span aria-hidden>→</span>
-        </Button>
+        {status === "sent" ? (
+          <div
+            className="flex min-h-9 flex-1 items-center justify-center rounded-lg border border-green/30 bg-green/10 px-3 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-green"
+            role="status"
+          >
+            Message sent successfully
+          </div>
+        ) : (
+          <Button
+            type="submit"
+            variant="default"
+            size="lg"
+            data-cursor-target="action"
+            className="flex-1"
+            disabled={sending}
+          >
+            {sending ? (
+              <>
+                <span
+                  aria-hidden
+                  className="size-3.5 animate-spin rounded-full border-2 border-white/35 border-t-white"
+                />
+                Sending...
+              </>
+            ) : (
+              <>
+                Send Message <span aria-hidden>→</span>
+              </>
+            )}
+          </Button>
+        )}
         <Button
           type="button"
           variant="default"
           size="lg"
-          onClick={() => {
-            window.location.href = `https://wa.me/${CONTACT.whatsapp}`;
-          }}
+          onClick={handleWhatsApp}
+          disabled={sending || status === "sent"}
         >
           WhatsApp
         </Button>
       </div>
 
-      <p className="relative font-mono text-[9px] text-white/30 mt-4 tracking-[0.14em] uppercase text-center">
-        Submitting opens your mail client · {CONTACT.email}
+      <p
+        className="relative font-mono text-[9px] text-white/30 mt-4 tracking-[0.14em] uppercase text-center"
+        aria-live="polite"
+      >
+        {status === "missing"
+          ? "Add your name, email and WhatsApp number first"
+          : status === "error"
+            ? "Message could not send · please check your EmailJS configuration and try again"
+            : status === "sent"
+              ? "I will reply soon"
+              : `Send securely to ${CONTACT.email}`}
       </p>
     </form>
   );
