@@ -37,7 +37,7 @@ export function ServiceFeatured({ service }: { service: Service }) {
         </div>
       )}
 
-      <div className="relative mt-auto pt-4 border-t border-white/6 grid grid-cols-3 gap-3">
+      <div className="relative mt-auto grid grid-cols-1 gap-3 border-t border-white/6 pt-4 min-[420px]:grid-cols-3">
         <div>
           <div className="font-mono text-[9px] text-white/30 tracking-[0.18em] uppercase">Delivery</div>
           <div className="font-sans text-[11px] text-white/70 mt-1">{service.delivery ?? "Flexible"}</div>

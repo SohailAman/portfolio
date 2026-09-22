@@ -21,7 +21,7 @@ export function ProjectsFilters({
   onChange: (v: "All" | ProjectCategory) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory items-center gap-1.5 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
       {FILTERS.map((f) => {
         const active = value === f;
         const count =
@@ -32,7 +32,7 @@ export function ProjectsFilters({
             type="button"
             onClick={() => onChange(f)}
             className={cn(
-              "font-mono text-[10px] px-3.5 py-1.5 rounded-full transition-colors",
+              "shrink-0 snap-start font-mono text-[10px] px-3.5 py-1.5 rounded-full transition-colors",
               active
                 ? "bg-blue/15 text-blue border border-blue/35"
                 : "text-white/45 border border-white/6 hover:text-white/80 hover:border-white/20",

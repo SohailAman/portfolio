@@ -42,7 +42,7 @@ export function ProjectCardLarge({ project }: { project: Project }) {
 
         {/* body */}
         <div className="p-6 lg:p-7 flex flex-col gap-3">
-          <div className="flex items-baseline justify-between gap-3">
+          <div className="flex flex-col items-start gap-2 min-[420px]:flex-row min-[420px]:items-baseline min-[420px]:justify-between">
             <h3 className="font-display font-medium text-white text-[22px] leading-tight tracking-tight">
               {project.title}
             </h3>
@@ -73,7 +73,7 @@ export function ProjectCardLarge({ project }: { project: Project }) {
 
           {/* Impact stats */}
           {project.stats && project.stats.length > 0 && (
-            <div className="grid grid-cols-3 gap-2 mt-2 p-3 rounded-lg border border-white/6 bg-bg2/40">
+            <div className="grid grid-cols-1 gap-3 rounded-lg border border-white/6 bg-bg2/40 p-3 min-[420px]:grid-cols-3">
               {project.stats.map((stat) => (
                 <div key={stat.label} className="flex flex-col">
                   <span className="font-mono text-[8px] text-white/40 tracking-[0.18em] uppercase">
