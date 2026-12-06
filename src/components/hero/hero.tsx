@@ -1,30 +1,35 @@
 import { Container } from "@/components/common/container";
 import { FerroBackground } from "@/components/bg/ferro-background";
 import { HeroCopy } from "./hero-copy";
-import { HeroGlobe } from "./hero-globe";
+import { HeroHelix } from "./hero-helix";
 import { HeroStats } from "./hero-stats";
 import { HeroMarquee } from "./hero-marquee";
+import { HeroBackdrop } from "./hero-backdrop";
 
 export function Hero() {
   return (
     <section
       id="hero"
-      className="snap-s relative flex flex-col overflow-hidden border-b border-white/6"
+      className="snap-s relative flex min-h-[100svh] flex-col overflow-hidden border-b border-foreground/6 lg:h-svh lg:min-h-svh"
     >
-      {/* Ferrofluid background, faded so text stays legible */}
-      <div className="absolute inset-0 z-0 pointer-events-none opacity-0 fade-bottom">
-        <FerroBackground scale={1.5} speed={0.05} turbulence={2} rimWidth={0.27} />
+      {/* Ferrofluid background, faded */}
+      <HeroBackdrop>
+        <FerroBackground scale={1.5} speed={0.085} turbulence={2} rimWidth={0.27} />
+      </HeroBackdrop>
 
-      </div>
+      <div aria-hidden="true" className="absolute inset-0 z-1 pointer-events-none bg-linear-to-r from-transparent from-70% to-bg/45" />
 
-      {/* Soft tint to keep text legible over the gradient */}
-      <div className="absolute inset-0 z-1 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(6,8,15,0.45)_55%,rgba(6,8,15,0.95)_100%)]" />
-
-      {/* Hero body — centered 2-col grid */}
-      <div className="relative z-2 flex-1 flex items-center pt-28 pb-12">
-        <Container className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-          <HeroCopy />
-          <HeroGlobe />
+      <div className="relative z-2 min-h-0 flex-1 overflow-visible max-sm:pt-20 max-lg:pt-24 max-sm:pb-6 lg:overflow-hidden">
+        <Container className="grid h-full min-h-0 grid-cols-1 items-stretch gap-6 overflow-visible lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10">
+          <div className="relative z-3 order-1 self-center overflow-visible lg:order-1">
+            <HeroCopy />
+          </div>
+          <div
+            className="relative z-2 order-2 min-h-0 overflow-visible lg:order-2 -mx-2 sm:mx-0"
+            style={{ contentVisibility: "auto", containIntrinsicSize: "100vh" }}
+          >
+            <HeroHelix />
+          </div>
         </Container>
       </div>
 

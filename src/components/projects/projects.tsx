@@ -33,7 +33,7 @@ export function Projects() {
         <div className="flex flex-col gap-3 max-w-[640px]">
           <SectionHeader
             index="04"
-            eyebrow="500+ PROJECTS DELIVERED"
+            eyebrow="SELECTED PROJECTS"
             title="Real"
             highlight="work"
           />
@@ -52,7 +52,7 @@ export function Projects() {
         )}
 
         {visible.length === 0 && (
-          <div className="text-center py-10 font-mono text-[11px] text-white/40">
+          <div className="text-center py-10 font-mono text-xs text-muted-foreground">
             No projects in this category yet.
           </div>
         )}

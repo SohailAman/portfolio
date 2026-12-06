@@ -1,100 +1,82 @@
-"use client";
+"use client"
 
-/**
- * Minimal shadcn-style Tabs primitive. Controlled, no Radix.
- * - value: the active tab key
- * - onValueChange: fired with the new key
- * - <TabsList> renders the trigger row
- * - <TabsTrigger value="k"> is a single trigger
- * - <TabsContent value="k"> shows when value matches
- */
-import * as React from "react";
-import { cn } from "@/lib/utils";
+import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
+import { cva, type VariantProps } from "class-variance-authority"
 
-interface TabsContextValue {
-  value: string;
-  onValueChange: (v: string) => void;
-}
-const TabsContext = React.createContext<TabsContextValue | null>(null);
+import { cn } from "@/lib/utils"
 
-function useTabs() {
-  const ctx = React.useContext(TabsContext);
-  if (!ctx) throw new Error("Tabs.* must be used inside <Tabs>");
-  return ctx;
-}
-
-export function Tabs({
-  value,
-  onValueChange,
+function Tabs({
   className,
-  children,
-}: {
-  value: string;
-  onValueChange: (v: string) => void;
-  className?: string;
-  children: React.ReactNode;
-}) {
+  orientation = "horizontal",
+  ...props
+}: TabsPrimitive.Root.Props) {
   return (
-    <TabsContext.Provider value={{ value, onValueChange }}>
-      <div className={cn("flex flex-col gap-4", className)}>{children}</div>
-    </TabsContext.Provider>
-  );
-}
-
-export function TabsList({ className, children }: { className?: string; children: React.ReactNode }) {
-  return (
-    <div
-      role="tablist"
+    <TabsPrimitive.Root
+      data-slot="tabs"
+      data-orientation={orientation}
       className={cn(
-        "inline-flex items-center gap-1 p-1 rounded-full border border-white/[0.06] bg-[var(--color-card)] w-fit",
-        className,
+        "group/tabs flex gap-2 data-horizontal:flex-col",
+        className
       )}
-    >
-      {children}
-    </div>
-  );
+      {...props}
+    />
+  )
 }
 
-export function TabsTrigger({
-  value,
+const tabsListVariants = cva(
+  "group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-horizontal/tabs:h-8 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
+  {
+    variants: {
+      variant: {
+        default: "bg-muted",
+        line: "gap-1 bg-transparent",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+)
+
+function TabsList({
   className,
-  children,
-}: {
-  value: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  const { value: active, onValueChange } = useTabs();
-  const isActive = active === value;
+  variant = "default",
+  ...props
+}: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
   return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={isActive}
-      onClick={() => onValueChange(value)}
-      className={cn(
-        "px-3.5 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-[0.12em] transition-colors",
-        isActive
-          ? "bg-[var(--color-blue)]/15 text-[var(--color-blue)] border border-[var(--color-blue)]/35"
-          : "text-white/45 hover:text-white/80 border border-transparent",
-        className,
-      )}
-    >
-      {children}
-    </button>
-  );
+    <TabsPrimitive.List
+      data-slot="tabs-list"
+      data-variant={variant}
+      className={cn(tabsListVariants({ variant }), className)}
+      {...props}
+    />
+  )
 }
 
-export function TabsContent({
-  value,
-  className,
-  children,
-}: {
-  value: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  const { value: active } = useTabs();
-  if (active !== value) return null;
-  return <div className={cn("animate-in fade-in duration-200", className)}>{children}</div>;
+function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
+  return (
+    <TabsPrimitive.Tab
+      data-slot="tabs-trigger"
+      className={cn(
+        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
+        "data-active:bg-background data-active:text-foreground dark:data-active:border-input dark:data-active:bg-input/30 dark:data-active:text-foreground",
+        "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
+        className
+      )}
+      {...props}
+    />
+  )
 }
+
+function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
+  return (
+    <TabsPrimitive.Panel
+      data-slot="tabs-content"
+      className={cn("flex-1 text-sm outline-none", className)}
+      {...props}
+    />
+  )
+}
+
+export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants }

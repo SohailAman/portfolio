@@ -4,8 +4,11 @@ import { VerticalLabel } from "./vertical-label";
 
 /**
  * SectionFrame — the standard "section with a 68px vertical-label rail" wrapper.
- * Uses `items-center` so the inner content sits vertically centred in the
- * 100vh snap-stop, not pinned to the top.
+ * On desktop the label is a vertical rail on the left edge; on mobile it
+ * collapses to a small horizontal label above the content so the section
+ * doesn't waste a third of the screen.
+ *
+ * Inner content is vertically centered within the section.
  */
 export function SectionFrame({
   id,
@@ -22,24 +25,36 @@ export function SectionFrame({
 }) {
   const surfaceClass =
     surface === "raised"
-      ? "bg-[var(--color-bg2)]/30"
+      ? "bg-bg2/30"
       : surface === "muted"
-        ? "bg-[var(--color-bg2)]"
-        : "bg-[var(--color-bg)]";
+        ? "bg-bg2"
+        : "bg-bg";
 
   return (
     <section
       id={id}
       className={cn(
-        "snap-s flex border-t border-white/[0.06]",
+        "snap-s relative flex flex-col lg:flex-row border-t border-foreground/6",
         surfaceClass,
         className,
       )}
     >
-      <div className="w-[68px] flex-shrink-0 border-r border-white/[0.06] flex items-center justify-center bg-[var(--color-bg2)]">
+      {/* Desktop vertical rail (left) — hidden on mobile */}
+      <div className="hidden lg:flex w-17 shrink-0 border-r border-foreground/6 items-center justify-center bg-bg2">
         <VerticalLabel>{label}</VerticalLabel>
       </div>
-      <div className="flex-1 section-pad flex items-center">{children}</div>
+
+      {/* Mobile top bar — small horizontal label */}
+      <div className="lg:hidden flex items-center justify-between px-5 py-2.5 border-b border-foreground/6 bg-bg2/60">
+        <span className="font-mono uppercase tracking-[0.2em] text-xs text-muted-foreground">
+          {label}
+        </span>
+        <span className="font-mono text-xs text-muted-foreground tracking-[0.18em]">
+          /scroll
+        </span>
+      </div>
+
+      <div data-scroll-reveal className="flex-1 section-pad flex items-center min-h-0">{children}</div>
     </section>
   );
 }

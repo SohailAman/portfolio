@@ -15,6 +15,13 @@ export type Skill = {
   group: SkillGroup;
   /** Optional short note shown on hover */
   note?: string;
+  /**
+   * Key into `BRAND_ICONS` (or `CUSTOM_ICONS`) — used by the 3D helix
+   * scene to render the actual brand logo as the node's silhouette
+   * instead of an abbreviation. Optional so the data type stays
+   * portable for non-helix consumers.
+   */
+  slug?: string;
 };
 
 export type ProjectCategory =
