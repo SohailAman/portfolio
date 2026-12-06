@@ -1,19 +1,21 @@
 import { STATS } from "@/lib/data";
+import { CountUp } from "./count-up";
 
 export function HeroStats() {
   return (
-    <div className="relative z-[2] flex border-t border-white/6 bg-bg/40 backdrop-blur-md">
-      {STATS.map((s, i) => (
+    <div className="relative z-[2] grid grid-cols-2 border-t border-foreground/6 bg-bg/40 backdrop-blur-md sm:grid-cols-5">
+      {STATS.map((s) => (
         <div
           key={s.label}
-          className={`flex-1 px-4 py-2.5 sm:px-5 sm:py-3 ${i < STATS.length - 1 ? "border-r border-white/6" : ""}`}
+          className="min-w-0 border-b border-r border-foreground/6 px-4 py-2.5 last:col-span-2 sm:px-5 sm:py-3 sm:last:col-span-1 sm:last:border-r-0"
         >
-          <div className="font-display font-medium text-[clamp(20px,2.4vw,28px)] tracking-[-0.04em] text-white leading-none">
-            {s.num}
-            <span className="text-blue">{s.suffix}</span>
+          <div className="font-display font-medium text-[clamp(20px,2.4vw,28px)] tabular-nums tracking-[-0.04em] text-foreground leading-none">
+            <span className="sr-only">{Number.parseInt(s.num, 10).toLocaleString("en-US")}{s.suffix || s.num.replace(/^\d+/, "")}</span>
+            <CountUp value={Number.parseInt(s.num, 10)} />
+            <span aria-hidden="true" className="text-blue">{s.suffix || s.num.replace(/^\d+/, "")}</span>
           </div>
-          <div className="font-sans text-[10px] text-white/60 mt-1.5">{s.label}</div>
-          <div className="font-mono text-[9px] text-white/30 mt-0.5">{s.sub}</div>
+          <div className="font-sans text-xs text-muted-foreground mt-1.5">{s.label}</div>
+          <div className="font-mono text-xs text-muted-foreground mt-0.5">{s.sub}</div>
         </div>
       ))}
     </div>

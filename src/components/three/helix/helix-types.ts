@@ -4,7 +4,6 @@ import {
   SKILL_RUNGS,
   type HelixNode,
 } from "@/lib/data";
-import { getBrandIcon } from "./brand-icons";
 
 /**
  * Group color per skill. Used as the focused/hovered accent when a node has
@@ -12,14 +11,14 @@ import { getBrandIcon } from "./brand-icons";
  * punch through the glass panel.
  */
 export const HELIX_GROUP_COLOR: Record<Skill["group"], string> = {
-  primary:    "#6B82E8",
-  frameworks: "#9675D6",
-  styling:    "#3FB0B8",
-  backend:    "#45B872",
-  tooling:    "#B89566",
-  design:     "#E07A9F",
-  motion:     "#E0BC72",
-  markup:     "#9CA3AF",
+  primary:    "#ff8588",
+  frameworks: "#9bd7c7",
+  styling:    "#9bd7c7",
+  backend:    "#9bd7c7",
+  tooling:    "#9bd7c7",
+  design:     "#9bd7c7",
+  motion:     "#9bd7c7",
+  markup:     "#9bd7c7",
 };
 
 /** Edge between two node indices — one DNA rung. */
@@ -54,10 +53,5 @@ export type FocusState = { index: number } | null;
  * the group color when the skill has no brand-specific hex.
  */
 export function brandColorFor(node: HelixNode): string {
-  const slug = node.slug;
-  if (slug) {
-    const icon = getBrandIcon(slug);
-    if (icon) return icon.color;
-  }
   return HELIX_GROUP_COLOR[node.group];
 }

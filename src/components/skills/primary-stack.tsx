@@ -38,19 +38,19 @@ const SINCE: Record<string, string> = {
 
 export function PrimaryStack({ items }: { items: Skill[] }) {
   return (
-    <div className="relative rounded-2xl border border-white/8 bg-card overflow-hidden">
+    <div className="relative rounded-2xl border border-foreground/8 bg-card overflow-hidden">
       {/* Top status row */}
-      <div className="flex items-center justify-between px-5 py-3 border-b border-white/6 bg-bg2/40">
+      <div className="flex items-center justify-between px-5 py-3 border-b border-foreground/6 bg-bg2/40">
         <div className="flex items-center gap-2">
           <span className="relative flex w-1.5 h-1.5">
             <span className="absolute inline-flex h-full w-full rounded-full bg-green opacity-60 animate-ping" />
             <span className="relative inline-flex w-1.5 h-1.5 rounded-full bg-green" />
           </span>
-          <span className="font-mono text-[9px] text-white/40 tracking-[0.18em] uppercase">
+          <span className="font-mono text-xs text-muted-foreground tracking-[0.18em] uppercase">
             live · production stack
           </span>
         </div>
-        <span className="font-mono text-[9px] text-white/30 tracking-[0.14em] uppercase hidden sm:inline">
+        <span className="font-mono text-xs text-muted-foreground tracking-[0.14em] uppercase hidden sm:inline">
           ↻ synced 2 min ago
         </span>
       </div>
@@ -65,7 +65,7 @@ export function PrimaryStack({ items }: { items: Skill[] }) {
           return (
             <div
               key={s.name}
-              className="relative snap-start shrink-0 w-[200px] sm:w-[220px] p-4 flex flex-col gap-3 rounded-xl bg-bg2/30 border border-white/4 lg:rounded-none lg:border-0 lg:bg-transparent lg:w-auto lg:shrink lg:p-5 lg:divide-x lg:divide-y-0 lg:divide-white/6 hover:bg-white/[0.02] transition-colors group"
+              className="relative snap-start shrink-0 w-[200px] sm:w-[220px] p-4 flex flex-col gap-3 rounded-xl bg-bg2/30 border border-foreground/4 lg:rounded-none lg:border-0 lg:bg-transparent lg:w-auto lg:shrink lg:p-5 lg:divide-x lg:divide-y-0 lg:divide-foreground/6 hover:bg-foreground/[0.02] transition-colors group"
             >
               {/* corner glow */}
               <div
@@ -75,7 +75,7 @@ export function PrimaryStack({ items }: { items: Skill[] }) {
               />
               <div className="flex items-center justify-between">
                 <span
-                  className="font-mono text-[9px] tracking-[0.16em] uppercase"
+                  className="font-mono text-xs tracking-[0.16em] uppercase"
                   style={{ color: `${g.color}` }}
                 >
                   {s.group}
@@ -84,16 +84,16 @@ export function PrimaryStack({ items }: { items: Skill[] }) {
               </div>
 
               <div>
-                <div className="font-display font-medium text-white text-[18px] leading-tight">
+                <div className="font-display font-medium text-foreground text-[18px] leading-tight">
                   {s.name}
                 </div>
-                <div className="font-mono text-[9px] text-white/35 mt-0.5">
+                <div className="font-mono text-xs text-muted-foreground mt-0.5">
                   v{v} · {s.level}% confidence
                 </div>
               </div>
 
               {/* level bar */}
-              <div className="h-1 rounded-full bg-white/4 overflow-hidden">
+              <div className="h-1 rounded-full bg-foreground/4 overflow-hidden">
                 <div
                   className="h-full rounded-full"
                   style={{
@@ -106,18 +106,18 @@ export function PrimaryStack({ items }: { items: Skill[] }) {
 
               <div className="flex items-end justify-between mt-auto">
                 <div>
-                  <div className="font-mono text-[8px] text-white/30 tracking-[0.14em] uppercase">
+                  <div className="font-mono text-xs text-muted-foreground tracking-[0.14em] uppercase">
                     Active
                   </div>
-                  <div className="font-display text-white text-[15px] leading-none mt-1">
+                  <div className="font-display text-foreground text-[15px] leading-none mt-1">
                     {active}
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="font-mono text-[8px] text-white/30 tracking-[0.14em] uppercase">
+                  <div className="font-mono text-xs text-muted-foreground tracking-[0.14em] uppercase">
                     Since
                   </div>
-                  <div className="font-mono text-white/60 text-[10px] mt-1">
+                  <div className="font-mono text-muted-foreground text-xs mt-1">
                     {since}
                   </div>
                 </div>

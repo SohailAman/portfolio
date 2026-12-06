@@ -3,14 +3,14 @@ import type { Skill, SkillGroup } from "@/types";
 
 /** Group styling — color, ring color, dot color */
 const GROUP_STYLES: Record<SkillGroup, { color: string; label: string }> = {
-  primary:    { color: "#5578F0", label: "Primary Stack" },
-  frameworks: { color: "#8B5CF6", label: "Frameworks" },
-  styling:    { color: "#22C4CF", label: "Styling" },
-  backend:    { color: "#22C55E", label: "Backend" },
-  tooling:    { color: "#C48C3A", label: "Tooling" },
-  design:     { color: "#F06292", label: "Design" },
-  motion:     { color: "#FFD166", label: "Motion & 3D" },
-  markup:     { color: "#9CA3AF", label: "Markup" },
+  primary:    { color: "var(--color-blue)", label: "Primary Stack" },
+  frameworks: { color: "var(--color-teal)", label: "Frameworks" },
+  styling:    { color: "var(--color-teal)", label: "Styling" },
+  backend:    { color: "var(--color-teal)", label: "Backend" },
+  tooling:    { color: "var(--color-teal)", label: "Tooling" },
+  design:     { color: "var(--color-teal)", label: "Design" },
+  motion:     { color: "var(--color-teal)", label: "Motion & 3D" },
+  markup:     { color: "var(--color-teal)", label: "Markup" },
 };
 
 export function groupStyle(g: SkillGroup) {
@@ -25,8 +25,8 @@ export function SkillCard({ skill, featured }: { skill: Skill; featured?: boolea
     <div
       className={cn(
         "group relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl",
-        "border border-white/6 bg-card",
-        "hover:border-white/20 transition-all",
+        "border border-foreground/6 bg-card",
+        "hover:border-foreground/20 transition-all",
         featured && "ring-1 ring-blue/30 bg-blue/4",
       )}
     >
@@ -38,7 +38,7 @@ export function SkillCard({ skill, featured }: { skill: Skill; featured?: boolea
             cy="18"
             r="14"
             fill="none"
-            stroke="rgba(255,255,255,0.06)"
+            stroke="var(--border)"
             strokeWidth="3"
           />
           <circle
@@ -50,11 +50,11 @@ export function SkillCard({ skill, featured }: { skill: Skill; featured?: boolea
             strokeWidth="3"
             strokeLinecap="round"
             strokeDasharray={`${(skill.level / 100) * 88} 88`}
-            style={{ filter: `drop-shadow(0 0 4px ${g.color}66)` }}
+            style={{ filter: `drop-shadow(0 0 4px color-mix(in srgb, ${g.color} 40%, transparent))` }}
           />
         </svg>
         <span
-          className="absolute inset-0 grid place-items-center font-mono text-[8px] font-semibold"
+          className="absolute inset-0 grid place-items-center font-mono text-xs font-semibold"
           style={{ color: g.color }}
         >
           {skill.level}
@@ -62,12 +62,12 @@ export function SkillCard({ skill, featured }: { skill: Skill; featured?: boolea
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="font-sans text-[12px] font-medium text-white truncate">
+        <div className="font-sans text-sm font-medium text-foreground truncate">
           {skill.name}
         </div>
         <div
-          className="font-mono text-[9px] tracking-[0.12em] uppercase truncate"
-          style={{ color: `${g.color}aa` }}
+          className="font-mono text-xs tracking-[0.12em] uppercase truncate"
+          style={{ color: `${g.color}` }}
         >
           {skill.note ?? g.label}
         </div>

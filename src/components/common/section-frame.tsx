@@ -8,8 +8,7 @@ import { VerticalLabel } from "./vertical-label";
  * collapses to a small horizontal label above the content so the section
  * doesn't waste a third of the screen.
  *
- * Inner content is `items-center` so it sits vertically centred in the
- * 100vh snap-stop instead of being pinned to the top.
+ * Inner content is vertically centered within the section.
  */
 export function SectionFrame({
   id,
@@ -35,27 +34,27 @@ export function SectionFrame({
     <section
       id={id}
       className={cn(
-        "snap-s relative flex flex-col lg:flex-row border-t border-white/6",
+        "snap-s relative flex flex-col lg:flex-row border-t border-foreground/6",
         surfaceClass,
         className,
       )}
     >
       {/* Desktop vertical rail (left) — hidden on mobile */}
-      <div className="hidden lg:flex w-17 shrink-0 border-r border-white/6 items-center justify-center bg-bg2">
+      <div className="hidden lg:flex w-17 shrink-0 border-r border-foreground/6 items-center justify-center bg-bg2">
         <VerticalLabel>{label}</VerticalLabel>
       </div>
 
       {/* Mobile top bar — small horizontal label */}
-      <div className="lg:hidden flex items-center justify-between px-5 py-2.5 border-b border-white/6 bg-bg2/60">
-        <span className="font-mono uppercase tracking-[0.2em] text-[9px] text-white/35">
+      <div className="lg:hidden flex items-center justify-between px-5 py-2.5 border-b border-foreground/6 bg-bg2/60">
+        <span className="font-mono uppercase tracking-[0.2em] text-xs text-muted-foreground">
           {label}
         </span>
-        <span className="font-mono text-[9px] text-white/25 tracking-[0.18em]">
+        <span className="font-mono text-xs text-muted-foreground tracking-[0.18em]">
           /scroll
         </span>
       </div>
 
-      <div className="flex-1 section-pad flex items-center min-h-0">{children}</div>
+      <div data-scroll-reveal className="flex-1 section-pad flex items-center min-h-0">{children}</div>
     </section>
   );
 }

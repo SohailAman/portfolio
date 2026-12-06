@@ -19,22 +19,22 @@ export function TestimonialFeatured({ t }: { t: Testimonial }) {
         <div className="flex items-center gap-2">
           <Stars rating={t.rating} size={12} />
           {t.date && (
-            <span className="font-mono text-[9px] text-white/30">{t.date}</span>
+            <span className="font-mono text-xs text-muted-foreground">{t.date}</span>
           )}
         </div>
       </div>
 
-      <blockquote className="relative font-display font-normal text-white leading-[1.3] tracking-[-0.015em] text-[15px] sm:text-[17px] lg:text-[19px]">
+      <blockquote className="relative font-display font-normal text-foreground leading-[1.3] tracking-[-0.015em] text-[15px] sm:text-[17px] lg:text-[19px]">
         &ldquo;{t.quote}&rdquo;
       </blockquote>
 
-      <div className="relative pt-3 border-t border-white/6 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-full bg-blue/15 border border-blue/30 grid place-items-center font-display font-bold text-[11px] text-blue shrink-0">
+      <div className="relative pt-3 border-t border-foreground/6 flex items-center gap-3">
+        <div className="w-9 h-9 rounded-full bg-blue/15 border border-blue/30 grid place-items-center font-display font-bold text-xs text-blue shrink-0">
           {t.initials}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="font-sans font-semibold text-white text-[12px] truncate">{t.name}</div>
-          <div className="font-mono text-[10px] text-white/45 truncate">
+          <div className="font-sans font-semibold text-foreground text-sm truncate">{t.name}</div>
+          <div className="font-mono text-xs text-muted-foreground truncate">
             {t.role ? `${t.role} · ` : ""}
             {t.platform}
           </div>

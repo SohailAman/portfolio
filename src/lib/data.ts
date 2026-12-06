@@ -15,11 +15,11 @@ import type {
 // ─────────────────────────────────────────────────────────────
 
 export const STATS: Stat[] = [
-  { num: "500",  suffix: "+",   label: "Projects Delivered", sub: "web · desktop · pwa · ai" },
+  { num: "1000", suffix: "+",   label: "Projects Delivered", sub: "web · desktop · pwa · ai" },
   { num: "4",    suffix: "+",   label: "Years Building",     sub: "since 2021" },
   { num: "100",  suffix: "%",   label: "Job Success",        sub: "verified · 5/5 ratings" },
   { num: "5",    suffix: "★",   label: "Client Rating",      sub: "consistent top scores" },
-  { num: "12+",  suffix: "",    label: "Timezones Served",   sub: "us · eu · middle east" },
+  { num: "6+",  suffix: "",    label: "Timezones Served",   sub: "us · eu · middle east" },
 ];
 
 // ─────────────────────────────────────────────────────────────
@@ -89,6 +89,18 @@ export const SKILLS: Skill[] = [
 
 export const PROJECTS: Project[] = [
   {
+    id: "wallnote",
+    cover: "/images/projects/wallnote.svg",
+    title: "Wallnote",
+    subtitle: "Electron desktop app",
+    url: "#contact",
+    tags: ["Electron", "Desktop"],
+    category: "Electron",
+    featured: true,
+    role: "Creator",
+    blurb: "My Electron desktop app. Get in touch if you’d like to see the project.",
+  },
+  {
     id: "fulcrum-mvp",
     title: "Fulcrum MVP",
     subtitle: "Next.js product MVP",
@@ -141,14 +153,16 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "madmuscles",
+    cover: "/images/projects/madmuscles.svg",
     title: "MadMuscles",
     subtitle: "Fitness product prototype",
-    url: "https://sohailaman.github.io/MadMuscles.com",
+    url: "https://sohailaman.github.io/MadMuscles.com/",
     tags: ["HTML", "CSS", "JavaScript"],
     category: "PWA",
+    featured: true,
     year: 2023,
     role: "Solo build",
-    blurb: "A public fitness product prototype with multiple user-facing flows, supporting pages, and responsive visual design.",
+    blurb: "A fitness onboarding prototype with a step-by-step questionnaire for workout goals, exercise preferences, and training availability.",
     highlights: [
       "Workout and subscription flows",
       "Supporting terms and information pages",
@@ -397,7 +411,7 @@ export const ABOUT: AboutProfile = {
   photo: "/images/me.jpg", // optional — falls back to a styled initials avatar
   altNames: ["Sohail Aman", "VibeDev", "Vibe Coder"],
   socials: [
-    { label: "View Resume", href: "#" },
+    { label: "View Resume", href: "/resume/Sohail_Aman_CV.pdf" },
     { label: "GitHub",     href: "https://github.com/SohailAman" },
     { label: "LinkedIn",   href: "https://www.linkedin.com/in/sohail-aman-a8ab8622a/" },
     { label: "Instagram",  href: "https://www.instagram.com/i_vibe_coder/" },

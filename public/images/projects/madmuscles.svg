@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430">
+  <defs>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0v28" fill="none" stroke="#fff" stroke-opacity=".075"/></pattern>
+    <radialGradient id="glow"><stop stop-color="#7e293a"/><stop offset="1" stop-color="#151820"/></radialGradient>
+  </defs>
+  <path fill="url(#glow)" d="M0 0h760v430H0z"/>
+  <path fill="url(#grid)" d="M0 0h760v430H0z"/>
+  <g fill="none" stroke="#ff8588" stroke-width="3">
+    <path d="M143 231h470" stroke-dasharray="5 10"/>
+    <rect x="144" y="125" width="140" height="180" rx="19" fill="#1c202a"/>
+    <rect x="310" y="125" width="140" height="180" rx="19" fill="#1c202a"/>
+    <rect x="476" y="125" width="140" height="180" rx="19" fill="#1c202a"/>
+    <circle cx="214" cy="191" r="19"/><circle cx="214" cy="191" r="8"/>
+    <path d="m357 192 13 13 33-33m117 34h52v-42h-52zm0-30h52m-35-20v14m19-14v14"/>
+  </g>
+  <g fill="#edf0f7" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18">
+    <text x="214" y="263">Goals</text><text x="380" y="263">Preferences</text><text x="546" y="263">Schedule</text>
+  </g>
+</svg>

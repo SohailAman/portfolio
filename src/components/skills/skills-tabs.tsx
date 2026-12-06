@@ -51,14 +51,14 @@ export function SkillsTabs() {
             const count = SKILLS.filter((s) => s.group === g).length;
             if (count === 0) return null;
             return (
-              <TabsTrigger key={g} value={g} className="text-[11px] lg:text-sm">
+              <TabsTrigger key={g} value={g} className="text-xs lg:text-sm">
                 <span
                   aria-hidden
                   className="inline-block w-1 h-1 rounded-full mr-1.5"
                   style={{ background: c.color, boxShadow: `0 0 4px ${c.color}` }}
                 />
                 {c.label}
-                <span className="ml-1.5 text-white/30">{count}</span>
+                <span className="ml-1.5 text-muted-foreground">{count}</span>
               </TabsTrigger>
             );
           })}

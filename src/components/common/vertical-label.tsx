@@ -12,7 +12,7 @@ export function VerticalLabel({
   return (
     <span
       className={cn(
-        "font-mono text-[10px] font-medium uppercase tracking-[0.24em] text-white/55",
+        "font-mono text-xs font-medium uppercase tracking-[0.24em] text-muted-foreground",
         "[writing-mode:vertical-rl]",
         className,
       )}

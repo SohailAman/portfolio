@@ -22,7 +22,7 @@ export function ServiceCard({
         "transition-all overflow-hidden",
         active
           ? "border-blue/45 bg-blue/5 ring-1 ring-blue/30"
-          : "border-white/6 bg-card hover:border-blue/30",
+          : "border-foreground/6 bg-card hover:border-blue/30",
       )}
     >
       {/* corner glow */}
@@ -39,25 +39,25 @@ export function ServiceCard({
           <ServiceIcon kind={service.kind} size={22} />
         </span>
         {service.priceHint && (
-          <span className="font-mono text-[9px] text-white/30 tracking-[0.14em] uppercase">
+          <span className="font-mono text-xs text-muted-foreground tracking-[0.14em] uppercase">
             {service.priceHint}
           </span>
         )}
       </span>
 
-      <h3 className="font-display font-medium text-[13px] text-white leading-tight mt-3">
+      <h3 className="font-display font-medium text-[13px] text-foreground leading-tight mt-3">
         {service.title}
       </h3>
-      <p className="font-sans text-[11px] text-white/45 leading-[1.6] mt-1.5 line-clamp-3">
+      <p className="font-sans text-xs text-muted-foreground leading-[1.6] mt-1.5 line-clamp-3">
         {service.description}
       </p>
 
       <span className="mt-auto pt-3 flex items-center justify-between">
-        <span className="font-mono text-[9px] text-white/30 tracking-[0.14em] uppercase">
+        <span className="font-mono text-xs text-muted-foreground tracking-[0.14em] uppercase">
           {active ? "▾ expanded" : "▸ tap to expand"}
         </span>
         {service.points && service.points.length > 0 && (
-          <span className="font-mono text-[9px] text-white/30">
+          <span className="font-mono text-xs text-muted-foreground">
             {service.points.length} capabilities
           </span>
         )}

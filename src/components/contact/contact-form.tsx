@@ -1,7 +1,6 @@
 "use client";
 
-import emailjs from "@emailjs/browser";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CONTACT } from "@/lib/data";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -25,6 +24,7 @@ const SUBJECT_OPTIONS = SUBJECTS.map((value) => ({ label: value, value }));
 const EMAILJS_SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
 const EMAILJS_TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
 const EMAILJS_PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+const emailConfigured = Boolean(EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID && EMAILJS_PUBLIC_KEY);
 const SUCCESS_DISPLAY_MS = 5 * 1000;
 
 function getEmailSubject(value: string) {
@@ -39,6 +39,7 @@ export function ContactForm() {
   const [subject, setSubject] = useState(SUBJECTS[0]!);
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
+  const pending = useRef(false);
   const [status, setStatus] = useState<"idle" | "sent" | "error" | "missing">("idle");
 
   useEffect(() => {
@@ -53,6 +54,7 @@ export function ContactForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (pending.current) return;
     setStatus("idle");
 
     if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
@@ -60,8 +62,10 @@ export function ContactForm() {
       return;
     }
 
+    pending.current = true;
     setSending(true);
     try {
+      const { default: emailjs } = await import("@emailjs/browser");
       await emailjs.send(
         EMAILJS_SERVICE_ID,
         EMAILJS_TEMPLATE_ID,
@@ -91,6 +95,7 @@ export function ContactForm() {
     } catch {
       setStatus("error");
     } finally {
+      pending.current = false;
       setSending(false);
     }
   }
@@ -120,12 +125,12 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="relative p-7 lg:p-9 rounded-2xl border border-white/8 bg-card overflow-hidden">
+    <form onSubmit={handleSubmit} className="relative p-7 lg:p-9 rounded-2xl border border-foreground/8 bg-card overflow-hidden">
       <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-blue/10 blur-3xl pointer-events-none" />
 
       <div className="relative flex items-center gap-2 mb-5">
         <span className="w-1.5 h-1.5 rounded-full bg-blue shadow-[0_0_6px_var(--color-blue)]" />
-        <span className="font-mono text-[10px] text-white/40 tracking-[0.18em] uppercase">
+        <span className="font-mono text-xs text-muted-foreground tracking-[0.18em] uppercase">
           {`// message → ${CONTACT.email}`}
         </span>
       </div>
@@ -156,7 +161,7 @@ export function ContactForm() {
         </div>
       </div>
         <div className="flex flex-col gap-1.5 mt-4">
-          <Label htmlFor="phone">WhatsApp / phone</Label>
+          <Label htmlFor="phone">Phone (optional for email)</Label>
           <Input
             id="phone"
             name="phone"
@@ -165,7 +170,6 @@ export function ContactForm() {
             onChange={(e) => setPhone(e.target.value)}
             placeholder="+92 300 000 0000"
             autoComplete="tel"
-            required
           />
         </div>
 
@@ -193,15 +197,15 @@ export function ContactForm() {
         />
       </div>
 
-      <div className="relative flex gap-3 mt-5">
+      <div className="relative mt-5 flex flex-col gap-3 min-[420px]:flex-row">
         {status === "sent" ? (
           <div
-            className="flex min-h-9 flex-1 items-center justify-center rounded-lg border border-green/30 bg-green/10 px-3 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-green"
+            className="flex min-h-9 flex-1 items-center justify-center rounded-lg border border-green/30 bg-green/10 px-3 text-center font-mono text-xs uppercase tracking-[0.12em] text-green"
             role="status"
           >
             Message sent successfully
           </div>
-        ) : (
+        ) : emailConfigured ? (
           <Button
             type="submit"
             variant="default"
@@ -214,7 +218,7 @@ export function ContactForm() {
               <>
                 <span
                   aria-hidden
-                  className="size-3.5 animate-spin rounded-full border-2 border-white/35 border-t-white"
+                  className="size-3.5 animate-spin rounded-full border-2 border-foreground/35 border-t-white"
                 />
                 Sending...
               </>
@@ -224,6 +228,10 @@ export function ContactForm() {
               </>
             )}
           </Button>
+        ) : (
+          <a href={"mailto:" + CONTACT.email} className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg bg-primary brand-fill px-4 text-sm font-medium text-primary-foreground">
+            Open email app
+          </a>
         )}
         <Button
           type="button"
@@ -237,16 +245,16 @@ export function ContactForm() {
       </div>
 
       <p
-        className="relative font-mono text-[9px] text-white/30 mt-4 tracking-[0.14em] uppercase text-center"
+        className="relative font-mono text-xs text-muted-foreground mt-4 tracking-[0.14em] uppercase text-center"
         aria-live="polite"
       >
         {status === "missing"
           ? "Add your name, email and WhatsApp number first"
           : status === "error"
-            ? "Message could not send · please check your EmailJS configuration and try again"
+            ? <>Message couldn’t be sent. Try again or <a className="underline" href={"mailto:" + CONTACT.email}>email me directly</a>.</>
             : status === "sent"
               ? "I will reply soon"
-              : `Send securely to ${CONTACT.email}`}
+              : emailConfigured ? "Send a message to " + CONTACT.email : "Use email or WhatsApp to get in touch"}
       </p>
     </form>
   );

@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas } from "@react-three/fiber";
-import { cn } from "@/lib/utils";
 import { HelixNodes } from "./helix-nodes";
 import { HelixEdges } from "./helix-edges";
 import { HelixInteractions } from "./helix-interactions";
@@ -19,8 +18,6 @@ export function HelixScene() {
   const [hovered, setHovered] = useState<number | null>(null);
   const [focus, setFocus] = useState<FocusState>(null);
   const [panelPos, setPanelPos] = useState<{ x: number; y: number } | null>(null);
-  const [placeBelow, setPlaceBelow] = useState(false);
-  const wrapperRef = useRef<HTMLDivElement>(null);
   const dnaGroupRef = useRef<THREE.Group>(null);
 
   const handleJumpToSkills = useCallback((group: Skill["group"]) => {
@@ -31,19 +28,31 @@ export function HelixScene() {
   }, []);
 
   useEffect(() => {
-    if (!focus) return;
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target?.closest("[data-helix-panel]")) return;
+      if (target instanceof Element && target.closest("[data-helix-panel]")) return;
       setFocus(null);
     };
+    const onScroll = (event: Event) => {
+      // Scrolling the details themselves should keep the panel open.
+      if (event.target instanceof Element && event.target.closest("[data-helix-panel]")) return;
+      setFocus(null);
+      setHovered(null);
+    };
     document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [focus]);
+    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    window.addEventListener("wheel", onScroll, { capture: true, passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("wheel", onScroll, true);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   return (
     <div
-      ref={wrapperRef}
       className="absolute inset-0 h-full w-full origin-center lg:-translate-y-[6%] lg:scale-[1.08]"
     >
       <Canvas
@@ -61,15 +70,7 @@ export function HelixScene() {
               onHover={setHovered}
               onClick={(i, e) => {
                 setFocus({ index: i });
-                const rect = wrapperRef.current?.getBoundingClientRect();
-                if (rect) {
-                  setPanelPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-                  const vh = window.innerHeight || document.documentElement.clientHeight;
-                  setPlaceBelow(e.clientY < vh * 0.45);
-                } else {
-                  setPanelPos({ x: e.clientX, y: e.clientY });
-                  setPlaceBelow(e.clientY < (window.innerHeight || 800) * 0.45);
-                }
+                setPanelPos({ x: e.clientX, y: e.clientY });
               }}
             />
           </group>
@@ -81,19 +82,9 @@ export function HelixScene() {
           onFocusChange={setFocus}
         />
       </Canvas>
-      <div
-        aria-hidden
-        onClick={() => setFocus(null)}
-        className={cn(
-          "absolute inset-0",
-          focus ? "pointer-events-auto cursor-pointer" : "pointer-events-none",
-        )}
-        style={{ zIndex: 5 }}
-      />
       <HelixPanel
         focus={focus}
         position={panelPos}
-        placeBelow={placeBelow}
         onClose={() => setFocus(null)}
         onJumpToSkills={handleJumpToSkills}
       />

@@ -36,36 +36,40 @@ const TYPED_LINES = [
 function useTypedLine(lines: string[], speed = 38, hold = 1800) {
   const [text, setText] = useState("");
   useEffect(() => {
-    let mounted = true;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motion.matches) {
+      setText(lines[0] ?? "");
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout>;
     let i = 0;
     let lineIdx = 0;
     let mode: "type" | "hold" | "erase" = "type";
     const tick = () => {
-      if (!mounted) return;
       const current = lines[lineIdx] ?? "";
       if (mode === "type") {
         if (i < current.length) {
           setText(current.slice(0, i + 1));
           i++;
-          setTimeout(tick, speed);
+          timer = setTimeout(tick, speed);
         } else {
           mode = "hold";
-          setTimeout(() => { mode = "erase"; tick(); }, hold);
+          timer = setTimeout(() => { mode = "erase"; tick(); }, hold);
         }
       } else if (mode === "erase") {
         if (i > 0) {
           setText(current.slice(0, i - 1));
           i--;
-          setTimeout(tick, Math.max(14, speed * 0.45));
+          timer = setTimeout(tick, Math.max(14, speed * 0.45));
         } else {
           lineIdx = (lineIdx + 1) % lines.length;
           mode = "type";
-          setTimeout(tick, 220);
+          timer = setTimeout(tick, 220);
         }
       }
     };
     tick();
-    return () => { mounted = false; };
+    return () => clearTimeout(timer);
   }, [lines, speed, hold]);
   return text;
 }
@@ -75,17 +79,27 @@ function useScrollY() {
   const ref = useRef(0);
   const elRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    const motion = window.matchMedia("(min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
     const onScroll = () => {
       ref.current = window.scrollY;
       if (elRef.current) {
+        if (!motion.matches) {
+          elRef.current.style.removeProperty("transform");
+          elRef.current.style.removeProperty("opacity");
+          return;
+        }
         const t = Math.min(1, window.scrollY / 360);
         elRef.current.style.transform = `translate3d(0, ${window.scrollY * 0.18}px, 0)`;
         elRef.current.style.opacity = String(Math.max(0, 1 - t * 0.55));
       }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+    motion.addEventListener("change", onScroll);
     onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      motion.removeEventListener("change", onScroll);
+    };
   }, []);
   return elRef;
 }
@@ -95,26 +109,26 @@ export function HeroCopy() {
   const nameParallaxRef = useScrollY();
 
   return (
-    <div className="flex max-w-[660px] flex-col gap-5 lg:gap-6">
+    <div className="@container flex max-w-[660px] flex-col gap-5 lg:gap-6">
       {/* The huge name + tagline (with scroll-linked parallax) */}
       <div ref={nameParallaxRef} className={cn("relative will-change-transform", stagger[0])}>
-        <p className="mb-5 flex min-h-[16px] items-center gap-2 font-mono text-[10px] uppercase tracking-[0.28em] text-teal sm:text-[11px]">
+        <p className="mb-5 flex min-h-[16px] items-center gap-2 font-mono text-xs uppercase tracking-[0.28em] text-teal sm:text-xs">
           <Zap size={11} strokeWidth={2} className="shrink-0 text-teal" />
           <span className="truncate">
             {typed}
-            <span className="inline-block w-[7px] h-[12px] bg-teal ml-0.5 align-middle animate-pulse" />
+            <span aria-hidden className="inline-block w-[7px] h-[12px] bg-teal ml-0.5 align-middle motion-safe:animate-pulse" />
           </span>
         </p>
 
         <h1 className="relative select-none font-display uppercase leading-[0.86] tracking-[-0.04em]">
-          <span className="mb-3 block font-mono text-[10px] font-medium tracking-[0.28em] text-white/40">
+          <span className="mb-3 block font-mono text-xs font-medium tracking-[0.28em] text-muted-foreground">
             SOHAIL AMAN <span className="text-teal">/</span> FRONTEND SYSTEMS
           </span>
-          <span className="block text-[clamp(58px,7.4vw,118px)] font-semibold text-white">
+          <span className="block text-[clamp(58px,7.4vw,118px)] font-semibold text-foreground">
             Sohail
           </span>
-          <span className="-mt-1 block text-[clamp(70px,9.8vw,126px)] font-extrabold text-teal">
-            Aman<span className="text-blue">.</span>
+          <span className="-mt-1 block brand-text w-fit max-w-full text-[clamp(42px,17cqw,126px)] font-extrabold text-blue">
+            Aman.
           </span>
 
           {/* Hairline accent — a thin gradient line under the wordmark
@@ -122,11 +136,11 @@ export function HeroCopy() {
               so it never feels boxed-in. */}
           <div
             aria-hidden
-            className="mt-5 h-px w-3/4 max-w-[430px] bg-gradient-to-r from-teal/80 via-blue/50 to-transparent"
+            className="mt-5 h-px w-3/4 max-w-[430px] brand-fill opacity-60"
           />
         </h1>
 
-        <p className="mt-5 max-w-[570px] font-display text-[clamp(16px,1.35vw,20px)] leading-[1.35] text-white/85">
+        <p className="mt-5 max-w-[570px] font-display text-[clamp(16px,1.35vw,20px)] leading-[1.35] text-foreground">
           The frontend engineer you call when the AI chat surface, the realtime
           dashboard, or the installable app has to <span className="text-teal">actually ship</span>.
         </p>
@@ -140,7 +154,7 @@ export function HeroCopy() {
           target="_blank"
           rel="noopener noreferrer"
           data-cursor-target="action"
-          className="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-blue px-5 text-[12px] font-semibold text-white shadow-[0_8px_32px_-8px_rgba(85,120,240,0.55)] transition-all hover:bg-blue/90 hover:shadow-[0_12px_40px_-8px_rgba(85,120,240,0.7)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue/40"
+          className="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary brand-fill px-5 text-sm font-semibold text-primary-foreground shadow-lg shadow-blue/20 transition-all hover:opacity-90 hover:shadow-blue/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue/40"
         >
           Hire me on Upwork
           <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -150,7 +164,7 @@ export function HeroCopy() {
           target="_blank"
           rel="noopener noreferrer"
           data-cursor-target="action"
-          className="group inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#25D366]/50 px-5 text-[12px] font-semibold text-[#25D366] transition-all hover:bg-[#25D366]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]/40"
+          className="group inline-flex h-11 items-center justify-center gap-2 rounded-full border border-teal/50 px-5 text-sm font-semibold text-teal transition-all hover:bg-teal/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal/40"
         >
           <MessageCircle className="size-4" />
           WhatsApp
@@ -158,7 +172,7 @@ export function HeroCopy() {
         <a
           href="#projects"
           data-cursor-target="action"
-          className="group inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/15 px-5 text-[12px] font-semibold text-white/75 transition-all hover:border-white/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+          className="group inline-flex h-11 items-center justify-center gap-2 rounded-full border border-foreground/15 px-5 text-sm font-semibold text-foreground transition-all hover:border-foreground/30 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30"
         >
           See my work
           <ArrowDownRight className="size-4 transition-transform group-hover:translate-y-0.5 group-hover:translate-x-0.5" />

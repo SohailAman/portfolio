@@ -17,7 +17,7 @@ export function GradientText({
   return (
     <Tag
       className={cn(
-        "bg-gradient-to-r from-[#5578F0] via-[#8B5CF6] to-[#22C4CF] bg-clip-text text-transparent italic",
+        "brand-text text-blue italic",
         className,
       )}
     >

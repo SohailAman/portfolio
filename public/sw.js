@@ -11,7 +11,8 @@
  * whatever is in the cache).
  */
 
-const CACHE = "vibedev-v2";
+const CACHE_PREFIX = "vibedev-";
+const CACHE = `${CACHE_PREFIX}v4`;
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 const CACHEABLE_DESTINATIONS = new Set(["audio", "font", "image", "script", "style"]);
 
@@ -19,16 +20,15 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE).then((c) => c.addAll(SHELL).catch(() => undefined)),
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))),
-    ),
+    caches.keys().then(async (keys) => {
+      await Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE).map((key) => caches.delete(key)));
+      await self.clients.claim();
+    }),
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -39,15 +39,17 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   // For HTML documents: network first, fall back to cached shell.
-  if (req.mode === "navigate" || req.headers.get("accept")?.includes("text/html")) {
+  if (req.mode === "navigate" && url.pathname === "/") {
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => undefined);
-          return res;
-        })
-        .catch(() => caches.match(req).then((r) => r || caches.match("/"))),
+      caches.open(CACHE).then(async (cache) => {
+        try {
+          const response = await fetch(req);
+          if (response.ok) await cache.put("/", response.clone()).catch(() => undefined);
+          return response;
+        } catch {
+          return (await cache.match("/")) || Response.error();
+        }
+      }),
     );
     return;
   }
@@ -58,16 +60,12 @@ self.addEventListener("fetch", (event) => {
 
   // For static assets: cache first, fall back to network.
   event.respondWith(
-    caches.match(req).then(
-      (cached) =>
-        cached ||
-        fetch(req).then((res) => {
-          const copy = res.clone();
-          if (res.ok) {
-            caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => undefined);
-          }
-          return res;
-        }),
-    ),
+    caches.open(CACHE).then(async (cache) => {
+      const cached = await cache.match(req);
+      if (cached) return cached;
+      const response = await fetch(req);
+      if (response.ok) await cache.put(req, response.clone()).catch(() => undefined);
+      return response;
+    }),
   );
 });

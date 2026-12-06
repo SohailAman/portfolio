@@ -35,12 +35,12 @@ export function SectionHeader({
         className,
       )}
     >
-      <p className="font-mono text-[10px] text-blue tracking-[0.18em] uppercase">
-        <span className="text-white/30">/</span> {index} — {eyebrow}
+      <p className="font-mono text-xs text-blue tracking-[0.18em] uppercase">
+        <span className="text-muted-foreground">/</span> {index} — {eyebrow}
       </p>
       <h2
         className={cn(
-          "font-display font-medium tracking-[-0.03em] text-white leading-[1.05]",
+          "font-display font-medium tracking-[-0.03em] text-foreground leading-[1.05]",
           "text-[clamp(28px,4vw,40px)]",
         )}
       >
@@ -54,7 +54,7 @@ export function SectionHeader({
         )}
       </h2>
       {description && (
-        <p className="font-sans text-[13px] text-white/55 leading-[1.7]">{description}</p>
+        <p className="font-sans text-[13px] text-muted-foreground leading-[1.7]">{description}</p>
       )}
     </div>
   );

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430">
+  <defs>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0v28" fill="none" stroke="#fff" stroke-opacity=".075"/></pattern>
+    <radialGradient id="glow"><stop stop-color="#7e293a"/><stop offset="1" stop-color="#151820"/></radialGradient>
+  </defs>
+  <path fill="url(#glow)" d="M0 0h760v430H0z"/>
+  <path fill="url(#grid)" d="M0 0h760v430H0z"/>
+  <g fill="none" stroke="#ff8588" stroke-width="3">
+    <rect x="183" y="85" width="394" height="238" rx="22" fill="#1c202a"/>
+    <path d="M183 120h394M337 350h86m-43-27v27"/>
+    <circle cx="205" cy="103" r="3"/><circle cx="219" cy="103" r="3"/><circle cx="233" cy="103" r="3"/>
+    <ellipse cx="380" cy="219" rx="77" ry="31" transform="rotate(0 380 219)"/>
+    <ellipse cx="380" cy="219" rx="77" ry="31" transform="rotate(60 380 219)"/>
+    <ellipse cx="380" cy="219" rx="77" ry="31" transform="rotate(120 380 219)"/>
+  </g>
+  <circle cx="380" cy="219" r="7" fill="#9bd7c7"/>
+</svg>

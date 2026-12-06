@@ -12,16 +12,16 @@ export function ServiceFeatured({ service }: { service: Service }) {
         <div className="text-blue">
           <ServiceIcon kind={service.kind} size={36} />
         </div>
-        <span className="font-mono text-[9px] tracking-[0.2em] uppercase text-blue border border-blue/30 bg-blue/10 rounded-full px-2.5 py-1">
+        <span className="font-mono text-xs tracking-[0.2em] uppercase text-blue border border-blue/30 bg-blue/10 rounded-full px-2.5 py-1">
           ⌑ Featured
         </span>
       </div>
 
       <div className="relative">
-        <h3 className="font-display font-medium text-white leading-[1.1] text-[clamp(22px,2.2vw,30px)]">
+        <h3 className="font-display font-medium text-foreground leading-[1.1] text-[clamp(22px,2.2vw,30px)]">
           {service.title}
         </h3>
-        <p className="font-sans text-[13px] text-white/65 leading-[1.7] mt-3 max-w-105">
+        <p className="font-sans text-[13px] text-muted-foreground leading-[1.7] mt-3 max-w-105">
           {service.description}
         </p>
       </div>
@@ -29,7 +29,7 @@ export function ServiceFeatured({ service }: { service: Service }) {
       {service.points && service.points.length > 0 && (
         <div className="relative grid grid-cols-2 gap-x-4 gap-y-2 mt-1">
           {service.points.map((p) => (
-            <div key={p} className="flex items-center gap-2 font-mono text-[10px] text-white/55">
+            <div key={p} className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
               <span className="w-1 h-1 rounded-full bg-blue" />
               {p}
             </div>
@@ -37,24 +37,24 @@ export function ServiceFeatured({ service }: { service: Service }) {
         </div>
       )}
 
-      <div className="relative mt-auto grid grid-cols-1 gap-3 border-t border-white/6 pt-4 min-[420px]:grid-cols-3">
+      <div className="relative mt-auto grid grid-cols-1 gap-3 border-t border-foreground/6 pt-4 min-[420px]:grid-cols-3">
         <div>
-          <div className="font-mono text-[9px] text-white/30 tracking-[0.18em] uppercase">Delivery</div>
-          <div className="font-sans text-[11px] text-white/70 mt-1">{service.delivery ?? "Flexible"}</div>
+          <div className="font-mono text-xs text-muted-foreground tracking-[0.18em] uppercase">Delivery</div>
+          <div className="font-sans text-xs text-muted-foreground mt-1">{service.delivery ?? "Flexible"}</div>
         </div>
         <div>
-          <div className="font-mono text-[9px] text-white/30 tracking-[0.18em] uppercase">Duration</div>
-          <div className="font-sans text-[11px] text-white/70 mt-1">{service.duration ?? "—"}</div>
+          <div className="font-mono text-xs text-muted-foreground tracking-[0.18em] uppercase">Duration</div>
+          <div className="font-sans text-xs text-muted-foreground mt-1">{service.duration ?? "—"}</div>
         </div>
         <div>
-          <div className="font-mono text-[9px] text-white/30 tracking-[0.18em] uppercase">Starts</div>
-          <div className="font-sans text-[11px] text-blue mt-1">{service.priceHint ?? "By quote"}</div>
+          <div className="font-mono text-xs text-muted-foreground tracking-[0.18em] uppercase">Starts</div>
+          <div className="font-sans text-xs text-blue mt-1">{service.priceHint ?? "By quote"}</div>
         </div>
       </div>
 
       <a
         href="#contact"
-        className="relative inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-[11px] font-semibold bg-blue text-white hover:opacity-90 transition-opacity self-start"
+        className="relative inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-xs font-semibold bg-primary brand-fill text-primary-foreground hover:opacity-90 transition-opacity self-start"
       >
         Discuss a brief <span aria-hidden>→</span>
       </a>

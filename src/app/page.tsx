@@ -1,5 +1,3 @@
-"use client";
-
 import { Hero } from "@/components/hero/hero";
 import { About } from "@/components/about/about";
 import { Skills } from "@/components/skills/skills";
@@ -8,6 +6,7 @@ import { Projects } from "@/components/projects/projects";
 import { Testimonials } from "@/components/testimonials/testimonials";
 import { Contact } from "@/components/contact/contact";
 import { Footer } from "@/components/footer/footer";
+import { SectionReveals } from "@/components/common/section-reveals";
 
 export default function Page() {
   return (
@@ -22,6 +21,7 @@ export default function Page() {
         <Contact />
       </main>
       <Footer />
+      <SectionReveals />
     </>
   );
 }

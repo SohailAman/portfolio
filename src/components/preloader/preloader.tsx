@@ -122,16 +122,16 @@ export function Preloader({ onDone }: { onDone?: () => void }) {
       )}
       style={{ transitionDuration: `${FADE_MS}ms` }}
     >
-      <div className="font-mono text-[12px] sm:text-[13px] tracking-tight select-none w-[min(560px,90vw)] px-2">
+      <div className="font-mono text-sm sm:text-[13px] tracking-tight select-none w-[min(560px,90vw)] px-2">
         {/* Header — text above */}
-        <div className="text-white/45 mb-2">
-          <span className="text-white/25">$ </span>welcome
+        <div className="text-muted-foreground mb-2">
+          <span className="text-muted-foreground">$ </span>welcome
         </div>
         <div className="mb-5">
-          <span className="text-white/25">$ </span>
-          <span className="text-white">vibedev.sohailaman.com</span>
+          <span className="text-muted-foreground">$ </span>
+          <span className="text-foreground">vibedev.sohailaman.com</span>
         </div>
-        <div className="text-white/10 mb-5 overflow-hidden whitespace-nowrap">
+        <div className="text-muted-foreground mb-5 overflow-hidden whitespace-nowrap">
           ──────────────────────────────────────────────────
         </div>
 
@@ -141,24 +141,24 @@ export function Preloader({ onDone }: { onDone?: () => void }) {
           <span
             className={cn(
               "transition-colors duration-300",
-              isDone ? "text-teal" : "text-white/85",
+              isDone ? "text-teal" : "text-foreground",
             )}
           >
             {status}
           </span>
           {!isDone && (
-            <span className="text-white/35 animate-pulse">...</span>
+            <span className="text-muted-foreground animate-pulse">...</span>
           )}
         </div>
 
-        <div className="text-white/10 mb-5 overflow-hidden whitespace-nowrap">
+        <div className="text-muted-foreground mb-5 overflow-hidden whitespace-nowrap">
           ──────────────────────────────────────────────────
         </div>
 
         {/* Progress bar — width tracks `progress` directly, no
             CSS transition so the fill is visually obvious. */}
         <div className="flex items-center gap-4">
-          <div className="flex-1 h-[6px] bg-white/10 rounded-full overflow-hidden">
+          <div className="flex-1 h-[6px] bg-foreground/10 rounded-full overflow-hidden">
             <div
               className="h-full bg-teal rounded-full"
               style={{ width: `${progress}%` }}
@@ -167,11 +167,11 @@ export function Preloader({ onDone }: { onDone?: () => void }) {
           <span
             className={cn(
               "text-[13px] font-mono font-medium tabular-nums shrink-0 min-w-[4ch] text-right transition-colors duration-300",
-              isDone ? "text-teal" : "text-white/60",
+              isDone ? "text-teal" : "text-muted-foreground",
             )}
           >
             {pct}
-            <span className="text-white/30">%</span>
+            <span className="text-muted-foreground">%</span>
           </span>
         </div>
       </div>

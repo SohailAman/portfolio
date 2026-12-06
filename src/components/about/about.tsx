@@ -16,13 +16,13 @@ export function About() {
             eyebrow="WHO I AM"
             title="I build"
             highlight="frontend systems"
-            description="I'm Sohail Aman, a senior frontend developer based in Gilgit Baltistan, Pakistan. I partner with startups and product teams to design, build and ship React, Next.js and Electron products — from AI chat surfaces to installable PWAs to multi-tenant SaaS dashboards. Four-plus years, 500+ projects, every one of them built to last in production."
+            description="I'm Sohail Aman, a senior frontend developer based in Gilgit Baltistan, Pakistan. I partner with startups and product teams to design, build and ship React, Next.js and Electron products — from AI chat surfaces to installable PWAs to multi-tenant SaaS dashboards."
           />
 
           {/* BIG photo + quote side-by-side */}
           <div className="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-6 items-center pt-2">
             <Avatar photo={ABOUT.photo} initials="SA" size={200} />
-            <div className="font-sans text-[13px] text-white/55 leading-[1.75] italic border-l border-blue/30 pl-4">
+            <div className="font-sans text-[13px] text-muted-foreground leading-[1.75] italic border-l border-blue/30 pl-4">
               &ldquo;I work remote-first with a tight 5-7 day increment loop. My stack
               is opinionated where it matters (TypeScript, Next, Tailwind, shadcn)
               and flexible where it doesn&apos;t. I treat your codebase like my own.&rdquo;
@@ -32,9 +32,11 @@ export function About() {
           {/* socials */}
           <div className="flex flex-wrap gap-2 mt-1">
             <a
-              href="#"
+              href={ABOUT.socials.find(({ label }) => label === "View Resume")?.href}
+              target="_blank"
+              rel="noopener noreferrer"
               data-cursor-target="action"
-              className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-[12px] font-semibold bg-blue text-white hover:opacity-90 transition-opacity"
+              className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-sm font-semibold bg-primary brand-fill text-primary-foreground hover:opacity-90 transition-opacity"
             >
               View Resume
             </a>
@@ -47,7 +49,7 @@ export function About() {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor-target="action"
-                  className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-[12px] font-medium border border-white/10 text-white/70 hover:text-white hover:border-white/30 transition-colors"
+                  className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-sm font-medium border border-foreground/10 text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
                 >
                   {s.label}
                 </a>

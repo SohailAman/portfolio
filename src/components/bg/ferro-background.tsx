@@ -145,10 +145,18 @@ export function FerroBackground({
     const mount = mountRef.current;
     if (!mount) return;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false });
+    } catch {
+      return;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 0.75));
     renderer.setSize(mount.clientWidth, mount.clientHeight, false);
     renderer.setClearColor(new THREE.Color("#06080F"), 1);
+    renderer.domElement.style.display = "block";
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
     mount.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -189,35 +197,35 @@ export function FerroBackground({
     // The shader does fBm noise every frame; without this the GPU keeps
     // eating budget even when the page is parked somewhere past the hero.
     let raf = 0;
-    let ticking = false;
+    let visible = false;
+    let lastFrame = 0;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const start = performance.now();
 
-    const tick = () => {
-      uniforms.uTime.value = (performance.now() - start) / 1000;
-      renderer.render(scene, camera);
-      ticking = false;
+    const tick = (now: number) => {
+      raf = 0;
+      if (!visible || document.hidden) return;
+      if (now - lastFrame >= 40 || motion.matches) {
+        uniforms.uTime.value = motion.matches ? 0 : (now - start) / 1000;
+        renderer.render(scene, camera);
+        lastFrame = now;
+      }
+      if (!motion.matches) schedule();
     };
     const schedule = () => {
-      if (ticking) return;
-      ticking = true;
+      if (raf || !visible || document.hidden) return;
       raf = requestAnimationFrame(tick);
     };
-    schedule();
 
     const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            schedule();
-          } else {
-            cancelAnimationFrame(raf);
-            ticking = false;
-          }
-        }
+      ([entry]) => {
+        visible = Boolean(entry?.isIntersecting);
+        if (visible) schedule();
       },
-      { rootMargin: "100px" },
     );
     io.observe(mount);
+    document.addEventListener("visibilitychange", schedule);
+    motion.addEventListener("change", schedule);
 
     const ro = new ResizeObserver(() => {
       const w = mount.clientWidth;
@@ -225,6 +233,7 @@ export function FerroBackground({
       if (w === 0 || h === 0) return;
       renderer.setSize(w, h, false);
       uniforms.uResolution.value.set(w, h);
+      schedule();
     });
     ro.observe(mount);
 
@@ -232,6 +241,8 @@ export function FerroBackground({
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
+      document.removeEventListener("visibilitychange", schedule);
+      motion.removeEventListener("change", schedule);
       console.warn = origWarn;
       geometry.dispose();
       material.dispose();

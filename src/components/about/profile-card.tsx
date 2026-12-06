@@ -3,10 +3,10 @@ import type { AboutProfile } from "@/types";
 import { Avatar } from "./avatar";
 
 const toneClass: Record<NonNullable<AboutProfile["facts"][number]["tone"]>, string> = {
-  default: "text-white",
+  default: "text-foreground",
   blue: "text-blue",
   green: "text-green",
-  muted: "text-white/55",
+  muted: "text-muted-foreground",
 };
 
 export function ProfileCard() {
@@ -16,32 +16,32 @@ export function ProfileCard() {
         aria-hidden
         className="absolute -inset-px rounded-2xl bg-linear-to-br from-blue/20 via-transparent to-violet/20 pointer-events-none"
       />
-      <div className="relative rounded-2xl border border-white/8 bg-card overflow-hidden">
+      <div className="relative rounded-2xl border border-foreground/8 bg-card overflow-hidden">
         {/* terminal-style header */}
-        <div className="px-5 py-4 border-b border-white/6 flex items-center justify-between">
-          <span className="font-mono text-[10px] text-white/40 tracking-[0.18em] uppercase">
+        <div className="px-5 py-4 border-b border-foreground/6 flex items-center justify-between">
+          <span className="font-mono text-xs text-muted-foreground tracking-[0.18em] uppercase">
             /etc/profile
           </span>
           <span className="flex gap-1">
-            <span className="w-2 h-2 rounded-full bg-white/10" />
-            <span className="w-2 h-2 rounded-full bg-white/10" />
+            <span className="w-2 h-2 rounded-full bg-foreground/10" />
+            <span className="w-2 h-2 rounded-full bg-foreground/10" />
             <span className="w-2 h-2 rounded-full bg-green" />
           </span>
         </div>
 
         {/* avatar + body */}
-        <div className="p-5 flex items-center gap-4 border-b border-white/6">
+        <div className="p-5 flex items-center gap-4 border-b border-foreground/6">
           {/* <Avatar photo={'/images/me.jpg'} initials="SA" size={64} className="shadow-none! shrink-0" /> */}
           <div className="min-w-0">
-            <div className="font-display font-medium text-white text-[15px] truncate">
+            <div className="font-display font-medium text-foreground text-[15px] truncate">
               Sohail Aman
             </div>
-            <div className="font-mono text-[10px] text-white/40 mt-0.5 truncate">
+            <div className="font-mono text-xs text-muted-foreground mt-0.5 truncate">
               senior frontend · gilgit
             </div>
             <div className="flex items-center gap-1.5 mt-2">
               <span className="w-1.5 h-1.5 rounded-full bg-green shadow-[0_0_6px_var(--color-green)]" />
-              <span className="font-mono text-[9px] text-green tracking-[0.18em] uppercase">
+              <span className="font-mono text-xs text-green tracking-[0.18em] uppercase">
                 available
               </span>
             </div>
@@ -49,17 +49,17 @@ export function ProfileCard() {
         </div>
 
         {/* facts table */}
-        <div className="divide-y divide-white/5">
+        <div className="divide-y divide-foreground/5">
           {ABOUT.facts.map((row) => (
             <div
               key={row.k}
               className="grid grid-cols-[90px_1fr] items-center gap-3 px-5 py-2.5"
             >
-              <span className="font-mono text-[9px] text-white/35 uppercase tracking-[0.16em]">
+              <span className="font-mono text-xs text-muted-foreground uppercase tracking-[0.16em]">
                 {row.k}
               </span>
               <span
-                className={`font-sans text-[12px] font-medium truncate ${
+                className={`font-sans text-sm font-medium truncate ${
                   toneClass[row.tone ?? "default"]
                 }`}
               >
@@ -70,14 +70,14 @@ export function ProfileCard() {
         </div>
 
         {/* socials row */}
-        <div className="px-5 py-3 border-t border-white/6 bg-bg2/60 flex items-center justify-between flex-wrap gap-2">
+        <div className="px-5 py-3 border-t border-foreground/6 bg-bg2/60 flex items-center justify-between flex-wrap gap-2">
           {ABOUT.socials.map((s) => (
             <a
               key={s.label}
               href={s.href}
               target={s.href.startsWith("http") ? "_blank" : undefined}
               rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="font-mono text-[9px] text-white/50 hover:text-white tracking-[0.14em] uppercase transition-colors"
+              className="font-mono text-xs text-muted-foreground hover:text-foreground tracking-[0.14em] uppercase transition-colors"
             >
               {s.label}
             </a>

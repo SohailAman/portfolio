@@ -66,12 +66,12 @@ export function Select({
         onClick={() => setOpen((current) => !current)}
         onKeyDown={handleKeyDown}
         className={cn(
-          "flex h-11 w-full items-center justify-between rounded-lg border border-white/6 bg-card px-3 py-2 text-left text-[12px] text-white outline-none transition-colors",
+          "flex h-11 w-full items-center justify-between rounded-lg border border-foreground/6 bg-card px-3 py-2 text-left text-sm text-foreground outline-none transition-colors",
           "focus-visible:border-blue/50 focus-visible:ring-1 focus-visible:ring-blue/30",
         )}
       >
         <span>{selected?.label}</span>
-        <ChevronDown size={15} className={cn("text-white/45 transition-transform", open && "rotate-180")} />
+        <ChevronDown size={15} className={cn("text-muted-foreground transition-transform", open && "rotate-180")} />
       </button>
 
       {open && (
@@ -79,7 +79,7 @@ export function Select({
           id={listboxId}
           role="listbox"
           aria-label={ariaLabel}
-          className="absolute inset-x-0 top-[calc(100%+6px)] z-30 overflow-hidden rounded-lg border border-white/10 bg-[#0b0f1c] p-1 shadow-2xl"
+          className="absolute inset-x-0 top-[calc(100%+6px)] z-30 overflow-hidden rounded-lg border border-foreground/10 bg-card p-1 shadow-2xl"
         >
           {options.map((option) => {
             const active = option.value === value;
@@ -94,7 +94,7 @@ export function Select({
                   setOpen(false);
                 }}
                 className={cn(
-                  "flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-[12px] text-white/70 transition-colors hover:bg-white/6 hover:text-white",
+                  "flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-foreground/6 hover:text-foreground",
                   active && "bg-blue/12 text-blue",
                 )}
               >

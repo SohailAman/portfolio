@@ -31,7 +31,7 @@ export function HeroMarquee() {
   return (
     <div
       ref={ref}
-      className="relative z-[2] overflow-hidden border-t border-white/6 bg-bg2/70 py-2 backdrop-blur-sm"
+      className="relative z-[2] overflow-hidden border-t border-foreground/6 bg-bg2/70 py-2 backdrop-blur-sm"
     >
       <div
         className="flex gap-8 whitespace-nowrap animate-marquee"
@@ -43,7 +43,7 @@ export function HeroMarquee() {
         {[...TICKER_ITEMS, ...TICKER_ITEMS].map((t, i) => (
           <span
             key={i}
-            className="font-mono text-[10px] text-white/35 flex items-center gap-8"
+            className="font-mono text-xs text-muted-foreground flex items-center gap-8"
           >
             <span>{t}</span>
             <span className="opacity-20">·</span>

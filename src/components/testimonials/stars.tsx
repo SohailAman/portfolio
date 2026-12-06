@@ -14,7 +14,7 @@ export function Stars({ rating = 5, size = 12, className }: { rating?: number; s
             className={
               filled
                 ? "fill-amber text-amber"
-                : "text-white/20"
+                : "text-muted-foreground"
             }
           />
         );
