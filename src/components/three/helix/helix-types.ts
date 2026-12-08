@@ -1,3 +1,4 @@
+import { getBrandIcon } from "./brand-icons";
 import type { Skill } from "@/types";
 import {
   buildHelixLayout,
@@ -53,5 +54,5 @@ export type FocusState = { index: number } | null;
  * the group color when the skill has no brand-specific hex.
  */
 export function brandColorFor(node: HelixNode): string {
-  return HELIX_GROUP_COLOR[node.group];
+  return (node.slug && getBrandIcon(node.slug)?.color) || HELIX_GROUP_COLOR[node.group];
 }

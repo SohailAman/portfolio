@@ -74,7 +74,7 @@ export function HeroBackdrop({ children }: { children: ReactNode }) {
 
   return (
     <div ref={ref} aria-hidden="true" className="hero-backdrop pointer-events-none absolute inset-0 z-0">
-      <div className="absolute inset-0 opacity-10 dark:opacity-30 grayscale fade-bottom">{children}</div>
+      <div className="absolute inset-0 opacity-15 dark:opacity-35 grayscale-[45%] fade-bottom">{children}</div>
       <div className="hero-color-wash absolute inset-0" />
     </div>
   );

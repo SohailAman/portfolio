@@ -13,7 +13,7 @@ export function Skills() {
 
   return (
     <SectionFrame id="skills" label="Skills" surface="raised">
-      <Container className="flex flex-col gap-8">
+      <Container className="flex flex-col gap-5 sm:gap-6 lg:gap-8">
         <SectionHeader
           index="02"
           eyebrow="CODING EXPERTISE"

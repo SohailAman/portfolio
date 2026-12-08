@@ -24,7 +24,7 @@ export function SkillCard({ skill, featured }: { skill: Skill; featured?: boolea
   return (
     <div
       className={cn(
-        "group relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl",
+        "group relative flex items-center gap-2 px-3 py-2 sm:gap-3 sm:px-3.5 sm:py-2.5 rounded-xl",
         "border border-foreground/6 bg-card",
         "hover:border-foreground/20 transition-all",
         featured && "ring-1 ring-blue/30 bg-blue/4",

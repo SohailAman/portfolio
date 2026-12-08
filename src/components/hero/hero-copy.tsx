@@ -109,10 +109,10 @@ export function HeroCopy() {
   const nameParallaxRef = useScrollY();
 
   return (
-    <div className="@container flex max-w-[660px] flex-col gap-5 lg:gap-6">
+    <div className="@container flex max-w-[660px] flex-col gap-4 sm:gap-5">
       {/* The huge name + tagline (with scroll-linked parallax) */}
       <div ref={nameParallaxRef} className={cn("relative will-change-transform", stagger[0])}>
-        <p className="mb-5 flex min-h-[16px] items-center gap-2 font-mono text-xs uppercase tracking-[0.28em] text-teal sm:text-xs">
+        <p className="mb-3 flex min-h-[16px] items-center gap-2 font-mono text-xs uppercase tracking-[0.28em] text-teal sm:text-xs">
           <Zap size={11} strokeWidth={2} className="shrink-0 text-teal" />
           <span className="truncate">
             {typed}
@@ -121,7 +121,7 @@ export function HeroCopy() {
         </p>
 
         <h1 className="relative select-none font-display uppercase leading-[0.86] tracking-[-0.04em]">
-          <span className="mb-3 block font-mono text-xs font-medium tracking-[0.28em] text-muted-foreground">
+          <span className="mb-2 block font-mono text-xs font-medium tracking-[0.28em] text-muted-foreground">
             SOHAIL AMAN <span className="text-teal">/</span> FRONTEND SYSTEMS
           </span>
           <span className="block text-[clamp(58px,7.4vw,118px)] font-semibold text-foreground">
@@ -136,11 +136,11 @@ export function HeroCopy() {
               so it never feels boxed-in. */}
           <div
             aria-hidden
-            className="mt-5 h-px w-3/4 max-w-[430px] brand-fill opacity-60"
+            className="mt-3 h-px w-3/4 max-w-[430px] brand-fill opacity-60"
           />
         </h1>
 
-        <p className="mt-5 max-w-[570px] font-display text-[clamp(16px,1.35vw,20px)] leading-[1.35] text-foreground">
+        <p className="mt-3 max-w-[570px] font-display text-[clamp(16px,1.35vw,20px)] leading-[1.35] text-foreground">
           The frontend engineer you call when the AI chat surface, the realtime
           dashboard, or the installable app has to <span className="text-teal">actually ship</span>.
         </p>
@@ -148,13 +148,13 @@ export function HeroCopy() {
       </div>
 
       {/* CTAs */}
-      <div className={cn("flex flex-wrap items-center gap-2.5 pt-1", stagger[1])}>
+      <div className={cn("pointer-events-auto flex w-fit flex-wrap items-center gap-2 sm:gap-2.5", stagger[1])}>
         <a
           href={CONTACT.upwork}
           target="_blank"
           rel="noopener noreferrer"
           data-cursor-target="action"
-          className="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary brand-fill px-5 text-sm font-semibold text-primary-foreground shadow-lg shadow-blue/20 transition-all hover:opacity-90 hover:shadow-blue/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue/40"
+          className="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary brand-fill px-3 text-sm font-semibold sm:px-5 text-primary-foreground shadow-lg shadow-blue/20 transition-all hover:opacity-90 hover:shadow-blue/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue/40"
         >
           Hire me on Upwork
           <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -164,7 +164,7 @@ export function HeroCopy() {
           target="_blank"
           rel="noopener noreferrer"
           data-cursor-target="action"
-          className="group inline-flex h-11 items-center justify-center gap-2 rounded-full border border-teal/50 px-5 text-sm font-semibold text-teal transition-all hover:bg-teal/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal/40"
+          className="group inline-flex h-11 items-center justify-center gap-2 rounded-full border border-teal/50 px-3 text-sm font-semibold sm:px-5 text-teal transition-all hover:bg-teal/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal/40"
         >
           <MessageCircle className="size-4" />
           WhatsApp
@@ -172,7 +172,7 @@ export function HeroCopy() {
         <a
           href="#projects"
           data-cursor-target="action"
-          className="group inline-flex h-11 items-center justify-center gap-2 rounded-full border border-foreground/15 px-5 text-sm font-semibold text-foreground transition-all hover:border-foreground/30 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30"
+          className="group inline-flex h-11 items-center justify-center gap-2 rounded-full border border-foreground/15 px-3 text-sm font-semibold sm:px-5 text-foreground transition-all hover:border-foreground/30 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30"
         >
           See my work
           <ArrowDownRight className="size-4 transition-transform group-hover:translate-y-0.5 group-hover:translate-x-0.5" />

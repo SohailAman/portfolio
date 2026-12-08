@@ -23,11 +23,6 @@ const SPRING_RATE = 3.5;
 // strand, fast enough to feel "alive" on first paint.
 const AUTO_Y_SPEED = 0.06;
 
-// Camera distance — leaves room around the denser h=34 helix so both ends
-// remain visible in the desktop hero instead of touching the canvas bounds.
-const CAMERA_DISTANCE = 46.0;
-const MOBILE_CAMERA_DISTANCE = 36.0;
-
 type Props = {
   /** Ref to the structure group. We mutate its rotation directly each
    *  frame so the user sees their drag in real time. */
@@ -43,7 +38,7 @@ export function HelixInteractions({
   focus,
   onFocusChange,
 }: Props) {
-  const { gl, camera } = useThree();
+  const { gl } = useThree();
 
   // User-driven rotation around the structure's Y axis. The static Z tilt
   // stays on the scene group and cannot be disturbed by pointer movement.
@@ -89,6 +84,7 @@ export function HelixInteractions({
       userRotY.current -= dx * DRAG_SENSITIVITY;
     };
     const onUp = (e: PointerEvent) => {
+      if (!drag.current.active) return;
       const moved = Math.hypot(e.clientX - drag.current.downX, e.clientY - drag.current.downY);
       const dur = performance.now() - drag.current.downTime;
       drag.current.active = false;
@@ -142,13 +138,6 @@ export function HelixInteractions({
       dnaGroupRef.current.rotation.x = 0;
       dnaGroupRef.current.rotation.y = userRotY.current + autoY.current;
     }
-    // Camera stays at (0, 0, CAMERA_DISTANCE) looking at origin.
-    const cameraDistance =
-      typeof window !== "undefined" && window.innerWidth < 768
-        ? MOBILE_CAMERA_DISTANCE
-        : CAMERA_DISTANCE;
-    camera.position.set(0, 0, cameraDistance);
-    camera.lookAt(0, 0, 0);
   });
 
   return null;

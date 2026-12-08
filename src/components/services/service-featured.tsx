@@ -4,7 +4,7 @@ import type { Service } from "@/types";
 /** ServiceFeatured — large interactive card for the highlighted offering. */
 export function ServiceFeatured({ service }: { service: Service }) {
   return (
-    <div className="group relative p-7 lg:p-8 rounded-2xl border border-blue/25 bg-linear-to-br from-blue/8 via-card to-violet/4 overflow-hidden flex flex-col gap-5 h-full min-h-100">
+    <div className="group relative card-inset rounded-2xl border border-blue/25 bg-linear-to-br from-blue/8 via-card to-violet/4 overflow-hidden flex flex-col gap-3 sm:gap-4 lg:gap-5 h-full lg:min-h-100">
       <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-blue/15 blur-3xl pointer-events-none" />
       <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-violet/10 blur-3xl pointer-events-none" />
 
@@ -51,13 +51,6 @@ export function ServiceFeatured({ service }: { service: Service }) {
           <div className="font-sans text-xs text-blue mt-1">{service.priceHint ?? "By quote"}</div>
         </div>
       </div>
-
-      <a
-        href="#contact"
-        className="relative inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-xs font-semibold bg-primary brand-fill text-primary-foreground hover:opacity-90 transition-opacity self-start"
-      >
-        Discuss a brief <span aria-hidden>→</span>
-      </a>
     </div>
   );
 }

@@ -29,7 +29,6 @@ export function Testimonials() {
             eyebrow="WHAT CLIENTS SAY"
             title="Real"
             highlight="reviews"
-            description="Every quote here came from a paid engagement."
           />
         </Container>
 

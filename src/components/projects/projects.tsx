@@ -29,7 +29,7 @@ export function Projects() {
 
   return (
     <SectionFrame id="projects" label="Work" surface="raised">
-      <Container className="flex flex-col gap-6">
+      <Container className="flex flex-col gap-4 sm:gap-5 lg:gap-6">
         <div className="flex flex-col gap-3 max-w-[640px]">
           <SectionHeader
             index="04"
@@ -44,7 +44,7 @@ export function Projects() {
         {lead && <ProjectCardLarge project={lead} />}
 
         {rest.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             {rest.map((p, i) => (
               <ProjectCardSmall key={p.id} project={p} index={i} />
             ))}

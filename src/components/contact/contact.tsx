@@ -8,7 +8,7 @@ import { NowCard } from "./now-card";
 export function Contact() {
   return (
     <SectionFrame id="contact" label="Contact" surface="raised">
-      <Container className="flex flex-col gap-10">
+      <Container className="flex flex-col gap-5 sm:gap-7 lg:gap-10">
         <SectionHeader
           index="06"
           eyebrow="GET IN TOUCH"
@@ -17,15 +17,16 @@ export function Contact() {
           description="Open to projects, collabs and ideas. Reply within hours from Gilgit Baltistan, Pakistan."
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.4fr] gap-6">
-          {/* Left: NowCard + info list (fills the empty space) */}
-          <div className="flex flex-col gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-[1fr_1.4fr] lg:grid-rows-[auto_1fr] lg:gap-x-6">
+          <div className="lg:col-start-1 lg:row-start-1">
             <NowCard />
+          </div>
+          <div className="grid min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <ContactForm />
+          </div>
+          <div className="min-w-0 lg:col-start-1 lg:row-start-2">
             <ContactInfoList />
           </div>
-
-          {/* Right: form */}
-          <ContactForm />
         </div>
       </Container>
     </SectionFrame>

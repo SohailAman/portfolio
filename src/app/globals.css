@@ -32,9 +32,9 @@ html {
 }
 
 .hero-color-wash {
-  background-image: var(--brand-gradient);
+  background-image: radial-gradient(ellipse at 25% 52%, var(--primary-ink), transparent 66%), var(--brand-gradient);
   mask-image: radial-gradient(ellipse at 47% 43%, black 5%, transparent 77%);
-  opacity: .16;
+  opacity: .20;
 }
 
 @utility brand-text {
@@ -335,4 +335,13 @@ html.cursor-none button {
 }
 .helix-panel-enter {
   animation: helix-panel-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Shared responsive card insets. */
+@utility card-inset {
+  @apply p-4 sm:p-5 lg:p-7;
+}
+
+@utility compact-card-inset {
+  @apply p-3 sm:p-4 lg:p-5;
 }

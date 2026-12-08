@@ -1,6 +1,5 @@
 import { ABOUT } from "@/lib/data";
 import type { AboutProfile } from "@/types";
-import { Avatar } from "./avatar";
 
 const toneClass: Record<NonNullable<AboutProfile["facts"][number]["tone"]>, string> = {
   default: "text-foreground",
@@ -18,7 +17,7 @@ export function ProfileCard() {
       />
       <div className="relative rounded-2xl border border-foreground/8 bg-card overflow-hidden">
         {/* terminal-style header */}
-        <div className="px-5 py-4 border-b border-foreground/6 flex items-center justify-between">
+        <div className="px-4 py-3 sm:px-5 sm:py-4 border-b border-foreground/6 flex items-center justify-between">
           <span className="font-mono text-xs text-muted-foreground tracking-[0.18em] uppercase">
             /etc/profile
           </span>
@@ -30,8 +29,7 @@ export function ProfileCard() {
         </div>
 
         {/* avatar + body */}
-        <div className="p-5 flex items-center gap-4 border-b border-foreground/6">
-          {/* <Avatar photo={'/images/me.jpg'} initials="SA" size={64} className="shadow-none! shrink-0" /> */}
+        <div className="compact-card-inset flex items-center gap-3 sm:gap-4 border-b border-foreground/6">
           <div className="min-w-0">
             <div className="font-display font-medium text-foreground text-[15px] truncate">
               Sohail Aman
@@ -53,7 +51,7 @@ export function ProfileCard() {
           {ABOUT.facts.map((row) => (
             <div
               key={row.k}
-              className="grid grid-cols-[90px_1fr] items-center gap-3 px-5 py-2.5"
+              className="grid grid-cols-[90px_1fr] items-center gap-2 px-4 py-2 sm:gap-3 sm:px-5 sm:py-2.5"
             >
               <span className="font-mono text-xs text-muted-foreground uppercase tracking-[0.16em]">
                 {row.k}
@@ -69,20 +67,6 @@ export function ProfileCard() {
           ))}
         </div>
 
-        {/* socials row */}
-        <div className="px-5 py-3 border-t border-foreground/6 bg-bg2/60 flex items-center justify-between flex-wrap gap-2">
-          {ABOUT.socials.map((s) => (
-            <a
-              key={s.label}
-              href={s.href}
-              target={s.href.startsWith("http") ? "_blank" : undefined}
-              rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="font-mono text-xs text-muted-foreground hover:text-foreground tracking-[0.14em] uppercase transition-colors"
-            >
-              {s.label}
-            </a>
-          ))}
-        </div>
       </div>
     </div>
   );

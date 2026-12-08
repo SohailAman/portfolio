@@ -18,7 +18,7 @@ export function ServiceCard({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "group relative p-5 rounded-xl border text-left min-h-45 flex flex-col",
+        "group relative compact-card-inset rounded-xl border text-left sm:min-h-45 flex flex-col",
         "transition-all overflow-hidden",
         active
           ? "border-blue/45 bg-blue/5 ring-1 ring-blue/30"

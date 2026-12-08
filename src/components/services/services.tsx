@@ -18,7 +18,7 @@ export function Services() {
 
   return (
     <SectionFrame id="services" label="Services" surface="default">
-      <Container className="flex flex-col gap-8">
+      <Container className="flex flex-col gap-5 sm:gap-6 lg:gap-8">
         <SectionHeader
           index="03"
           eyebrow="WHAT I BUILD"
@@ -27,7 +27,7 @@ export function Services() {
           description="Senior-level offerings, not commodity services. Engagements are typically 2-12 weeks with a tight loop: brief → architecture → ship in 5-7 day increments. Click any card to expand."
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
           <div className="lg:row-span-2">
             <ServiceFeatured service={featured} />
           </div>
@@ -45,7 +45,7 @@ export function Services() {
 
         {/* Expanded detail panel — slides in when a small card is selected */}
         {openService && (
-          <div className="relative rounded-2xl border border-blue/25 bg-linear-to-br from-blue/6 via-card to-violet/4 p-6 lg:p-7 animate-fade-up">
+          <div className="relative rounded-2xl border border-blue/25 bg-linear-to-br from-blue/6 via-card to-violet/4 card-inset animate-fade-up">
             <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-blue/15 blur-3xl pointer-events-none" />
             <div className="relative flex items-start justify-between gap-4 flex-wrap">
               <div>
@@ -100,12 +100,6 @@ export function Services() {
                   <span className="ml-2 text-blue text-xs font-semibold">{openService.priceHint}</span>
                 </div>
               )}
-              <a
-                href="#contact"
-                className="ml-auto inline-flex items-center gap-2 h-9 px-4 rounded-full text-xs font-semibold bg-primary brand-fill text-primary-foreground hover:opacity-90 transition-opacity"
-              >
-                Discuss this <span aria-hidden>→</span>
-              </a>
             </div>
           </div>
         )}

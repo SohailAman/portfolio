@@ -5,7 +5,6 @@
  * Used to fill the empty space on the left of the contact form.
  */
 
-import { CONTACT } from "@/lib/data";
 import { useEffect, useState } from "react";
 
 const BARS = [40, 72, 56, 88, 64, 78, 90, 60, 72, 84, 50, 68, 76, 92, 58, 80];
@@ -19,7 +18,7 @@ export function NowCard() {
   }, []);
 
   return (
-    <div className="relative p-6 lg:p-7 rounded-2xl border border-foreground/8 bg-card overflow-hidden">
+    <div className="relative card-inset rounded-2xl border border-foreground/8 bg-card overflow-hidden">
       {/* animated gradient backdrop */}
       <div
         aria-hidden
@@ -61,7 +60,7 @@ export function NowCard() {
       </p>
 
       {/* live bar chart */}
-      <div className="relative mt-5 flex items-end gap-1 h-16">
+      <div className="relative mt-3 flex h-12 items-end gap-1 sm:mt-5 sm:h-16">
         {BARS.map((h, i) => {
           const phase = (tick + i) % BARS.length;
           const live = BARS[phase]!;
@@ -80,7 +79,7 @@ export function NowCard() {
         })}
       </div>
 
-      <div className="relative grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-foreground/6">
+      <div className="relative grid grid-cols-3 gap-2 mt-3 pt-3 sm:gap-3 sm:mt-5 sm:pt-4 border-t border-foreground/6">
         <div>
           <div className="font-mono text-xs text-muted-foreground tracking-[0.18em] uppercase">
             Response
@@ -100,13 +99,6 @@ export function NowCard() {
           <div className="font-sans text-sm text-green mt-1">Open</div>
         </div>
       </div>
-
-      <a
-        href={`mailto:${CONTACT.email}`}
-        className="relative inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-xs font-semibold bg-primary brand-fill text-primary-foreground hover:opacity-90 transition-opacity mt-5"
-      >
-        Start a conversation <span aria-hidden>→</span>
-      </a>
     </div>
   );
 }

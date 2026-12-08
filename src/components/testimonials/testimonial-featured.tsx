@@ -5,7 +5,7 @@ import type { Testimonial } from "@/types";
 /** TestimonialFeatured — compact quote card. Sized to fit alongside the card row. */
 export function TestimonialFeatured({ t }: { t: Testimonial }) {
   return (
-    <div className="relative p-5 sm:p-6 lg:p-7 rounded-2xl border border-blue/25 bg-linear-to-br from-blue/8 via-card to-violet/5 overflow-hidden flex flex-col gap-3 sm:gap-4">
+    <div className="relative card-inset rounded-2xl border border-blue/25 bg-linear-to-br from-blue/8 via-card to-violet/5 overflow-hidden flex flex-col gap-2.5 sm:gap-4">
       <div className="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-blue/15 blur-3xl pointer-events-none" />
       <div className="absolute -bottom-32 -right-20 w-80 h-80 rounded-full bg-violet/10 blur-3xl pointer-events-none" />
 

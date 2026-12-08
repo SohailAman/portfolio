@@ -22,11 +22,7 @@ type Props = {
   onClick: (i: number, e: { clientX: number; clientY: number }) => void;
 };
 
-// Card geometry: with `sizeAttenuation: false` on each sprite, the
-// scale is interpreted as a fraction of the screen height. The smaller
-// cards leave room for 17 rungs per strand while keeping the labels legible.
-const SPRITE_BASE = 0.065;      // ~52 px on an 800 px canvas (34 cards)
-const HOVER_BOOST = 1.2;        // focused/hovered node ~58 px
+const HOVER_BOOST = 1.2;
 // Tiny breathing pulse so the cluster feels alive. 2 % at 0.55 Hz,
 // phased per node so it never breathes in unison.
 const PULSE_AMP = 0.02;
@@ -212,6 +208,16 @@ export function HelixNodes({ hovered, focus, onHover, onClick }: Props) {
   // size tricks.
   useFrame((state) => {
     const t = state.clock.elapsedTime;
+    const { width, height } = state.size;
+    const mobile = width < 768;
+    const cardPixels = mobile
+      ? 1.5 * THREE.MathUtils.clamp(width * 0.062, 20, 28)
+      : THREE.MathUtils.clamp(height * 0.065, 30, 52);
+    // The diagonal fit changes the camera zoom. Cancel that projection
+    // scale so it stretches the helix without enlarging the cards.
+    const pixelsPerUnit = (height * state.camera.projectionMatrix.elements[5]!) / 2;
+    if (pixelsPerUnit <= 0) return;
+    const baseScale = cardPixels / pixelsPerUnit;
     for (let i = 0; i < spriteRefs.current.length; i++) {
       const sprite = spriteRefs.current[i];
       if (!sprite) continue;
@@ -220,7 +226,7 @@ export function HelixNodes({ hovered, focus, onHover, onClick }: Props) {
         hovered === i || focus?.index === i
           ? HOVER_BOOST
           : 1;
-      const k = SPRITE_BASE * heightScale(sprite.position.y) * pulse * boost;
+      const k = mobile ? baseScale : baseScale * heightScale(sprite.position.y) * pulse * boost;
       sprite.scale.set(k, k, 1);
     }
   });
@@ -234,7 +240,7 @@ export function HelixNodes({ hovered, focus, onHover, onClick }: Props) {
             spriteRefs.current[i] = s;
           }}
           position={node.position}
-          scale={[SPRITE_BASE, SPRITE_BASE, 1]}
+          scale={[0, 0, 1]}
           onPointerMove={(e) => {
             e.stopPropagation();
             onHover(i);

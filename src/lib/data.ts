@@ -39,6 +39,7 @@ export const SKILLS: Skill[] = [
   { name: "Node.js",    level: 84, group: "primary", note: "APIs & tooling",                   slug: "nodedotjs" },
 
   // ── FRAMEWORKS & STATE ──────────────────────────────────────
+  { name: "Redux Toolkit", level: 84, group: "frameworks", slug: "redux" },
   { name: "React Native",     level: 78, group: "frameworks", note: "iOS · Android via Expo",   slug: "reactnative" },
   { name: "Zustand",          level: 86, group: "frameworks",                                slug: "zustand" },
   { name: "TanStack Query",   level: 88, group: "frameworks", note: "data-fetching & cache",   slug: "reactquery" },
@@ -53,12 +54,14 @@ export const SKILLS: Skill[] = [
   { name: "Framer Motion",    level: 84, group: "styling",   note: "declarative motion",      slug: "framer" },
 
   // ── BACKEND & DATA ─────────────────────────────────────────
+  { name: "Auth0", level: 80, group: "backend", slug: "auth0" },
   { name: "GraphQL",    level: 78, group: "backend",  slug: "graphql" },
   { name: "PostgreSQL", level: 78, group: "backend",  slug: "postgresql" },
   { name: "Supabase",   level: 82, group: "backend",  note: "auth + pg + realtime", slug: "supabase" },
   { name: "Firebase",   level: 84, group: "backend",  slug: "firebase" },
 
   // ── TOOLING ────────────────────────────────────────────────
+  { name: "Docker", level: 78, group: "tooling", slug: "docker" },
   { name: "Vite",            level: 90, group: "tooling", note: "instant dev server",     slug: "vite" },
   { name: "Git",             level: 92, group: "tooling",                                slug: "git" },
   { name: "GitHub Actions",  level: 82, group: "tooling", note: "CI/CD pipelines",       slug: "githubactions" },
@@ -69,6 +72,7 @@ export const SKILLS: Skill[] = [
   { name: "PWA",             level: 92, group: "tooling", note: "installable web apps",   slug: "pwa" },
 
   // ── MOTION / 3D ────────────────────────────────────────────
+  { name: "D3.js", level: 83, group: "motion", slug: "d3" },
   { name: "Three.js",     level: 82, group: "motion", note: "WebGL scenes",          slug: "threedotjs" },
   { name: "R3F",          level: 80, group: "motion", note: "declarative Three.js",  slug: "react" },
   { name: "WebGL / GLSL", level: 72, group: "motion", note: "shaders & pipelines",   slug: "webgl" },
@@ -321,18 +325,6 @@ export const TESTIMONIALS: Testimonial[] = [
       "An absolute pleasure to work with Sohail. He developed a website for my business that exceeded my expectations. Professional, knowledgeable, and responsive from start to finish. Would happily hire again.",
   },
   {
-    id: "kira",
-    name: "Kira Mendoza",
-    role: "Head of Product, Northwind Labs",
-    platform: "Direct",
-    initials: "KM",
-    rating: 5,
-    featured: true,
-    date: "2025",
-    quote:
-      "Sohail took our half-broken Next.js app, migrated it to the App Router and lifted our Lighthouse score from 41 to 96 in two weeks. Then he shipped a real-time dashboard on top of it. Senior engineer energy.",
-  },
-  {
     id: "arjun",
     name: "Arjun Patel",
     role: "CTO, Stratosphere AI",
@@ -559,27 +551,26 @@ export type HelixNode = {
  *  and any future visualisation; the DNA is now a curated spine,
  *  not a data dump.
  */
-export const HELIX_RADIUS = 6.2;   // world units — two strands 12.4 units apart
+export const HELIX_RADIUS = 2.6;   // world units - two strands 5.2 units apart
 export const HELIX_HEIGHT = 42.0;  // world units — reaches the hero boundaries
 export const HELIX_TURNS  = 1.0;   // exactly ONE full turn — single clear twist
-export const STRAND_SIZE  = 17;    // 17 nodes per strand, 17 rungs total
+export const STRAND_SIZE  = 19;    // 19 nodes per strand and rungs
 
 /**
  * Assign each skill to a helix strand — or null if the skill isn't
- * part of the curated 20 that form the DNA.
+ * part of the DNA.
  *
- *   Strand A (17, user-facing surface): the languages, the framework,
+ *   Strand A (19, user-facing surface): the languages, the framework,
  *     the styling, the form library, the motion library, and the
  *     design hand-off. Everything the user sees and touches.
- *   Strand B (17, runtime + data + ship): the Node runtime, the
+ *   Strand B (19, runtime + data + ship): the Node runtime, the
  *     mobile cousin, the data-fetching/state/forms trio, the
  *     end-to-end type pipe, the database, the BaaS, the bundler,
  *     the deploy, and the installable web surface.
  *
  * Explicit allowlists per strand — easier to reason about than
  * group rules (which gave 17/17) and easier to tune when a new
- * skill shows up. The remaining 14 skills still exist in `SKILLS`
- * and feed the skills section; they're not part of the DNA.
+ * skill shows up.
  */
 function dnaStrandFor(skill: Skill): "A" | "B" | null {
   const A = new Set<string>([
@@ -600,6 +591,8 @@ function dnaStrandFor(skill: Skill): "A" | "B" | null {
     "Three.js",
     "R3F",
     "WebGL / GLSL",
+    "Redux Toolkit",
+    "D3.js",
   ]);
   const B = new Set<string>([
     "Node.js",
@@ -619,6 +612,8 @@ function dnaStrandFor(skill: Skill): "A" | "B" | null {
     "Git",
     "GitHub Actions",
     "Electron",
+    "Auth0",
+    "Docker",
   ]);
   if (A.has(skill.name)) return "A";
   if (B.has(skill.name)) return "B";
@@ -641,9 +636,7 @@ function dnaStrandFor(skill: Skill): "A" | "B" | null {
  *   x            = HELIX_RADIUS * cos(strandAngle)
  *   z            = HELIX_RADIUS * sin(strandAngle)
  *
- * Nodes are emitted strand-A first, then strand-B, so the 17 rungs
- * are simply `(i, i + STRAND_SIZE)` for `i ∈ [0, 16]`. This is used
- * directly by `SKILL_RUNGS` below.
+ * Nodes are emitted strand-A first, then strand-B, so each rung connects index `i` to `i + STRAND_SIZE`.
  */
 export function buildHelixLayout(): HelixNode[] {
   const strandA = SKILLS.filter((s) => dnaStrandFor(s) === "A");
@@ -683,7 +676,7 @@ export function buildHelixLayout(): HelixNode[] {
 }
 
 /**
- * 17 DNA rungs — one per paired node. Rung `i` connects `NODES[i]`
+ * DNA rungs — one per paired node. Rung `i` connects `NODES[i]`
  * (strand A) to `NODES[i + STRAND_SIZE]` (strand B) at the same
  * height. These are the only edges rendered in the scene; the
  * curated `SKILL_CONNECTIONS` list is preserved for future use but

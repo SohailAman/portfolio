@@ -59,7 +59,7 @@ export function ContactInfoList() {
       {rows.map((r) => {
         const Icon = r.icon;
         const inner = (
-          <div className="group flex items-center gap-3 px-4 py-3 rounded-lg border border-foreground/6 bg-card/60 hover:border-foreground/15 transition-colors">
+          <div className="group flex items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3 rounded-lg border border-foreground/6 bg-card/60 hover:border-foreground/15 transition-colors">
             <span className={r.tone}>
               <Icon size={14} strokeWidth={1.6} />
             </span>

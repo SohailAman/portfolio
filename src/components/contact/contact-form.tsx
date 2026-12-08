@@ -1,261 +1,193 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  ArrowLeft, ArrowRight, Briefcase, Contact, Handshake, Mail, MessageCircle, UserRound,
+} from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
+import { siWhatsapp } from "simple-icons";
 import { CONTACT } from "@/lib/data";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
-import { Label } from "../ui/label";
-import { Textarea } from "../ui/textarea";
+import { Input } from "@/components/ui/input";
 
-const SUBJECTS = [
-  "AI / LLM Frontend",
-  "Enterprise SaaS",
-  "Dashboard / Real-time",
-  "Design System",
-  "PWA / Electron",
-  "Migration / Rescue",
-  "Technical Co-founding",
-  "Other",
+const REASONS = [
+  { label: "Hire me for a project", subject: "Project inquiry", icon: Briefcase },
+  { label: "Explore a collaboration", subject: "Collaboration", icon: Handshake },
+  { label: "Something else", subject: "General inquiry", icon: MessageCircle },
 ];
 
-const SUBJECT_OPTIONS = SUBJECTS.map((value) => ({ label: value, value }));
-
-const EMAILJS_SERVICE_ID = process.env.NEXT_EMAILJS_SERVICE_ID;
-const EMAILJS_TEMPLATE_ID = process.env.NEXT_EMAILJS_TEMPLATE_ID;
-const EMAILJS_PUBLIC_KEY = process.env.NEXT_EMAILJS_PUBLIC_KEY;
-const emailConfigured = Boolean(EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID && EMAILJS_PUBLIC_KEY);
-const SUCCESS_DISPLAY_MS = 5 * 1000;
-
-function getEmailSubject(value: string) {
-  return value.replace(/\s*\/\s*/g, " and ");
+function WhatsAppIcon() {
+  return (
+    <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="currentColor">
+      <path d={siWhatsapp.path} />
+    </svg>
+  );
 }
 
-/** ContactForm — sends the submitted project brief through EmailJS. */
+const CHANNELS = [
+  { label: "Email", icon: Mail },
+  { label: "WhatsApp", icon: WhatsAppIcon },
+] as const;
+
+const STEPS = [
+  { title: "Why are you getting in touch?", hint: "Pick the closest match.", icon: MessageCircle },
+  { title: "Where would you like to chat?", hint: "Choose how you’d like to open the conversation.", icon: Mail },
+  { title: "What’s your name?", hint: "I’ll know who’s reaching out.", icon: UserRound },
+  { title: "What's your WhatsApp number?", hint: "Optional. Include your country code if you'd like me to reach you there.", icon: Contact },
+];
+
 export function ContactForm() {
+  const [step, setStep] = useState(0);
+  const [backward, setBackward] = useState(false);
+  const [subject, setSubject] = useState("");
+  const [channel, setChannel] = useState<(typeof CHANNELS)[number]["label"]>("Email");
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [subject, setSubject] = useState(SUBJECTS[0]!);
-  const [body, setBody] = useState("");
-  const [sending, setSending] = useState(false);
-  const pending = useRef(false);
-  const [status, setStatus] = useState<"idle" | "sent" | "error" | "missing">("idle");
+  const [nameError, setNameError] = useState(false);
+  const shouldFocus = useRef(false);
+  const lastStep = step === STEPS.length - 1;
+  const { title, hint, icon: StepIcon } = STEPS[step]!;
 
-  useEffect(() => {
-    if (status !== "sent") return;
-
-    const timeout = window.setTimeout(() => {
-      setStatus("idle");
-    }, SUCCESS_DISPLAY_MS);
-
-    return () => window.clearTimeout(timeout);
-  }, [status]);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (pending.current) return;
-    setStatus("idle");
-
-    if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
-      setStatus("error");
-      return;
-    }
-
-    pending.current = true;
-    setSending(true);
-    try {
-      const { default: emailjs } = await import("@emailjs/browser");
-      await emailjs.send(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        {
-          to_email: CONTACT.email,
-          name,
-          email,
-          phone: phone || "Not provided",
-          whatsapp: phone || "Not provided",
-          reply_to: email,
-          subject: getEmailSubject(subject),
-          message: body || "(No additional project details provided.)",
-          time: new Date().toLocaleString("en-US", {
-            dateStyle: "medium",
-            timeStyle: "short",
-            timeZone: "Asia/Karachi",
-          }),
-        },
-        { publicKey: EMAILJS_PUBLIC_KEY },
-      );
-      setStatus("sent");
-      setName("");
-      setEmail("");
-      setPhone("");
-      setSubject(SUBJECTS[0]!);
-      setBody("");
-    } catch {
-      setStatus("error");
-    } finally {
-      pending.current = false;
-      setSending(false);
-    }
+  function goToStep(nextStep: number) {
+    shouldFocus.current = true;
+    setBackward(nextStep < step);
+    setNameError(false);
+    setStep(nextStep);
   }
 
-  function handleWhatsApp() {
-    if (!name.trim() || !email.trim() || !phone.trim()) {
-      setStatus("missing");
+  function handleContinue(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (step !== 2) return;
+    if (!name.trim()) {
+      setNameError(true);
+      event.currentTarget.querySelector("input")?.focus();
       return;
     }
+    goToStep(3);
+  }
 
+  function openConversation() {
     const message = [
       "Hi Sohail,",
-      "I would like to discuss a project with you.",
       "",
-      "Personal details",
-      `${name} · ${email} · ${phone}`,
+      `I'm reaching out about: ${subject}.`,
       "",
-      "Project",
-      `Type: ${getEmailSubject(subject)}`,
-      body.trim() || "I have not added any further details yet.",
-      "",
-      "Thanks,",
-      name,
+      `Name: ${name.trim()}`,
+      ...(phone.trim() ? [`WhatsApp: ${phone.trim()}`] : []),
     ].join("\n");
+
+    if (channel === "Email") {
+      window.location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+      return;
+    }
 
     window.open(`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
   }
 
   return (
-    <form onSubmit={handleSubmit} className="relative p-7 lg:p-9 rounded-2xl border border-foreground/8 bg-card overflow-hidden">
-      <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-blue/10 blur-3xl pointer-events-none" />
-
-      <div className="relative flex items-center gap-2 mb-5">
-        <span className="w-1.5 h-1.5 rounded-full bg-blue shadow-[0_0_6px_var(--color-blue)]" />
-        <span className="font-mono text-xs text-muted-foreground tracking-[0.18em] uppercase">
-          {`// message → ${CONTACT.email}`}
-        </span>
-      </div>
-
-      <div className="relative grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="name">Name</Label>
-          <Input
-            id="name"
-            name="name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Your name"
-            required
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@company.com"
-            required
-          />
-        </div>
-      </div>
-        <div className="flex flex-col gap-1.5 mt-4">
-          <Label htmlFor="phone">Phone (optional for email)</Label>
-          <Input
-            id="phone"
-            name="phone"
-            type="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="+92 300 000 0000"
-            autoComplete="tel"
-          />
-        </div>
-
-      <div className="relative flex flex-col gap-1.5 mt-4">
-        <Label htmlFor="subject">Project type</Label>
-        <Select
-          id="subject"
-          name="subject"
-          value={subject}
-          onValueChange={setSubject}
-          options={SUBJECT_OPTIONS}
-          aria-label="Project type"
-        />
-      </div>
-
-      <div className="relative flex flex-col gap-1.5 mt-4">
-        <Label htmlFor="body">Project details</Label>
-        <Textarea
-          id="body"
-          name="body"
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          placeholder="Stack, timeline, budget, links to Figma / GitHub — anything that helps me scope it."
-          rows={6}
-        />
-      </div>
-
-      <div className="relative mt-5 flex flex-col gap-3 min-[420px]:flex-row">
-        {status === "sent" ? (
-          <div
-            className="flex min-h-9 flex-1 items-center justify-center rounded-lg border border-green/30 bg-green/10 px-3 text-center font-mono text-xs uppercase tracking-[0.12em] text-green"
-            role="status"
+    <form onSubmit={handleContinue} className="relative flex min-h-[22rem] sm:min-h-96 min-w-0 flex-col overflow-hidden rounded-2xl border border-foreground/8 bg-card card-inset">
+      <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-blue/10 blur-3xl" />
+      <div className="relative mb-2 grid min-h-6 grid-cols-[1.5rem_minmax(0,1fr)_1.5rem] items-center gap-3">
+        {step > 0 && (
+          <button
+            type="button"
+            aria-label="Back to previous step"
+            className="col-start-1 row-start-1 grid size-6 place-items-center rounded border border-foreground/25 text-foreground transition-colors hover:border-primary hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            onClick={() => goToStep(step - 1)}
           >
-            Message sent successfully
+            <ArrowLeft aria-hidden className="size-3.5" />
+          </button>
+        )}
+        <p className="col-start-2 row-start-1 text-center font-mono text-xs text-muted-foreground">Step {step + 1} of {STEPS.length}</p>
+      </div>
+      <div
+        role="progressbar"
+        aria-label="Contact form progress"
+        aria-valuemin={0}
+        aria-valuemax={STEPS.length}
+        aria-valuenow={step + 1}
+        className="relative h-1 overflow-hidden rounded-full bg-foreground/10"
+      >
+        <div
+          className="brand-fill h-full origin-left motion-safe:transition-transform motion-safe:duration-300"
+          style={{ transform: `scaleX(${(step + 1) / STEPS.length})` }}
+        />
+      </div>
+
+      <div
+        key={step}
+        className={`relative flex flex-1 flex-col items-center justify-center gap-3 pt-4 sm:gap-4 sm:pt-5 text-center motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200 ${backward ? "motion-safe:slide-in-from-left-2" : "motion-safe:slide-in-from-right-2"}`}
+      >
+        <div className="grid size-12 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-blue">
+          <StepIcon aria-hidden className="size-6" />
+        </div>
+        <div className="space-y-2">
+          <h3
+            ref={(element) => {
+              if (element && shouldFocus.current) {
+                shouldFocus.current = false;
+                element.focus({ preventScroll: true });
+              }
+            }}
+            tabIndex={-1}
+            className="font-display text-xl font-semibold outline-none sm:text-2xl"
+          >
+            {title}
+          </h3>
+          <p id="contact-step-hint" className="max-w-xs text-sm text-muted-foreground">{hint}</p>
+        </div>
+
+        {step < 2 ? (
+          <div className="grid w-full max-w-xs gap-2">
+            {step === 0 ? REASONS.map(({ label, subject: option, icon: Icon }) => (
+              <Button key={option} type="button" variant="outline" size="lg" aria-pressed={subject === option} onClick={() => {
+                setSubject(option);
+                goToStep(1);
+              }}>
+                <Icon aria-hidden /> {label}
+              </Button>
+            )) : CHANNELS.map(({ label, icon: Icon }) => (
+              <Button key={label} type="button" variant="outline" size="lg" onClick={() => {
+                setChannel(label);
+                goToStep(2);
+              }}>
+                <Icon aria-hidden /> {label}
+              </Button>
+            ))}
           </div>
-        ) : emailConfigured ? (
-          <Button
-            type="submit"
-            variant="default"
-            size="lg"
-            data-cursor-target="action"
-            className="flex-1"
-            disabled={sending}
-          >
-            {sending ? (
+        ) : (
+          <div className="flex w-full max-w-xs flex-col gap-3">
+            {lastStep ? (
               <>
-                <span
-                  aria-hidden
-                  className="size-3.5 animate-spin rounded-full border-2 border-foreground/35 border-t-white"
-                />
-                Sending...
+                <Input aria-label="WhatsApp number" aria-describedby="contact-step-hint" type="tel" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+92 300 000 0000" className="text-center" />
+                <Button type="button" size="lg" onClick={openConversation}>
+                  <Mail aria-hidden /> Submit details
+                </Button>
+                <a
+                  href={`https://wa.me/${CONTACT.whatsapp}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-foreground/15 px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <WhatsAppIcon /> Chat on WhatsApp
+                </a>
+                <p className="text-xs text-muted-foreground">
+                  Submit details opens a draft in {channel === "Email" ? "your email app" : "WhatsApp"} for you to send.
+                </p>
               </>
             ) : (
               <>
-                Send Message <span aria-hidden>→</span>
+                <Input aria-label="Your name" aria-describedby={nameError ? "contact-name-error" : "contact-step-hint"} aria-invalid={nameError} autoComplete="name" required value={name} onChange={(event) => {
+                  setName(event.target.value);
+                  setNameError(false);
+                }} placeholder="Your name" className="text-center" />
+                {nameError && <p id="contact-name-error" role="alert" className="text-sm text-destructive">Enter your name to continue.</p>}
+                <Button type="submit" size="lg">Continue <ArrowRight aria-hidden /></Button>
               </>
             )}
-          </Button>
-        ) : (
-          <a href={"mailto:" + CONTACT.email} className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg bg-primary brand-fill px-4 text-sm font-medium text-primary-foreground">
-            Open email app
-          </a>
+          </div>
         )}
-        <Button
-          type="button"
-          variant="default"
-          size="lg"
-          onClick={handleWhatsApp}
-          disabled={sending || status === "sent"}
-        >
-          WhatsApp
-        </Button>
-      </div>
 
-      <p
-        className="relative font-mono text-xs text-muted-foreground mt-4 tracking-[0.14em] uppercase text-center"
-        aria-live="polite"
-      >
-        {status === "missing"
-          ? "Add your name, email and WhatsApp number first"
-          : status === "error"
-            ? <>Message couldn’t be sent. Try again or <a className="underline" href={"mailto:" + CONTACT.email}>email me directly</a>.</>
-            : status === "sent"
-              ? "I will reply soon"
-              : emailConfigured ? "Send a message to " + CONTACT.email : "Use email or WhatsApp to get in touch"}
-      </p>
+      </div>
     </form>
   );
 }

@@ -11,12 +11,10 @@ export function Avatar({
   photo,
   initials = "SA",
   className,
-  size = 220,
 }: {
   photo?: string;
   initials?: string;
   className?: string;
-  size?: number;
 }) {
   const [imageFailed, setImageFailed] = useState(false);
   const showFallback = !photo || imageFailed;
@@ -24,11 +22,10 @@ export function Avatar({
   return (
     <div
       className={cn(
-        "relative rounded-3xl overflow-hidden border border-foreground/8",
+        "relative aspect-[4/5] w-full rounded-3xl overflow-hidden border border-foreground/8",
         "shadow-xl shadow-blue/20",
         className,
       )}
-      style={{ width: size, height: size }}
     >
       {/* gradient ring (outside the rounded mask) */}
       <div
@@ -41,7 +38,7 @@ export function Avatar({
           <img
             src={photo}
             alt="Sohail Aman"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover object-[center_40%]"
             loading="lazy"
             onError={() => setImageFailed(true)}
           />

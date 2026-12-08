@@ -4,7 +4,7 @@ import type { Testimonial } from "@/types";
 /** TestimonialCard — smaller card used in the grid. */
 export function TestimonialCard({ t }: { t: Testimonial }) {
   return (
-    <div className="group relative p-5 rounded-xl border border-foreground/6 bg-card hover:border-foreground/15 transition-colors h-full flex flex-col gap-3">
+    <div className="group relative compact-card-inset rounded-xl border border-foreground/6 bg-card hover:border-foreground/15 transition-colors h-full flex flex-col gap-2 sm:gap-3">
       <div className="flex items-center justify-between">
         <Stars rating={t.rating} />
         <span className="font-mono text-xs text-muted-foreground uppercase tracking-[0.16em]">

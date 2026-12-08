@@ -65,7 +65,7 @@ export function PrimaryStack({ items }: { items: Skill[] }) {
           return (
             <div
               key={s.name}
-              className="relative snap-start shrink-0 w-[200px] sm:w-[220px] p-4 flex flex-col gap-3 rounded-xl bg-bg2/30 border border-foreground/4 lg:rounded-none lg:border-0 lg:bg-transparent lg:w-auto lg:shrink lg:p-5 lg:divide-x lg:divide-y-0 lg:divide-foreground/6 hover:bg-foreground/[0.02] transition-colors group"
+              className="relative snap-start shrink-0 w-[200px] sm:w-[220px] compact-card-inset flex flex-col gap-2 sm:gap-3 rounded-xl bg-bg2/30 border border-foreground/4 lg:rounded-none lg:border-0 lg:bg-transparent lg:w-auto lg:shrink lg:divide-x lg:divide-y-0 lg:divide-foreground/6 hover:bg-foreground/[0.02] transition-colors group"
             >
               {/* corner glow */}
               <div

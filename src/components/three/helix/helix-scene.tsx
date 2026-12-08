@@ -1,18 +1,33 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import { HelixNodes } from "./helix-nodes";
 import { HelixEdges } from "./helix-edges";
 import { HelixInteractions } from "./helix-interactions";
 import { HelixPanel } from "./helix-panel";
 import type { FocusState } from "./helix-types";
+import { HELIX_HEIGHT } from "@/lib/data";
 import type { Skill } from "@/types";
 
-/** Static tilt of the helix around the Z axis, in degrees. */
-const TILT_DEG = 18;
-const TILT_RAD = (TILT_DEG * Math.PI) / 180;
+const CAMERA_DISTANCE = 55;
+const FIELD_OF_VIEW = 50;
+
+function HelixDiagonal({ children }: { children: React.ReactNode }) {
+  const { camera, size } = useThree();
+  const { width, height } = size;
+
+  useLayoutEffect(() => {
+    if (!(camera instanceof THREE.PerspectiveCamera) || width <= 0 || height <= 0) return;
+    const diagonal = Math.hypot(width, height);
+    const visibleHeight = 2 * CAMERA_DISTANCE * Math.tan(THREE.MathUtils.degToRad(FIELD_OF_VIEW / 2));
+    camera.zoom = (0.86 * diagonal * visibleHeight) / (height * HELIX_HEIGHT);
+    camera.updateProjectionMatrix();
+  }, [camera, width, height]);
+
+  return <group rotation={[0, 0, -Math.atan2(width, height)]}>{children}</group>;
+}
 
 export function HelixScene() {
   const [hovered, setHovered] = useState<number | null>(null);
@@ -53,15 +68,15 @@ export function HelixScene() {
 
   return (
     <div
-      className="absolute inset-0 h-full w-full origin-center lg:-translate-y-[6%] lg:scale-[1.08]"
+      className="absolute inset-0 size-full max-md:pointer-events-none max-md:[&_canvas]:pointer-events-none"
     >
       <Canvas
-        camera={{ position: [0, 0, 46], fov: 50 }}
+        camera={{ position: [0, 0, CAMERA_DISTANCE], fov: FIELD_OF_VIEW }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         dpr={[1, 1.5]}
         style={{ width: "100%", height: "100%", overflow: "visible" }}
       >
-        <group rotation={[0, 0, TILT_RAD]}>
+        <HelixDiagonal>
           <group ref={dnaGroupRef}>
             <HelixEdges hovered={hovered} focusIndex={focus?.index ?? -1} />
             <HelixNodes
@@ -74,7 +89,7 @@ export function HelixScene() {
               }}
             />
           </group>
-        </group>
+        </HelixDiagonal>
         <HelixInteractions
           dnaGroupRef={dnaGroupRef}
           hovered={hovered}
