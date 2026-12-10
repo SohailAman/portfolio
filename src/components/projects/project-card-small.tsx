@@ -14,17 +14,18 @@ export function ProjectCardSmall({
   const live = project.url.startsWith("https://");
   return (
     <a
+      id={`work-${project.id}`}
       href={project.url}
       target={live ? "_blank" : undefined}
       rel={live ? "noopener noreferrer" : undefined}
       style={{ animationDelay: `${index * 60}ms` }}
       className={cn(
-        "group relative block rounded-xl border border-foreground/6 bg-card",
+        "group relative block scroll-mt-6 rounded-xl border border-foreground/6 bg-card",
         "overflow-hidden hover:border-blue/30 transition-colors h-full",
         "motion-safe:animate-fade-up focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue",
       )}
     >
-      <ProjectVisual project={project} />
+      {project.cover && <ProjectVisual cover={project.cover} title={project.title} />}
 
       <div className="compact-card-inset">
         <div className="flex items-baseline justify-between gap-2">

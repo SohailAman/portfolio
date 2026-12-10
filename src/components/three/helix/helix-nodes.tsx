@@ -5,13 +5,16 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import {
   brandColorFor,
-  NODES,
   type FocusState,
 } from "./helix-types";
 import { HELIX_HEIGHT } from "@/lib/data";
 import { getBrandIcon } from "./brand-icons";
 
+import type { HelixNode } from "@/lib/data";
+
 type Props = {
+  nodes: ReadonlyArray<HelixNode>;
+  compact: boolean;
   hovered: number | null;
   focus: FocusState;
   /** called when a node is hovered (index) or un-hovered (null) */
@@ -146,16 +149,16 @@ function makeLabelTexture(name: string, slug: string | undefined): THREE.CanvasT
   return tex;
 }
 
-export function HelixNodes({ hovered, focus, onHover, onClick }: Props) {
+export function HelixNodes({ nodes, compact, hovered, focus, onHover, onClick }: Props) {
   // One texture per node, generated once. Logos are baked in white at
   // rest; the spriteMaterial.color tints the whole card on hover/focus.
   const textures = useMemo(
-    () => NODES.map((n) => makeLabelTexture(n.name, n.slug)),
-    [],
+    () => nodes.map((n) => makeLabelTexture(n.name, n.slug)),
+    [nodes],
   );
 
   // Pre-compute per-node brand color so we don't re-parse on every frame.
-  const colors = useMemo(() => NODES.map(brandColorFor), []);
+  const colors = useMemo(() => nodes.map(brandColorFor), [nodes]);
 
   const matRefs = useRef<(THREE.SpriteMaterial | null)[]>([]);
   const spriteRefs = useRef<(THREE.Sprite | null)[]>([]);
@@ -169,7 +172,7 @@ export function HelixNodes({ hovered, focus, onHover, onClick }: Props) {
 
   // Imperatively update per-sprite color + opacity when hover/focus changes.
   useEffect(() => {
-    for (let i = 0; i < NODES.length; i++) {
+    for (let i = 0; i < nodes.length; i++) {
       const mat = matRefs.current[i];
       if (!mat) continue;
       const colorHex = colors[i] ?? "#ffffff";
@@ -194,7 +197,7 @@ export function HelixNodes({ hovered, focus, onHover, onClick }: Props) {
         mat.opacity = 0.88;
       }
     }
-  }, [hovered, focus, colors]);
+  }, [hovered, focus, colors, nodes]);
 
   // Per-node breathing scale + position-driven size. The size factor
   // shrinks with the node's NDC distance from the centre of the camera
@@ -209,8 +212,7 @@ export function HelixNodes({ hovered, focus, onHover, onClick }: Props) {
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     const { width, height } = state.size;
-    const mobile = width < 768;
-    const cardPixels = mobile
+    const cardPixels = compact
       ? 1.5 * THREE.MathUtils.clamp(width * 0.062, 20, 28)
       : THREE.MathUtils.clamp(height * 0.065, 30, 52);
     // The diagonal fit changes the camera zoom. Cancel that projection
@@ -226,14 +228,14 @@ export function HelixNodes({ hovered, focus, onHover, onClick }: Props) {
         hovered === i || focus?.index === i
           ? HOVER_BOOST
           : 1;
-      const k = mobile ? baseScale : baseScale * heightScale(sprite.position.y) * pulse * boost;
+      const k = compact ? baseScale : 0.065 * heightScale(sprite.position.y) * pulse * boost;
       sprite.scale.set(k, k, 1);
     }
   });
 
   return (
     <group>
-      {NODES.map((node, i) => (
+      {nodes.map((node, i) => (
         <sprite
           key={node.name}
           ref={(s) => {

@@ -93,8 +93,19 @@ export const SKILLS: Skill[] = [
 
 export const PROJECTS: Project[] = [
   {
+    id: "infinixiq",
+    title: "InfinixIQ",
+    subtitle: "Web application · development preview",
+    url: "https://dev-ui.infinixiq.com/",
+    tags: ["Frontend"],
+    category: "Dashboard",
+    featured: true,
+    role: "Frontend contributor",
+    blurb: "My latest frontend work on InfinixIQ. The development preview requires sign-in.",
+  },
+  {
     id: "wallnote",
-    cover: "/images/projects/wallnote.svg",
+    cover: "/images/projects/wallnote-icon.png",
     title: "Wallnote",
     subtitle: "Electron desktop app",
     url: "#contact",
@@ -102,62 +113,39 @@ export const PROJECTS: Project[] = [
     category: "Electron",
     featured: true,
     role: "Creator",
-    blurb: "My Electron desktop app. Get in touch if you’d like to see the project.",
+    blurb: "A Windows desktop workspace for draggable sticky notes, checklists, reminders, quotes, and photo notes.",
+    highlights: ["Local note storage", "Keyboard shortcut for Ghost Mode", "Custom note colors, fonts, and themes"],
   },
   {
     id: "fulcrum-mvp",
     title: "Fulcrum MVP",
-    subtitle: "Next.js product MVP",
-    url: "https://fulcrum-mvp.vercel.app/",
+    subtitle: "Blockchain ratings and research prototype",
+    url: "https://github.com/SohailAman/fulcrum-mvp",
     tags: ["Next.js", "TypeScript", "CSS"],
     category: "Next",
     featured: true,
     year: 2024,
     role: "Solo build",
-    blurb: "A public Next.js MVP with a TypeScript-first application structure and a deployed Vercel build.",
-    highlights: [
-      "Next.js application architecture",
-      "TypeScript across the app surface",
-      "Deployed public MVP on Vercel",
-    ],
+    blurb: "A frontend prototype for browsing blockchain asset ratings, market summaries, and research reports.",
+    cover: "/images/projects/fulcrum.webp",
+    highlights: ["Market overview and recent rating changes", "Research reports section"],
   },
   {
     id: "cetena",
-    title: "Cetena",
-    subtitle: "React product interface",
-    url: "https://cetena-one.vercel.app/",
+    title: "Catena",
+    subtitle: "DeFi analytics product site",
+    url: "https://github.com/SohailAman/cetena",
     tags: ["React", "Tailwind", "JavaScript"],
     category: "React",
     featured: true,
     year: 2024,
     role: "Collaborative build",
-    blurb: "A React and Tailwind product interface with a public Vercel deployment and a focused component surface.",
-    highlights: [
-      "React component architecture",
-      "Tailwind-based responsive styling",
-      "Public Vercel deployment",
-    ],
-  },
-  {
-    id: "portfolio",
-    title: "VibeCoder Portfolio",
-    subtitle: "Personal portfolio · PWA",
-    url: "https://vibecoder.netlify.app/",
-    tags: ["HTML", "CSS", "JavaScript", "PWA"],
-    category: "PWA",
-    featured: true,
-    year: 2025,
-    role: "Solo build",
-    blurb: "The earlier public portfolio release: a single-page frontend with responsive sections, animation, and PWA support.",
-    highlights: [
-      "Responsive single-page composition",
-      "PWA manifest and service worker",
-      "Animation-led portfolio presentation",
-    ],
+    cover: "/images/projects/catena.webp",
+    blurb: "The product site for Catena, a DeFi analytics tool. The React frontend includes a launch page, FAQ, roadmap, and newsletter signup.",
   },
   {
     id: "madmuscles",
-    cover: "/images/projects/madmuscles.svg",
+    cover: "/images/projects/madmuscles.jpg",
     title: "MadMuscles",
     subtitle: "Fitness product prototype",
     url: "https://sohailaman.github.io/MadMuscles.com/",
@@ -177,33 +165,35 @@ export const PROJECTS: Project[] = [
     id: "sponsorportalen",
     title: "SponsorPortalen",
     subtitle: "Sponsorship landing page",
-    url: "https://sohailaman.github.io/SponsorPortalen",
+    url: "https://sohailaman.github.io/SponsorPortalen/",
     tags: ["HTML", "CSS", "JavaScript"],
     category: "Landing",
     year: 2023,
     role: "Solo build",
-    blurb: "A public sponsorship-focused landing page with custom visual assets, typography, and lightweight interaction.",
+    blurb: "A sponsorship site for youth sports, with dedicated sections for sponsors, teams, and the humanitarian fund.",
     highlights: [
       "Responsive marketing layout",
       "Custom visual asset treatment",
       "Interactive redirect actions",
     ],
+    cover: "/images/projects/sponsorportalen.jpg",
   },
   {
     id: "fire-n-hire",
     title: "Fire N Hire",
-    subtitle: "Service business website",
+    subtitle: "Developer recruitment landing page",
     url: "https://github.com/SohailAman/fire-n-hire",
     tags: ["HTML", "CSS", "JavaScript"],
     category: "Landing",
     year: 2023,
     role: "Solo build",
-    blurb: "A public service-business website with a structured static frontend and WordPress-style asset organization.",
+    blurb: "A static recruitment site that introduces developer profiles and explains how startups can hire engineering talent.",
     highlights: [
       "Responsive static page structure",
       "Custom CSS visual system",
       "Public source repository",
     ],
+    cover: "/images/projects/fire-n-hire.webp",
   },
 ];
 
@@ -638,12 +628,17 @@ function dnaStrandFor(skill: Skill): "A" | "B" | null {
  *
  * Nodes are emitted strand-A first, then strand-B, so each rung connects index `i` to `i + STRAND_SIZE`.
  */
-export function buildHelixLayout(): HelixNode[] {
-  const strandA = SKILLS.filter((s) => dnaStrandFor(s) === "A");
-  const strandB = SKILLS.filter((s) => dnaStrandFor(s) === "B");
-  if (strandA.length !== STRAND_SIZE || strandB.length !== STRAND_SIZE) {
+const SMALL_SCREEN_ADDITIONS = new Set(["Redux Toolkit", "D3.js", "Auth0", "Docker"]);
+
+export function buildHelixLayout(compact = true): HelixNode[] {
+  const skills = compact ? SKILLS : SKILLS.filter(({ name }) => !SMALL_SCREEN_ADDITIONS.has(name));
+  const radius = compact ? HELIX_RADIUS : 6.2;
+  const strandSize = compact ? STRAND_SIZE : 17;
+  const strandA = skills.filter((s) => dnaStrandFor(s) === "A");
+  const strandB = skills.filter((s) => dnaStrandFor(s) === "B");
+  if (strandA.length !== strandSize || strandB.length !== strandSize) {
     throw new Error(
-      `DNA helix expects ${STRAND_SIZE} skills per strand — got ` +
+      `DNA helix expects ${strandSize} skills per strand — got ` +
       `A=${strandA.length}, B=${strandB.length}. Update the strand split.`,
     );
   }
@@ -665,9 +660,9 @@ export function buildHelixLayout(): HelixNode[] {
         level: s.level,
         slug: s.slug,
         position: [
-          HELIX_RADIUS * Math.cos(theta),
+          radius * Math.cos(theta),
           y,
-          HELIX_RADIUS * Math.sin(theta),
+          radius * Math.sin(theta),
         ],
       });
     }

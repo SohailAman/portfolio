@@ -1,108 +1,70 @@
-"use client";
-
-import { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/common/container";
 import { SectionFrame } from "@/components/common/section-frame";
 import { SectionHeader } from "@/components/common/section-header";
-import { SERVICES } from "@/lib/data";
-import { ServiceCard } from "./service-card";
-import { ServiceFeatured } from "./service-featured";
+import { PROJECTS } from "@/lib/data";
+import type { ServiceKind } from "@/types";
+import { ServiceIcon } from "./icons";
+
+const offerings = [
+  {
+    kind: "ELECTRON",
+    title: "Desktop apps",
+    description: "Build desktop tools that save work locally, respond to keyboard shortcuts, and integrate with the OS.",
+    projectId: "wallnote",
+    example: "Wallnote · draggable notes, reminders, and a click-through desktop layer",
+  },
+  {
+    kind: "DASH",
+    title: "Dashboards and reporting",
+    description: "Turn complex data into readable views with charts, tables, and filters that answer specific product questions.",
+    projectId: "fulcrum-mvp",
+    example: "Fulcrum MVP · blockchain ratings, market summaries, and reports",
+  },
+  {
+    kind: "WEB",
+    title: "Guided onboarding",
+    description: "Break long questionnaires and setup flows into clear steps people can complete on their phones.",
+    projectId: "madmuscles",
+    example: "MadMuscles prototype · goal selection and workout preferences",
+  },
+  {
+    kind: "LAND",
+    title: "Responsive marketing sites",
+    description: "Build landing pages with clear navigation and separate paths for different audiences.",
+    projectId: "sponsorportalen",
+    example: "SponsorPortalen · dedicated sections for sponsors, teams, and the humanitarian fund",
+  },
+] satisfies { kind: ServiceKind; title: string; description: string; projectId: string; example: string }[];
 
 export function Services() {
-  const featured = SERVICES.find((s) => s.featured) ?? SERVICES[0];
-  const rest = SERVICES.filter((s) => s !== featured);
-
-  // the small card the user clicked last — its details are surfaced
-  const [open, setOpen] = useState<string | null>(null);
-  const openService = rest.find((s) => s.title === open);
-
   return (
     <SectionFrame id="services" label="Services" surface="default">
       <Container className="flex flex-col gap-5 sm:gap-6 lg:gap-8">
-        <SectionHeader
-          index="03"
-          eyebrow="WHAT I BUILD"
-          title="Services &"
-          highlight="expertise"
-          description="Senior-level offerings, not commodity services. Engagements are typically 2-12 weeks with a tight loop: brief → architecture → ship in 5-7 day increments. Click any card to expand."
-        />
+        <SectionHeader index="03" eyebrow="WHAT I BUILD" title="Services &" highlight="expertise" />
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+          {offerings.map(({ kind, title, description, projectId, example }) => {
+            const project = PROJECTS.find(({ id }) => id === projectId);
+            const url = project?.url;
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
-          <div className="lg:row-span-2">
-            <ServiceFeatured service={featured} />
-          </div>
-
-          {/* 2-col grid of the rest */}
-          {rest.map((s, i) => (
-            <ServiceCard
-              key={i}
-              service={s}
-              active={open === s.title}
-              onClick={() => setOpen((cur) => (cur === s.title ? null : s.title))}
-            />
-          ))}
+            return (
+              <article key={kind} className="card-inset flex flex-col gap-3 rounded-xl border border-foreground/8 bg-card">
+                <div className="flex items-center gap-3">
+                  <ServiceIcon kind={kind} className="shrink-0 text-blue" aria-hidden />
+                  <h3 className="font-display text-lg font-semibold">{title}</h3>
+                </div>
+                <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
+                <div className="mt-auto border-t border-foreground/8 pt-3 text-sm text-muted-foreground">
+                  {url?.startsWith("https://") ? (
+                    <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-baseline gap-2 text-blue hover:underline">
+                      {example}<ArrowUpRight className="size-3.5 shrink-0" aria-hidden />
+                    </a>
+                  ) : example}
+                </div>
+              </article>
+            );
+          })}
         </div>
-
-        {/* Expanded detail panel — slides in when a small card is selected */}
-        {openService && (
-          <div className="relative rounded-2xl border border-blue/25 bg-linear-to-br from-blue/6 via-card to-violet/4 card-inset animate-fade-up">
-            <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-blue/15 blur-3xl pointer-events-none" />
-            <div className="relative flex items-start justify-between gap-4 flex-wrap">
-              <div>
-                <p className="font-mono text-xs text-blue tracking-[0.18em] uppercase">
-                  / {openService.kind}
-                </p>
-                <h3 className="font-display font-medium text-foreground text-[24px] leading-tight mt-1">
-                  {openService.title}
-                </h3>
-                <p className="font-sans text-[13px] text-muted-foreground leading-[1.7] mt-3 max-w-160">
-                  {openService.description}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setOpen(null)}
-                className="font-mono text-xs text-muted-foreground hover:text-foreground tracking-[0.14em] uppercase border border-foreground/10 rounded-full px-3 py-1.5 transition-colors"
-              >
-                close ✕
-              </button>
-            </div>
-
-            {openService.points && openService.points.length > 0 && (
-              <div className="relative grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
-                {openService.points.map((p) => (
-                  <div
-                    key={p}
-                    className="px-3 py-2 rounded-lg border border-foreground/8 bg-bg2/40 font-mono text-xs text-muted-foreground"
-                  >
-                    <span className="text-blue">›</span> {p}
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="relative flex flex-wrap items-center gap-4 mt-5 pt-4 border-t border-foreground/6">
-              {openService.delivery && (
-                <div>
-                  <span className="font-mono text-xs text-muted-foreground tracking-[0.18em] uppercase">Delivery</span>
-                  <span className="ml-2 text-muted-foreground text-xs">{openService.delivery}</span>
-                </div>
-              )}
-              {openService.duration && (
-                <div>
-                  <span className="font-mono text-xs text-muted-foreground tracking-[0.18em] uppercase">Duration</span>
-                  <span className="ml-2 text-muted-foreground text-xs">{openService.duration}</span>
-                </div>
-              )}
-              {openService.priceHint && (
-                <div>
-                  <span className="font-mono text-xs text-muted-foreground tracking-[0.18em] uppercase">Starts</span>
-                  <span className="ml-2 text-blue text-xs font-semibold">{openService.priceHint}</span>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
       </Container>
     </SectionFrame>
   );

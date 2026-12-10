@@ -2,7 +2,6 @@ import { getBrandIcon } from "./brand-icons";
 import type { Skill } from "@/types";
 import {
   buildHelixLayout,
-  SKILL_RUNGS,
   type HelixNode,
 } from "@/lib/data";
 
@@ -26,7 +25,8 @@ export const HELIX_GROUP_COLOR: Record<Skill["group"], string> = {
 export type HelixEdge = { a: number; b: number };
 
 /** Build the node list once at module load (pure, deterministic). */
-export const NODES: ReadonlyArray<HelixNode> = buildHelixLayout();
+export const NODES: ReadonlyArray<HelixNode> = buildHelixLayout(false);
+export const COMPACT_NODES: ReadonlyArray<HelixNode> = buildHelixLayout();
 
 /** Build a name → index lookup once. */
 export const NAME_TO_INDEX: ReadonlyMap<string, number> = new Map(
@@ -37,9 +37,10 @@ export const NAME_TO_INDEX: ReadonlyMap<string, number> = new Map(
  * Edges are the DNA rungs. Each rung `(i, i + STRAND_SIZE)` connects the
  * two strands at the same height. Direct 1:1 mapping, no name lookups.
  */
-export const EDGES: ReadonlyArray<HelixEdge> = SKILL_RUNGS.map(
-  ([a, b]) => ({ a, b }),
-);
+export function edgesFor(nodes: ReadonlyArray<HelixNode>): HelixEdge[] {
+  const strandSize = nodes.length / 2;
+  return Array.from({ length: strandSize }, (_, a) => ({ a, b: a + strandSize }));
+}
 
 /** Visual size derived from skill level. */
 export function sizeForLevel(level: number): number {

@@ -7,9 +7,9 @@ import type { Project } from "@/types";
 export function ProjectCardLarge({ project }: { project: Project }) {
   const external = project.url.startsWith("https://");
   return (
-    <article className="group relative rounded-2xl border border-foreground/8 bg-card overflow-hidden hover:border-blue/40 transition-colors">
-      <div className="relative grid grid-cols-1 lg:grid-cols-[1.2fr_1fr]">
-        <ProjectVisual project={project} featured />
+    <article id={`work-${project.id}`} className="group relative scroll-mt-6 rounded-2xl border border-foreground/8 bg-card overflow-hidden hover:border-blue/40 transition-colors">
+      <div className={`relative grid grid-cols-1 ${project.cover ? "lg:grid-cols-[1.2fr_1fr]" : ""}`}>
+        {project.cover && <ProjectVisual cover={project.cover} title={project.title} featured />}
 
         {/* body */}
         <div className="card-inset flex flex-col gap-2.5 sm:gap-3">
