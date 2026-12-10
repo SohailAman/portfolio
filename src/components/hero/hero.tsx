@@ -18,7 +18,7 @@ export function Hero() {
       </HeroBackdrop>
 
       <div className="relative flex grow items-center">
-        <div className="pointer-events-none absolute inset-0 translate-x-8 translate-y-10 opacity-75 md:pointer-events-auto md:translate-x-12 md:translate-y-14 md:opacity-85">
+        <div className="pointer-events-none absolute inset-0 opacity-75 max-md:translate-x-8 max-md:translate-y-10 md:pointer-events-auto md:opacity-85 md:max-lg:translate-x-12 md:max-lg:translate-y-14">
           <HeroHelix />
         </div>
         <div
