@@ -1,4 +1,4 @@
-import { Mail, Phone, MessageCircle, Briefcase, MapPin, Clock, ArrowUpRight, type LucideIcon } from "lucide-react";
+import { Mail, Phone, MessageCircle, Briefcase, Clock, ArrowUpRight, type LucideIcon } from "lucide-react";
 import { CONTACT } from "@/lib/data";
 import type { ReactElement } from "react";
 
@@ -38,12 +38,6 @@ const rows: Row[] = [
     href: CONTACT.upwork,
     icon: Briefcase,
     tone: "text-green",
-  },
-  {
-    label: "Location",
-    value: CONTACT.location,
-    icon: MapPin,
-    tone: "text-foreground",
   },
   {
     label: "Timezone",

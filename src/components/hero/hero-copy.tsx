@@ -29,7 +29,7 @@ const TYPED_LINES = [
   "// building products that feel inevitable",
   "// shipping AI surfaces that don't hallucinate",
   "// turning Figma into installable apps in days",
-  "// the frontend engineer you call when it's on fire",
+  "// the developer you call when it's on fire",
 ];
 
 /** Hook: type-out animation that cycles through a list of strings. */
@@ -122,7 +122,7 @@ export function HeroCopy() {
 
         <h1 className="relative select-none font-display uppercase leading-[0.86] tracking-[-0.04em]">
           <span className="mb-2 block font-mono text-xs font-medium tracking-[0.28em] text-muted-foreground">
-            SOHAIL AMAN <span className="text-teal">/</span> FRONTEND SYSTEMS
+            SOHAIL AMAN <span className="text-teal">/</span> WEB DEVELOPER
           </span>
           <span className="block text-[clamp(58px,7.4vw,118px)] font-semibold text-foreground">
             Sohail
@@ -141,7 +141,7 @@ export function HeroCopy() {
         </h1>
 
         <p className="mt-3 max-w-[570px] font-display text-[clamp(16px,1.35vw,20px)] leading-[1.35] text-foreground">
-          The frontend engineer you call when the AI chat surface, the realtime
+          The developer you call when the AI chat surface, the realtime
           dashboard, or the installable app has to <span className="text-teal">actually ship</span>.
         </p>
 

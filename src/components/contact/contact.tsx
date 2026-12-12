@@ -14,7 +14,7 @@ export function Contact() {
           eyebrow="GET IN TOUCH"
           title="Let's"
           highlight="build together"
-          description="Open to projects, collabs and ideas. Reply within hours from Gilgit Baltistan, Pakistan."
+          description="Open to projects, collabs and ideas. Reply within hours."
         />
 
         <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-[1fr_1.4fr] lg:grid-rows-[auto_1fr] lg:gap-x-6">

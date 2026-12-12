@@ -1,7 +1,7 @@
 {
   "name": "VibeDev · Sohail Aman",
   "short_name": "VibeDev",
-  "description": "Senior Frontend Developer — React, Next.js & Electron. The portfolio, installable as a native app.",
+  "description": "Senior Web Developer — React, Next.js & Electron. The portfolio, installable as a native app.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

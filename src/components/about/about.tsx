@@ -24,7 +24,7 @@ export function About() {
             eyebrow="WHO I AM"
             title="I build"
             highlight="frontend systems"
-            description="I'm Sohail Aman, a senior frontend developer based in Gilgit Baltistan, Pakistan. I partner with startups and product teams to design, build and ship React, Next.js and Electron products — from AI chat surfaces to installable PWAs to multi-tenant SaaS dashboards."
+            description="I'm Sohail Aman, a senior web developer. I partner with startups and product teams to design, build and ship React, Next.js and Electron products — from AI chat surfaces to installable PWAs to multi-tenant SaaS dashboards."
           />
           <p className="border-l border-primary/30 pl-4 text-sm leading-relaxed text-muted-foreground">
             I work remote-first in 5–7 day increments. I reach for TypeScript, Next.js,

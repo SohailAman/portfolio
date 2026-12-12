@@ -35,7 +35,7 @@ export function ProfileCard() {
               Sohail Aman
             </div>
             <div className="font-mono text-xs text-muted-foreground mt-0.5 truncate">
-              senior frontend · gilgit
+              senior web developer
             </div>
             <div className="flex items-center gap-1.5 mt-2">
               <span className="w-1.5 h-1.5 rounded-full bg-green shadow-[0_0_6px_var(--color-green)]" />
