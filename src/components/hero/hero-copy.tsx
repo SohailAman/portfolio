@@ -28,7 +28,7 @@ const stagger = [
 const TYPED_LINES = [
   "// building products that feel inevitable",
   "// shipping AI surfaces that don't hallucinate",
-  "// turning Figma into installable apps in days",
+  "// building web and cross-platform mobile apps",
   "// the developer you call when it's on fire",
 ];
 
@@ -122,7 +122,7 @@ export function HeroCopy() {
 
         <h1 className="relative select-none font-display uppercase leading-[0.86] tracking-[-0.04em]">
           <span className="mb-2 block font-mono text-xs font-medium tracking-[0.28em] text-muted-foreground">
-            SOHAIL AMAN <span className="text-teal">/</span> WEB DEVELOPER
+            SOHAIL AMAN <span className="text-teal">/</span> WEB &amp; MOBILE APP DEVELOPER
           </span>
           <span className="block text-[clamp(58px,7.4vw,118px)] font-semibold text-foreground">
             Sohail
