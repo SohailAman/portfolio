@@ -1,6 +1,6 @@
-import { Mail, Phone, MessageCircle, Briefcase, Clock, ArrowUpRight, type LucideIcon } from "lucide-react";
+import { Mail, Phone, MessageCircle, Briefcase, Clock, ArrowUpRight, ChevronDown, MessageSquare, type LucideIcon } from "lucide-react";
 import { CONTACT } from "@/lib/data";
-import type { ReactElement } from "react";
+
 
 type Row = {
   label: string;
@@ -65,9 +65,35 @@ export function ContactInfoList() {
                 {r.value}
               </div>
             </div>
-            <ArrowUpRight size={12} strokeWidth={1.6} className="text-muted-foreground group-hover:text-muted-foreground transition-colors" />
+            {r.label === "Phone" ? <ChevronDown size={14} className="text-muted-foreground" /> : r.href ? <ArrowUpRight size={12} strokeWidth={1.6} className="text-muted-foreground" /> : null}
           </div>
         );
+        if (r.label === "Phone") {
+          const phone = CONTACT.phone.replace(/[^+\d]/g, "");
+          const actions = [
+            { label: "WhatsApp message", href: `https://wa.me/${CONTACT.whatsapp}`, icon: MessageCircle },
+            { label: "Text message (SMS)", href: `sms:${phone}`, icon: MessageSquare },
+            { label: "Call", href: `tel:${phone}`, icon: Phone },
+          ];
+          return (
+            <details key={r.label} className="relative">
+              <summary className="list-none cursor-pointer [&::-webkit-details-marker]:hidden">
+                {inner}
+              </summary>
+              <div className="absolute top-full left-0 right-0 z-30 mt-1 rounded-lg border border-foreground/15 bg-card p-1 shadow-lg">
+                {actions.map(({ label, href, icon: ActionIcon }) => (
+                  <a key={label} href={href}
+                    target={href.startsWith("https:") ? "_blank" : undefined}
+                    rel={href.startsWith("https:") ? "noopener noreferrer" : undefined}
+                    className="flex items-center gap-3 rounded-md px-3 py-3 text-sm text-foreground hover:bg-foreground/5 focus-visible:outline focus-visible:outline-2">
+                    <ActionIcon size={16} strokeWidth={1.6} />
+                    {label}
+                  </a>
+                ))}
+              </div>
+            </details>
+          );
+        }
         return r.href ? (
           <a
             key={r.label}
