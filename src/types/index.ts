@@ -30,7 +30,7 @@ export type ProjectCategory =
   | "Landing"
   | "Dashboard"
   | "PWA"
-  | "Electron"
+
   | "AI"
   | "Mobile";
 
