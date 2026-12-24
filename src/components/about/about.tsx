@@ -1,5 +1,5 @@
 import { FileText } from "lucide-react";
-import { siGithub, siInstagram } from "simple-icons";
+import { siGithub } from "simple-icons";
 import { Container } from "@/components/common/container";
 import { SectionFrame } from "@/components/common/section-frame";
 import { SectionHeader } from "@/components/common/section-header";
@@ -10,7 +10,6 @@ import { ABOUT } from "@/lib/data";
 const SOCIAL_ICONS: Record<string, string> = {
   GitHub: siGithub.path,
   LinkedIn: "M4 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H4Zm2.5 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM5 10h3v9H5v-9Zm5 0h3v1.2c.6-.9 1.5-1.4 2.8-1.4 2.4 0 3.2 1.5 3.2 4V19h-3v-4.6c0-1.2-.3-2-1.4-2-1.1 0-1.6.8-1.6 2V19h-3v-9Z",
-  Instagram: siInstagram.path,
 };
 
 export function About() {
@@ -31,7 +30,7 @@ export function About() {
             Tailwind and shadcn, and adapt to the codebase I’m working in.
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            {ABOUT.socials.map(({ label, href }) => {
+            {ABOUT.socials.filter(({ label }) => label !== "Instagram").map(({ label, href }) => {
               const resume = label === "View Resume";
 
               return (

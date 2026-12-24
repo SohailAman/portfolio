@@ -3,7 +3,7 @@
 import {
   ArrowLeft, ArrowRight, Briefcase, Contact, Handshake, Mail, MessageCircle, UserRound,
 } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { siWhatsapp } from "simple-icons";
 import { CONTACT } from "@/lib/data";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,8 @@ const STEPS = [
 ];
 
 export function ContactForm() {
+  const hintId = useId();
+  const errorId = useId();
   const [step, setStep] = useState(0);
   const [backward, setBackward] = useState(false);
   const [subject, setSubject] = useState("");
@@ -133,7 +135,7 @@ export function ContactForm() {
           >
             {title}
           </h3>
-          <p id="contact-step-hint" className="max-w-xs text-sm text-muted-foreground">{hint}</p>
+          <p id={hintId} className="max-w-xs text-sm text-muted-foreground">{hint}</p>
         </div>
 
         {step < 2 ? (
@@ -158,9 +160,9 @@ export function ContactForm() {
           <div className="flex w-full max-w-xs flex-col gap-3">
             {lastStep ? (
               <>
-                <Input aria-label="WhatsApp number" aria-describedby="contact-step-hint" type="tel" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+92 300 000 0000" className="text-center" />
+                <Input aria-label="WhatsApp number" aria-describedby={hintId} type="tel" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+92 300 000 0000" className="text-center" />
                 <Button type="button" size="lg" onClick={openConversation}>
-                  <Mail aria-hidden /> Submit details
+                  <Mail aria-hidden /> Share Info
                 </Button>
                 <a
                   href={`https://wa.me/${CONTACT.whatsapp}`}
@@ -171,16 +173,16 @@ export function ContactForm() {
                   <WhatsAppIcon /> Chat on WhatsApp
                 </a>
                 <p className="text-xs text-muted-foreground">
-                  Submit details opens a draft in {channel === "Email" ? "your email app" : "WhatsApp"} for you to send.
+                  Share Info opens a draft in {channel === "Email" ? "your email app" : "WhatsApp"} for you to send.
                 </p>
               </>
             ) : (
               <>
-                <Input aria-label="Your name" aria-describedby={nameError ? "contact-name-error" : "contact-step-hint"} aria-invalid={nameError} autoComplete="name" required value={name} onChange={(event) => {
+                <Input aria-label="Your name" aria-describedby={nameError ? errorId : hintId} aria-invalid={nameError} autoComplete="name" required value={name} onChange={(event) => {
                   setName(event.target.value);
                   setNameError(false);
                 }} placeholder="Your name" className="text-center" />
-                {nameError && <p id="contact-name-error" role="alert" className="text-sm text-destructive">Enter your name to continue.</p>}
+                {nameError && <p id={errorId} role="alert" className="text-sm text-destructive">Enter your name to continue.</p>}
                 <Button type="submit" size="lg">Continue <ArrowRight aria-hidden /></Button>
               </>
             )}

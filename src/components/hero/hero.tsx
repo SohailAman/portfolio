@@ -18,7 +18,7 @@ export function Hero() {
       </HeroBackdrop>
 
       <div className="relative grid grow items-center lg:grid-cols-2">
-        <div className="pointer-events-none absolute inset-0 opacity-25 max-md:translate-x-8 max-md:translate-y-10 md:opacity-35 lg:opacity-85 lg:pointer-events-auto lg:relative lg:col-start-2 lg:row-start-1 lg:self-stretch md:max-lg:translate-x-12 md:max-lg:translate-y-14">
+        <div className="pointer-events-none absolute inset-0 opacity-30 max-md:translate-x-8 max-md:translate-y-10 md:opacity-35 lg:opacity-85 lg:pointer-events-auto lg:relative lg:col-start-2 lg:row-start-1 lg:self-stretch md:max-lg:translate-x-12 md:max-lg:translate-y-14">
           <HeroHelix />
         </div>
         <div
