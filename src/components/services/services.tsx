@@ -8,11 +8,11 @@ import { ServiceIcon } from "./icons";
 
 const offerings = [
   {
-    kind: "ELECTRON",
-    title: "Desktop apps",
-    description: "Build desktop tools that save work locally, respond to keyboard shortcuts, and integrate with the OS.",
-    projectId: "wallnote",
-    example: "Wallnote · draggable notes, reminders, and a click-through desktop layer",
+    kind: "MOBILE",
+    title: "Mobile app development",
+    description: "Build cross-platform Android and iOS apps with React Native, Expo, Supabase and Clerk.",
+    projectId: "",
+    example: "AI voiceover studio · currently in development",
   },
   {
     kind: "DASH",
