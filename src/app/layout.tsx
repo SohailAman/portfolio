@@ -5,9 +5,9 @@ import { PwaBoot } from "@/components/pwa/pwa-boot";
 
 
 export const metadata: Metadata = {
-  title: "Sohail Aman — Senior Web Developer | VibeDev",
+  title: "Sohail Aman — Web & Mobile App Developer | VibeDev",
   description:
-    "Senior web developer. React, Next.js, Electron & PWA specialist building products for global clients.",
+    "Web and mobile app developer building SaaS and AI products with React, Next.js, React Native, Expo, Supabase and Clerk.",
   applicationName: "VibeDev",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
