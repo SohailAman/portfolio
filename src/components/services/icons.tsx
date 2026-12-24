@@ -6,7 +6,6 @@ import {
   Palette,
   Gauge,
   Smartphone,
-  Cpu,
   Wrench,
   ArrowRightLeft,
   Lightbulb,
@@ -29,7 +28,7 @@ export function ServiceIcon({ kind, size = 22, ...rest }: { kind: ServiceKind; s
     case "BUG":      return <Bug             {...props} />;
     case "PERF":     return <Gauge           {...props} />;
     case "PWA":      return <Smartphone      {...props} />;
-    case "ELECTRON": return <Cpu             {...props} />;
+    case "MOBILE":   return <Smartphone             {...props} />;
     case "COFOUND":  return <Lightbulb       {...props} />;
     case "RESCUE":   return <Wrench          {...props} />;
     case "MIGRATE":  return <ArrowRightLeft  {...props} />;
