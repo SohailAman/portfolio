@@ -12,7 +12,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, MessageCircle, ArrowDownRight, Zap } from "lucide-react";
+import { ArrowUpRight, MessageCircle, Zap } from "lucide-react";
 import { CONTACT } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
@@ -121,9 +121,6 @@ export function HeroCopy() {
         </p>
 
         <h1 className="relative select-none font-display uppercase leading-[0.86] tracking-[-0.04em]">
-          <span className="mb-2 block font-mono text-xs font-medium tracking-[0.28em] text-muted-foreground">
-            SOHAIL AMAN <span className="text-teal">/</span> WEB &amp; MOBILE APP DEVELOPER
-          </span>
           <span className="block text-[clamp(58px,7.4vw,118px)] font-semibold text-foreground">
             Sohail
           </span>
@@ -140,9 +137,8 @@ export function HeroCopy() {
           />
         </h1>
 
-        <p className="mt-3 max-w-[570px] font-display text-[clamp(16px,1.35vw,20px)] leading-[1.35] text-foreground">
-          The developer you call when the AI chat surface, the realtime
-          dashboard, or the installable app has to <span className="text-teal">actually ship</span>.
+        <p className="mt-3 font-mono text-xs font-medium uppercase tracking-[0.28em] text-muted-foreground">
+          Web <span className="text-teal">&amp;</span> Mobile App Developer
         </p>
 
       </div>
@@ -168,14 +164,6 @@ export function HeroCopy() {
         >
           <MessageCircle className="size-4" />
           WhatsApp
-        </a>
-        <a
-          href="#projects"
-          data-cursor-target="action"
-          className="group inline-flex h-11 items-center justify-center gap-2 rounded-full border border-foreground/15 px-3 text-sm font-semibold sm:px-5 text-foreground transition-all hover:border-foreground/30 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30"
-        >
-          See my work
-          <ArrowDownRight className="size-4 transition-transform group-hover:translate-y-0.5 group-hover:translate-x-0.5" />
         </a>
       </div>
 
