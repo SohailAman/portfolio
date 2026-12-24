@@ -15,7 +15,7 @@ import type {
 // ─────────────────────────────────────────────────────────────
 
 export const STATS: Stat[] = [
-  { num: "1000", suffix: "+",   label: "Projects Delivered", sub: "web · desktop · pwa · ai" },
+  { num: "1000", suffix: "+",   label: "Projects Delivered", sub: "web · mobile · pwa · ai" },
   { num: "4",    suffix: "+",   label: "Years Building",     sub: "since 2021" },
   { num: "100",  suffix: "%",   label: "Job Success",        sub: "verified · 5/5 ratings" },
   { num: "5",    suffix: "★",   label: "Client Rating",      sub: "consistent top scores" },
@@ -24,7 +24,7 @@ export const STATS: Stat[] = [
 
 // ─────────────────────────────────────────────────────────────
 // Skills
-// Curated to FE / BE / web / mobile / Electron. Each entry has a `slug`
+// Curated to FE / BE / web / mobile. Each entry has a `slug`
 // pointing at the brand logo used by the 3D helix scene (see
 // `components/three/helix/brand-icons.ts`). Order: PRIMARY at the
 // top, MARKUP at the bottom — same seniority ladder as before.
@@ -68,7 +68,8 @@ export const SKILLS: Skill[] = [
   { name: "Vercel",          level: 92, group: "tooling", note: "deploy + edge",          slug: "vercel" },
   { name: "Jest",            level: 84, group: "tooling",                                slug: "jest" },
   { name: "Playwright",      level: 78, group: "tooling", note: "E2E browser tests",      slug: "playwright" },
-  { name: "Electron",        level: 88, group: "tooling", note: "cross-platform desktop", slug: "electron" },
+  { name: "Expo", level: 78, group: "tooling", note: "React Native app development", slug: "expo" },
+  { name: "Clerk", level: 75, group: "backend", note: "Web and mobile authentication", slug: "clerk" },
   { name: "PWA",             level: 92, group: "tooling", note: "installable web apps",   slug: "pwa" },
 
   // ── MOTION / 3D ────────────────────────────────────────────
@@ -102,19 +103,6 @@ export const PROJECTS: Project[] = [
     featured: true,
     role: "Frontend contributor",
     blurb: "My latest frontend work on InfinixIQ. The development preview requires sign-in.",
-  },
-  {
-    id: "wallnote",
-    cover: "/images/projects/wallnote-icon.png",
-    title: "Wallnote",
-    subtitle: "Electron desktop app",
-    url: "#contact",
-    tags: ["Electron", "Desktop"],
-    category: "Electron",
-    featured: true,
-    role: "Creator",
-    blurb: "A Windows desktop workspace for draggable sticky notes, checklists, reminders, quotes, and photo notes.",
-    highlights: ["Local note storage", "Keyboard shortcut for Ghost Mode", "Custom note colors, fonts, and themes"],
   },
   {
     id: "fulcrum-mvp",
@@ -260,11 +248,11 @@ export const SERVICES: Service[] = [
     priceHint: "from $1.8k",
   },
   {
-    kind: "ELECTRON",
-    title: "Electron & Desktop",
+    kind: "MOBILE",
+    title: "Mobile App Development",
     description:
-      "Cross-platform desktop clients — Electron + React with native menus, tray, auto-update and packaging.",
-    points: ["IPC architecture", "Auto-update", "Native UX", "Code signing"],
+      "Cross-platform Android and iOS applications using React Native, Expo and TypeScript, with Supabase and Clerk integrations.",
+    points: ["React Native", "Expo", "Supabase", "Clerk"],
     duration: "4-10 weeks",
     priceHint: "from $3.5k",
   },
@@ -371,7 +359,9 @@ export const TICKER_ITEMS = [
   "R3F",
   "Three.js",
   "GSAP",
-  "Electron",
+  "React Native",
+  "Expo",
+  "Clerk",
   "PWA",
   "Node.js",
   "PostgreSQL",
@@ -465,7 +455,9 @@ export const SKILL_CONNECTIONS: ReadonlyArray<readonly [string, string]> = [
   // Node.js is the runtime for the backend + tooling.
   ["Node.js", "tRPC"],
   ["Node.js", "Supabase"],
-  ["Node.js", "Electron"],
+  ["React Native", "Expo"],
+  ["React Native", "Clerk"],
+  ["React Native", "Supabase"],
   ["Node.js", "Jest"],
   ["Node.js", "PWA"],
 
