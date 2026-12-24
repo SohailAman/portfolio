@@ -66,7 +66,7 @@ export type ServiceKind =
   | "BUG"
   | "PERF"
   | "PWA"
-  | "ELECTRON"
+  | "MOBILE"
   | "COFOUND"
   | "RESCUE"
   | "MIGRATE";
