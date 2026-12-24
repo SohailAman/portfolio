@@ -40,7 +40,7 @@ export const SKILLS: Skill[] = [
 
   // ── FRAMEWORKS & STATE ──────────────────────────────────────
   { name: "Redux Toolkit", level: 84, group: "frameworks", slug: "redux" },
-  { name: "React Native",     level: 78, group: "frameworks", note: "iOS · Android via Expo",   slug: "reactnative" },
+  { name: "React Native",     level: 78, group: "frameworks", note: "Cross-platform iOS · Android · Expo",   slug: "reactnative" },
   { name: "Zustand",          level: 86, group: "frameworks",                                slug: "zustand" },
   { name: "TanStack Query",   level: 88, group: "frameworks", note: "data-fetching & cache",   slug: "reactquery" },
   { name: "React Hook Form",  level: 88, group: "frameworks", note: "performant forms",        slug: "reacthookform" },
@@ -57,7 +57,7 @@ export const SKILLS: Skill[] = [
   { name: "Auth0", level: 80, group: "backend", slug: "auth0" },
   { name: "GraphQL",    level: 78, group: "backend",  slug: "graphql" },
   { name: "PostgreSQL", level: 78, group: "backend",  slug: "postgresql" },
-  { name: "Supabase",   level: 82, group: "backend",  note: "auth + pg + realtime", slug: "supabase" },
+  { name: "Supabase",   level: 82, group: "backend",  note: "PostgreSQL · realtime · mobile backend", slug: "supabase" },
   { name: "Firebase",   level: 84, group: "backend",  slug: "firebase" },
 
   // ── TOOLING ────────────────────────────────────────────────
