@@ -18,7 +18,7 @@ export function Contact() {
         />
 
         <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-[1fr_1.4fr] lg:grid-rows-[auto_1fr] lg:gap-x-6">
-          <div className="lg:col-start-1 lg:row-start-1">
+          <div className="hidden lg:block lg:col-start-1 lg:row-start-1">
             <NowCard />
           </div>
           <div className="grid min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
