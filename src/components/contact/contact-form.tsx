@@ -35,7 +35,7 @@ const STEPS = [
   { title: "What's your WhatsApp number?", hint: "Optional. Include your country code if you'd like me to reach you there.", icon: Contact },
 ];
 
-export function ContactForm() {
+export function ContactForm({ compact = false }: { compact?: boolean }) {
   const hintId = useId();
   const errorId = useId();
   const [step, setStep] = useState(0);
@@ -86,7 +86,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleContinue} className="relative flex min-h-[22rem] sm:min-h-96 min-w-0 flex-col overflow-hidden rounded-2xl border border-foreground/8 bg-card card-inset">
+    <form onSubmit={handleContinue} className={`relative flex min-w-0 flex-col overflow-hidden rounded-2xl ${compact ? "min-h-0 border-0 px-1 py-2" : "min-h-[22rem] sm:min-h-96 border border-foreground/8 bg-card card-inset"}`}>
       <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-blue/10 blur-3xl" />
       <div className="relative mb-2 grid min-h-6 grid-cols-[1.5rem_minmax(0,1fr)_1.5rem] items-center gap-3">
         {step > 0 && (
@@ -107,7 +107,7 @@ export function ContactForm() {
         aria-valuemin={0}
         aria-valuemax={STEPS.length}
         aria-valuenow={step + 1}
-        className="relative h-1 overflow-hidden rounded-full bg-foreground/10"
+        className="relative h-1 shrink-0 overflow-hidden rounded-full bg-foreground/10"
       >
         <div
           className="brand-fill h-full origin-left motion-safe:transition-transform motion-safe:duration-300"
@@ -117,12 +117,12 @@ export function ContactForm() {
 
       <div
         key={step}
-        className={`relative flex flex-1 flex-col items-center justify-center gap-3 pt-4 sm:gap-4 sm:pt-5 text-center motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200 ${backward ? "motion-safe:slide-in-from-left-2" : "motion-safe:slide-in-from-right-2"}`}
+        className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-3 pt-4 pb-1 sm:gap-4 sm:pt-5 text-center motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200 ${backward ? "motion-safe:slide-in-from-left-2" : "motion-safe:slide-in-from-right-2"}`}
       >
         <div className="grid size-12 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-blue">
           <StepIcon aria-hidden className="size-6" />
         </div>
-        <div className="space-y-2">
+        <div className="w-full min-w-0 space-y-1.5 px-1">
           <h3
             ref={(element) => {
               if (element && shouldFocus.current) {
@@ -131,7 +131,7 @@ export function ContactForm() {
               }
             }}
             tabIndex={-1}
-            className="font-display text-xl font-semibold outline-none sm:text-2xl"
+            className="font-display text-xl font-semibold leading-normal break-words outline-none sm:text-2xl"
           >
             {title}
           </h3>
@@ -141,14 +141,14 @@ export function ContactForm() {
         {step < 2 ? (
           <div className="grid w-full max-w-xs gap-2">
             {step === 0 ? REASONS.map(({ label, subject: option, icon: Icon }) => (
-              <Button key={option} type="button" variant="outline" size="lg" aria-pressed={subject === option} onClick={() => {
+              <Button key={option} type="button" variant="outline" size="lg" className="h-auto min-h-11 whitespace-normal break-words py-2 leading-snug [&_svg]:shrink-0" aria-pressed={subject === option} onClick={() => {
                 setSubject(option);
                 goToStep(1);
               }}>
                 <Icon aria-hidden /> {label}
               </Button>
             )) : CHANNELS.map(({ label, icon: Icon }) => (
-              <Button key={label} type="button" variant="outline" size="lg" onClick={() => {
+              <Button key={label} type="button" variant="outline" size="lg" className="h-auto min-h-11 whitespace-normal break-words py-2 leading-snug [&_svg]:shrink-0" onClick={() => {
                 setChannel(label);
                 goToStep(2);
               }}>
