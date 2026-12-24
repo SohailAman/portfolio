@@ -73,7 +73,6 @@ export function ContactInfoList() {
           const actions = [
             { label: "WhatsApp message", href: `https://wa.me/${CONTACT.whatsapp}`, icon: MessageCircle },
             { label: "Text message (SMS)", href: `sms:${phone}`, icon: MessageSquare },
-            { label: "Call", href: `tel:${phone}`, icon: Phone },
           ];
           return (
             <details key={r.label} className="relative">
