@@ -26,10 +26,10 @@ const stagger = [
 ];
 
 const TYPED_LINES = [
-  "// building products that feel inevitable",
-  "// shipping AI surfaces that don't hallucinate",
+  "// web application development",
+  "// AI-powered applications",
   "// building web and cross-platform mobile apps",
-  "// the developer you call when it's on fire",
+  "// React Native · Expo · TypeScript",
 ];
 
 /** Hook: type-out animation that cycles through a list of strings. */
