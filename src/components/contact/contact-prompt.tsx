@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogTitle, DialogClose } from "@/components/ui
 import { ContactForm } from "./contact-form";
 
 const SESSION_KEY = "vibedev-contact-prompt-seen";
-const closeClass = "grid size-9 shrink-0 place-items-center rounded-full border border-foreground/15 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring";
+const closeClass = "grid size-10 place-items-center rounded-full border border-foreground/15 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring";
 
 export function ContactPrompt() {
   const [open, setOpen] = useState(false);
@@ -27,7 +27,7 @@ export function ContactPrompt() {
       try { sessionStorage.setItem(SESSION_KEY, "1"); } catch {}
       window.removeEventListener("scroll", onScroll);
       setDesktop(window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches);
-      setOpen(true);
+      requestAnimationFrame(() => requestAnimationFrame(() => setOpen(true)));
     }
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -36,8 +36,8 @@ export function ContactPrompt() {
   return desktop ? (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent>
-        <div className="mb-3 flex min-w-0 items-center justify-between gap-3">
-          <DialogTitle className="min-w-0 font-display text-xl font-semibold leading-normal break-words">Get in touch</DialogTitle>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <DialogTitle className="font-display text-xl font-semibold">Get in touch</DialogTitle>
           <DialogClose aria-label="Close contact form" className={closeClass}><X size={18} /></DialogClose>
         </div>
         <ContactForm />
@@ -47,10 +47,10 @@ export function ContactPrompt() {
     <Drawer open={open} onOpenChange={setOpen} swipeDirection="down">
       <DrawerContent>
         <div className="mb-3 flex items-center justify-between gap-3">
-          <DrawerTitle className="min-w-0 font-display text-xl font-semibold leading-normal break-words">Get in touch</DrawerTitle>
+          <DrawerTitle className="font-display text-xl font-semibold">Get in touch</DrawerTitle>
           <DrawerClose aria-label="Close contact form" className={closeClass}><X size={18} /></DrawerClose>
         </div>
-        <ContactForm compact />
+        <ContactForm />
       </DrawerContent>
     </Drawer>
   );
