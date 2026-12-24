@@ -592,7 +592,7 @@ function dnaStrandFor(skill: Skill): "A" | "B" | null {
     "Playwright",
     "Git",
     "GitHub Actions",
-    "Electron",
+    "Expo",
     "Auth0",
     "Docker",
   ]);
