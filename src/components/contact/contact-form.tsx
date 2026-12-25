@@ -73,8 +73,8 @@ function WhatsAppIcon() {
 
 const STEPS = [
   { title: "How can I help you?", hint: "Let me know what you have in mind.", icon: MessageCircle },
+  { title: "May I know your name or company name?", hint: "Let me know who I’ll be speaking with.", icon: UserRound },
   { title: "Please share your email", hint: "You can skip this if you prefer WhatsApp.", icon: Mail },
-  { title: "May I know your name?", hint: "It’s nice to know who I’m speaking with.", icon: UserRound },
   { title: "Please share your WhatsApp number", hint: "Include your country code so I can get back to you.", icon: Contact },
 ];
 
@@ -105,21 +105,21 @@ export function ContactForm() {
 
   function handleContinue(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (step === 1) { goToStep(2); return; }
-    if (step !== 2) return;
+    if (step === 2) { goToStep(3); return; }
+    if (step !== 1) return;
     if (!name.trim()) {
       setNameError(true);
       event.currentTarget.querySelector("input")?.focus();
       return;
     }
-    goToStep(3);
+    goToStep(2);
   }
 
-  async function openConversation() {
+  async function openConversation(viaWhatsApp = false) {
     if (!name.trim() || pending.current || sent) return;
     if (phone.replace(/\D/g, "").length < 7 || phone.replace(/\D/g, "").length > 15) { setSubmissionError("Enter a valid phone number including your country code."); return; }
     const error = reserveAttempt(name, phone);
-    if (error) { setSubmissionError(error); return; }
+    if (error) { if (!viaWhatsApp) setSubmissionError(error); return; }
     setSubmissionError("");
     const message = [
       "Hi Sohail,",
@@ -133,7 +133,7 @@ export function ContactForm() {
 
     {
       pending.current = true;
-      setSending(true);
+      if (!viaWhatsApp) setSending(true);
       try {
         const service = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || process.env.NEXT_EMAILJS_SERVICE_ID;
         const template = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || process.env.NEXT_EMAILJS_TEMPLATE_ID;
@@ -143,17 +143,17 @@ export function ContactForm() {
         await emailjs.send(service, template, {
           to_email: CONTACT.email, name: name.trim(), email: email.trim() || "Not provided", reply_to: email.trim() || CONTACT.email,
           phone: phone.trim() || "Not provided", whatsapp: phone.trim() || "Not provided",
-          subject, message: [message, "", ...visitorContext()].join("\n"),
+          subject: viaWhatsApp ? `WhatsApp inquiry initiated — ${subject}` : subject, message: [message, ...(viaWhatsApp ? ["", "Contact action: WhatsApp opened (message delivery not confirmed)"] : []), "", ...visitorContext()].join("\n"),
           time: new Date().toLocaleString("en-US", { timeZone: "Asia/Karachi" }),
         }, { publicKey: key });
-        setSent(true);
+        if (!viaWhatsApp) setSent(true);
       } catch {
         // Release the reservation so a failed delivery can be retried.
         const attempt = memoryAttempts.pop();
         if (attempt) for (const kind of ["sessionStorage", "localStorage"] as const) {
           try { const storage = window[kind]; storage.setItem(LIMIT_KEY, JSON.stringify(readAttempts(storage).filter(item => item.identity !== attempt.identity || item.at !== attempt.at))); } catch {}
         }
-        setSubmissionError("Could not send your details. Please try again or chat on WhatsApp.");
+        if (!viaWhatsApp) setSubmissionError("Could not send your details. Please try again or chat on WhatsApp.");
       } finally { pending.current = false; setSending(false); }
       return;
     }
@@ -161,9 +161,11 @@ export function ContactForm() {
   }
 
   function chatOnWhatsApp() {
+    if (phone.replace(/\D/g, "").length < 7 || phone.replace(/\D/g, "").length > 15) { setSubmissionError("Enter a valid phone number including your country code."); return; }
     const topic = subject === "Project inquiry" ? "a project I have in mind" : subject === "Collaboration" ? "a possible collaboration" : "something I would like your help with";
     const message = `Hey Sohail, I’d like to discuss ${topic}. Let me know when you’re available to chat.`;
     window.open(`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+    void openConversation(true);
   }
 
   return (
@@ -232,7 +234,7 @@ export function ContactForm() {
           </div>
         ) : (
           <div className="flex w-full max-w-xs flex-col gap-3">
-            {step === 1 ? (
+            {step === 2 ? (
               <>
                 <Input aria-label="Your email (optional)" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="Your email (optional)" className="h-[34px] text-center" />
                 <Button type="submit" size="lg">Continue <ArrowRight aria-hidden /></Button>
@@ -240,26 +242,26 @@ export function ContactForm() {
             ) : lastStep ? (
               <>
                 <Input aria-label="WhatsApp number" aria-describedby={hintId} type="tel" required autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+92 300 000 0000" className="h-[34px] text-center" />
-                <Button type="button" size="lg" onClick={openConversation} disabled={sending || sent}>
+                <Button type="button" size="lg" onClick={() => void openConversation()} disabled={sending || sent}>
                   <Mail aria-hidden /> {sending ? "Sending..." : sent ? "Info shared" : "Share Info"}
                 </Button>
                 {submissionError && <p role="alert" className="text-sm text-destructive">{submissionError}</p>}
                 <button type="button" onClick={chatOnWhatsApp}
                   className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-foreground/15 px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
-                  <WhatsAppIcon /> Chat on WhatsApp
+                  <WhatsAppIcon /> Reach out via WhatsApp
                 </button>
                 <p className="text-xs text-muted-foreground">
-                  Share Info sends your details and basic browser context directly to me.
+                  Both options share your contact details and basic browser context with me.
                 </p>
               </>
             ) : (
               <>
-                <Input aria-label="Your name" aria-describedby={nameError ? errorId : hintId} aria-invalid={nameError} autoComplete="name" required value={name} onChange={(event) => {
+                <Input aria-label="Your name or company name" aria-describedby={nameError ? errorId : hintId} aria-invalid={nameError} autoComplete="name" required value={name} onChange={(event) => {
                   setName(event.target.value);
                   setNameError(false);
-                }} placeholder="Your name" className="h-[34px] text-center" />
-                {nameError && <p id={errorId} role="alert" className="text-sm text-destructive">Enter your name to continue.</p>}
+                }} placeholder="Your name or company name" className="h-[34px] text-center" />
+                {nameError && <p id={errorId} role="alert" className="text-sm text-destructive">Enter your name or company name to continue.</p>}
                 <Button type="submit" size="lg">Continue <ArrowRight aria-hidden /></Button>
               </>
             )}
