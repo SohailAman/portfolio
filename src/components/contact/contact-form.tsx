@@ -71,16 +71,11 @@ function WhatsAppIcon() {
   );
 }
 
-const CHANNELS = [
-  { label: "Email", icon: Mail },
-  { label: "WhatsApp", icon: WhatsAppIcon },
-] as const;
-
 const STEPS = [
   { title: "Why are you getting in touch?", hint: "Pick the closest match.", icon: MessageCircle },
-  { title: "Where would you like to chat?", hint: "Choose how you’d like to open the conversation.", icon: Mail },
+  { title: "What’s your email?", hint: "Optional. So I can get back to you.", icon: Mail },
   { title: "What’s your name?", hint: "I’ll know who’s reaching out.", icon: UserRound },
-  { title: "What's your WhatsApp number?", hint: "Optional. Include your country code if you'd like me to reach you there.", icon: Contact },
+  { title: "What's your WhatsApp number?", hint: "Include your country code so I can reach you.", icon: Contact },
 ];
 
 export function ContactForm() {
@@ -89,7 +84,7 @@ export function ContactForm() {
   const [step, setStep] = useState(0);
   const [backward, setBackward] = useState(false);
   const [subject, setSubject] = useState("");
-  const [channel, setChannel] = useState<(typeof CHANNELS)[number]["label"]>("Email");
+  const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [nameError, setNameError] = useState(false);
@@ -110,6 +105,7 @@ export function ContactForm() {
 
   function handleContinue(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (step === 1) { goToStep(2); return; }
     if (step !== 2) return;
     if (!name.trim()) {
       setNameError(true);
@@ -121,6 +117,7 @@ export function ContactForm() {
 
   async function openConversation() {
     if (!name.trim() || pending.current || sent) return;
+    if (phone.replace(/\D/g, "").length < 7 || phone.replace(/\D/g, "").length > 15) { setSubmissionError("Enter a valid phone number including your country code."); return; }
     const error = reserveAttempt(name, phone);
     if (error) { setSubmissionError(error); return; }
     setSubmissionError("");
@@ -130,10 +127,11 @@ export function ContactForm() {
       `I'm reaching out about: ${subject}.`,
       "",
       `Name: ${name.trim()}`,
-      ...(phone.trim() ? [`WhatsApp: ${phone.trim()}`] : []),
+      `WhatsApp: ${phone.trim()}`,
+      ...(email.trim() ? [`Email: ${email.trim()}`] : []),
     ].join("\n");
 
-    if (channel === "Email") {
+    {
       pending.current = true;
       setSending(true);
       try {
@@ -143,7 +141,7 @@ export function ContactForm() {
         if (!service || !template || !key) throw new Error("EmailJS configuration missing");
         const { default: emailjs } = await import("@emailjs/browser");
         await emailjs.send(service, template, {
-          to_email: CONTACT.email, name: name.trim(), email: "", reply_to: CONTACT.email,
+          to_email: CONTACT.email, name: name.trim(), email: email.trim() || "Not provided", reply_to: email.trim() || CONTACT.email,
           phone: phone.trim() || "Not provided", whatsapp: phone.trim() || "Not provided",
           subject, message: [message, "", ...visitorContext()].join("\n"),
           time: new Date().toLocaleString("en-US", { timeZone: "Asia/Karachi" }),
@@ -160,6 +158,11 @@ export function ContactForm() {
       return;
     }
 
+  }
+
+  function chatOnWhatsApp() {
+    const topic = subject === "Project inquiry" ? "a project I have in mind" : subject === "Collaboration" ? "a possible collaboration" : "something I would like your help with";
+    const message = `Hey Sohail, I’d like to discuss ${topic}. Let me know when you’re available to chat.`;
     window.open(`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
   }
 
@@ -216,19 +219,12 @@ export function ContactForm() {
           <p id={hintId} className="w-full max-w-xs text-sm leading-normal text-muted-foreground">{hint}</p>
         </div>
 
-        {step < 2 ? (
+        {step === 0 ? (
           <div className="grid w-full max-w-xs gap-2">
-            {step === 0 ? REASONS.map(({ label, subject: option, icon: Icon }) => (
+            {REASONS.map(({ label, subject: option, icon: Icon }) => (
               <Button key={option} type="button" variant="outline" size="lg" className="whitespace-normal h-auto min-h-10 py-2 leading-normal [&_svg]:shrink-0" aria-pressed={subject === option} onClick={() => {
                 setSubject(option);
                 goToStep(1);
-              }}>
-                <Icon aria-hidden /> {label}
-              </Button>
-            )) : CHANNELS.map(({ label, icon: Icon }) => (
-              <Button key={label} type="button" variant="outline" size="lg" className="whitespace-normal h-auto min-h-10 py-2 leading-normal [&_svg]:shrink-0" onClick={() => {
-                setChannel(label);
-                goToStep(2);
               }}>
                 <Icon aria-hidden /> {label}
               </Button>
@@ -236,23 +232,25 @@ export function ContactForm() {
           </div>
         ) : (
           <div className="flex w-full max-w-xs flex-col gap-3">
-            {lastStep ? (
+            {step === 1 ? (
               <>
-                <Input aria-label="WhatsApp number" aria-describedby={hintId} type="tel" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+92 300 000 0000" className="h-[34px] text-center" />
+                <Input aria-label="Your email (optional)" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="Your email (optional)" className="h-[34px] text-center" />
+                <Button type="submit" size="lg">Continue <ArrowRight aria-hidden /></Button>
+              </>
+            ) : lastStep ? (
+              <>
+                <Input aria-label="WhatsApp number" aria-describedby={hintId} type="tel" required autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+92 300 000 0000" className="h-[34px] text-center" />
                 <Button type="button" size="lg" onClick={openConversation} disabled={sending || sent}>
                   <Mail aria-hidden /> {sending ? "Sending..." : sent ? "Info shared" : "Share Info"}
                 </Button>
                 {submissionError && <p role="alert" className="text-sm text-destructive">{submissionError}</p>}
-                <a
-                  href={`https://wa.me/${CONTACT.whatsapp}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button type="button" onClick={chatOnWhatsApp}
                   className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-foreground/15 px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <WhatsAppIcon /> Chat on WhatsApp
-                </a>
+                </button>
                 <p className="text-xs text-muted-foreground">
-                  {channel === "Email" ? "Share Info sends your details and basic browser context directly to me." : "Share Info opens a WhatsApp draft for you to send."}
+                  Share Info sends your details and basic browser context directly to me.
                 </p>
               </>
             ) : (
