@@ -3,7 +3,7 @@
 import {
   ArrowLeft, ArrowRight, Briefcase, Contact, Handshake, Mail, MessageCircle, UserRound,
 } from "lucide-react";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { siWhatsapp } from "simple-icons";
 import { CONTACT } from "@/lib/data";
 import { Button } from "@/components/ui/button";
@@ -96,7 +96,14 @@ export function ContactForm() {
   const lastStep = step === STEPS.length - 1;
   const { title, hint, icon: StepIcon } = STEPS[step]!;
 
+  useEffect(() => {
+    if (!submissionError && !nameError) return;
+    const timer = window.setTimeout(() => { setSubmissionError(""); setNameError(false); }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [submissionError, nameError]);
+
   function goToStep(nextStep: number) {
+    setSubmissionError("");
     shouldFocus.current = true;
     setBackward(nextStep < step);
     setNameError(false);
@@ -139,15 +146,21 @@ export function ContactForm() {
         const template = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || process.env.NEXT_EMAILJS_TEMPLATE_ID;
         const key = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || process.env.NEXT_EMAILJS_PUBLIC_KEY;
         if (!service || !template || !key) throw new Error("EmailJS configuration missing");
-        const { default: emailjs } = await import("@emailjs/browser");
-        await emailjs.send(service, template, {
+        const params = {
           to_email: CONTACT.email, name: name.trim(), email: email.trim() || "Not provided", reply_to: email.trim() || CONTACT.email,
           phone: phone.trim() || "Not provided", whatsapp: phone.trim() || "Not provided",
           subject: viaWhatsApp ? `WhatsApp inquiry initiated — ${subject}` : subject, message: [message, ...(viaWhatsApp ? ["", "Contact action: WhatsApp opened (message delivery not confirmed)"] : []), "", ...visitorContext()].join("\n"),
           time: new Date().toLocaleString("en-US", { timeZone: "Asia/Karachi" }),
-        }, { publicKey: key });
+        };
+        const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ service_id: service, template_id: template, user_id: key, template_params: params }),
+          keepalive: true,
+        });
+        if (!response.ok) throw new Error("EmailJS delivery failed: " + response.status);
         if (!viaWhatsApp) setSent(true);
-      } catch {
+      } catch (error) {
+        console.warn("Contact notification failed", error);
         // Release the reservation so a failed delivery can be retried.
         const attempt = memoryAttempts.pop();
         if (attempt) for (const kind of ["sessionStorage", "localStorage"] as const) {
@@ -164,8 +177,8 @@ export function ContactForm() {
     if (phone.replace(/\D/g, "").length < 7 || phone.replace(/\D/g, "").length > 15) { setSubmissionError("Enter a valid phone number including your country code."); return; }
     const topic = subject === "Project inquiry" ? "a project I have in mind" : subject === "Collaboration" ? "a possible collaboration" : "something I would like your help with";
     const message = `Hey Sohail, I’d like to discuss ${topic}. Let me know when you’re available to chat.`;
-    window.open(`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
     void openConversation(true);
+    window.open(`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
   }
 
   return (
@@ -236,12 +249,12 @@ export function ContactForm() {
           <div className="flex w-full max-w-xs flex-col gap-3">
             {step === 2 ? (
               <>
-                <Input aria-label="Your email (optional)" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="Your email (optional)" className="h-[34px] text-center" />
+                <Input aria-label="Your email (optional)" type="email" autoComplete="email" value={email} onChange={event => { setEmail(event.target.value); setSubmissionError(""); }} placeholder="Your email (optional)" className="h-[34px] text-center" />
                 <Button type="submit" size="lg">Continue <ArrowRight aria-hidden /></Button>
               </>
             ) : lastStep ? (
               <>
-                <Input aria-label="WhatsApp number" aria-describedby={hintId} type="tel" required autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+92 300 000 0000" className="h-[34px] text-center" />
+                <Input aria-label="WhatsApp number" aria-describedby={hintId} type="tel" required autoComplete="tel" value={phone} onChange={(event) => { setPhone(event.target.value); setSubmissionError(""); }} placeholder="+92 300 000 0000" className="h-[34px] text-center" />
                 <Button type="button" size="lg" onClick={() => void openConversation()} disabled={sending || sent}>
                   <Mail aria-hidden /> {sending ? "Sending..." : sent ? "Info shared" : "Share Info"}
                 </Button>
