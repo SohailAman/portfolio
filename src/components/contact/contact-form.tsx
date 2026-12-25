@@ -122,7 +122,7 @@ export function ContactForm() {
         <div className="grid size-12 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-blue">
           <StepIcon aria-hidden className="size-6" />
         </div>
-        <div className="min-w-0 w-full space-y-2">
+        <div className="min-w-0 w-full flex flex-col items-center gap-1">
           <h3
             ref={(element) => {
               if (element && shouldFocus.current) {
@@ -131,11 +131,11 @@ export function ContactForm() {
               }
             }}
             tabIndex={-1}
-            className="font-display text-xl font-semibold leading-normal break-words outline-none sm:text-2xl"
+            className="w-full min-w-0 font-display text-xl font-semibold leading-[1.4] whitespace-normal [overflow-wrap:anywhere] text-balance outline-none sm:text-2xl"
           >
             {title}
           </h3>
-          <p id={hintId} className="max-w-xs text-sm text-muted-foreground">{hint}</p>
+          <p id={hintId} className="w-full max-w-xs text-sm leading-normal text-muted-foreground">{hint}</p>
         </div>
 
         {step < 2 ? (
@@ -160,7 +160,7 @@ export function ContactForm() {
           <div className="flex w-full max-w-xs flex-col gap-3">
             {lastStep ? (
               <>
-                <Input aria-label="WhatsApp number" aria-describedby={hintId} type="tel" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+92 300 000 0000" className="text-center" />
+                <Input aria-label="WhatsApp number" aria-describedby={hintId} type="tel" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+92 300 000 0000" className="h-[34px] text-center" />
                 <Button type="button" size="lg" onClick={openConversation}>
                   <Mail aria-hidden /> Share Info
                 </Button>
@@ -181,7 +181,7 @@ export function ContactForm() {
                 <Input aria-label="Your name" aria-describedby={nameError ? errorId : hintId} aria-invalid={nameError} autoComplete="name" required value={name} onChange={(event) => {
                   setName(event.target.value);
                   setNameError(false);
-                }} placeholder="Your name" className="text-center" />
+                }} placeholder="Your name" className="h-[34px] text-center" />
                 {nameError && <p id={errorId} role="alert" className="text-sm text-destructive">Enter your name to continue.</p>}
                 <Button type="submit" size="lg">Continue <ArrowRight aria-hidden /></Button>
               </>
