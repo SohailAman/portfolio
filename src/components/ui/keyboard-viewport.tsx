@@ -9,17 +9,20 @@ export function KeyboardViewport() {
     const root = document.documentElement;
     let frame = 0;
     let timer = 0;
+    let revealed: HTMLElement | null = null;
+    let lastHeight = 0;
     const editable = () => {
       const el = document.activeElement;
       return el instanceof HTMLElement && el.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="hidden"]), textarea, [contenteditable="true"]') ? el : null;
     };
     function reveal() {
       const el = editable();
-      if (!el || !viewport || !root.hasAttribute("data-keyboard-open")) return;
+      if (!el || !viewport || !root.hasAttribute("data-keyboard-open") || revealed === el) return;
+      revealed = el;
       const rect = el.getBoundingClientRect();
       const top = viewport.offsetTop + 16;
       const bottom = viewport.offsetTop + viewport.height - 20;
-      if (rect.bottom > bottom || rect.top < top) el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+      if (rect.bottom > bottom || rect.top < top) el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
     }
     function sync() {
       if (!viewport) return;
@@ -29,8 +32,13 @@ export function KeyboardViewport() {
       root.style.setProperty("--visual-top", keyboard ? viewport.offsetTop + "px" : "0px");
       root.style.setProperty("--keyboard-inset", keyboard ? inset + "px" : "0px");
       root.toggleAttribute("data-keyboard-open", keyboard);
-      window.clearTimeout(timer);
-      if (keyboard) timer = window.setTimeout(reveal, 120);
+      if (!keyboard) { revealed = null; lastHeight = 0; window.clearTimeout(timer); return; }
+      if (revealed === editable()) return;
+      if (Math.abs(lastHeight - viewport.height) > 2 || !timer) {
+        lastHeight = viewport.height;
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => { timer = 0; reveal(); }, 250);
+      }
     }
     function schedule() {
       cancelAnimationFrame(frame);
@@ -39,7 +47,8 @@ export function KeyboardViewport() {
     viewport.addEventListener("resize", schedule);
     viewport.addEventListener("scroll", schedule);
     window.addEventListener("resize", schedule);
-    document.addEventListener("focusin", schedule);
+    function onFocus() { revealed = null; lastHeight = 0; schedule(); }
+    document.addEventListener("focusin", onFocus);
     document.addEventListener("focusout", schedule);
     schedule();
     return () => {
@@ -48,7 +57,7 @@ export function KeyboardViewport() {
       viewport.removeEventListener("resize", schedule);
       viewport.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
-      document.removeEventListener("focusin", schedule);
+      document.removeEventListener("focusin", onFocus);
       document.removeEventListener("focusout", schedule);
       root.removeAttribute("data-keyboard-open");
       for (const name of ["--visual-height", "--visual-top", "--keyboard-inset"]) root.style.removeProperty(name);
