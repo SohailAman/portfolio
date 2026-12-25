@@ -72,10 +72,10 @@ function WhatsAppIcon() {
 }
 
 const STEPS = [
-  { title: "Why are you getting in touch?", hint: "Pick the closest match.", icon: MessageCircle },
-  { title: "What’s your email?", hint: "Optional. So I can get back to you.", icon: Mail },
-  { title: "What’s your name?", hint: "I’ll know who’s reaching out.", icon: UserRound },
-  { title: "What's your WhatsApp number?", hint: "Include your country code so I can reach you.", icon: Contact },
+  { title: "How can I help you?", hint: "Let me know what you have in mind.", icon: MessageCircle },
+  { title: "Please share your email", hint: "You can skip this if you prefer WhatsApp.", icon: Mail },
+  { title: "May I know your name?", hint: "It’s nice to know who I’m speaking with.", icon: UserRound },
+  { title: "Please share your WhatsApp number", hint: "Include your country code so I can get back to you.", icon: Contact },
 ];
 
 export function ContactForm() {
