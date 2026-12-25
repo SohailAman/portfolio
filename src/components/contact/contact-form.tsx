@@ -44,12 +44,16 @@ function visitorContext(): string[] {
   const browser = /Edg|EdgiOS|EdgA/.test(ua) ? "Edge" : /OPR|Opera/.test(ua) ? "Opera" : /Firefox|FxiOS/.test(ua) ? "Firefox" : /Chrome|CriOS/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "Other";
   return [
     "Visitor context (browser-reported):",
-    "Browser: " + browser,
+    "Browser: " + browser + " " + (ua.match(/(?:Edg|EdgiOS|EdgA|OPR|Firefox|FxiOS|Chrome|CriOS|Version)\/([\d.]+)/)?.[1] ?? ""),
     "Operating system: " + os,
     "Language: " + navigator.language,
     "Time zone: " + Intl.DateTimeFormat().resolvedOptions().timeZone,
     "Local time: " + new Date().toLocaleString(),
     "Viewport: " + window.innerWidth + " × " + window.innerHeight,
+    "Screen: " + screen.width + " × " + screen.height,
+    "Device category (estimated): " + (/iPad|Tablet/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "Tablet" : /Mobile|iPhone|Android/.test(ua) ? "Mobile" : "Desktop"),
+    ...(document.referrer ? ["Referral: " + new URL(document.referrer).hostname] : []),
+    ...["utm_source", "utm_medium", "utm_campaign"].flatMap(key => { const value = new URLSearchParams(location.search).get(key); return value ? [key + ": " + value.slice(0, 100)] : []; }),
   ];
 }
 
@@ -90,6 +94,8 @@ export function ContactForm() {
   const [phone, setPhone] = useState("");
   const [nameError, setNameError] = useState(false);
   const [submissionError, setSubmissionError] = useState("");
+  const [projectType, setProjectType] = useState("");
+  const [includeContext, setIncludeContext] = useState(true);
   const shouldFocus = useRef(false);
   const lastStep = step === STEPS.length - 1;
   const { title, hint, icon: StepIcon } = STEPS[step]!;
@@ -124,8 +130,8 @@ export function ContactForm() {
       "",
       `Name: ${name.trim()}`,
       ...(phone.trim() ? [`WhatsApp: ${phone.trim()}`] : []),
-      "",
-      ...visitorContext(),
+      ...(projectType ? [`Project type: ${projectType}`] : []),
+      ...(channel === "Email" && includeContext ? ["", ...visitorContext()] : []),
     ].join("\n");
 
     if (channel === "Email") {
@@ -212,11 +218,15 @@ export function ContactForm() {
             {lastStep ? (
               <>
                 <Input aria-label="WhatsApp number" aria-describedby={hintId} type="tel" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+92 300 000 0000" className="h-[34px] text-center" />
+                <select aria-label="Project type (optional)" value={projectType} onChange={event => setProjectType(event.target.value)} className="min-h-10 w-full rounded-lg border border-input bg-card px-2 text-sm text-foreground">
+                  <option value="">Project type (optional)</option>
+                  {["Web application", "Mobile application", "AI product", "Other / not sure"].map(type => <option key={type}>{type}</option>)}
+                </select>
                 <Button type="button" size="lg" onClick={openConversation}>
                   <Mail aria-hidden /> Share Info
                 </Button>
                 {submissionError && <p role="alert" className="text-sm text-destructive">{submissionError}</p>}
-                <p className="text-xs text-muted-foreground">Your draft includes browser, device type, language, time zone, local time and viewport size. You can review or remove these details before sending.</p>
+                {channel === "Email" && <label className="flex items-start gap-2 text-left text-xs text-muted-foreground"><input type="checkbox" checked={includeContext} onChange={event => setIncludeContext(event.target.checked)} className="mt-0.5" /> Include browser, device, time zone and referral details in my email draft.</label>}
                 <a
                   href={`https://wa.me/${CONTACT.whatsapp}`}
                   target="_blank"
