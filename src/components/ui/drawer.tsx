@@ -12,7 +12,7 @@ export function DrawerContent({ children }: { children: ReactNode }) {
       <Primitive.Viewport className="fixed inset-0 z-[101] flex items-end justify-center">
         <Primitive.Popup className="flex max-h-[90dvh] w-full flex-col rounded-t-2xl border border-foreground/15 bg-card text-foreground shadow-2xl !outline-none focus:!outline-none focus-visible:!outline-none !ring-0 contact-drawer-motion">
           <div aria-hidden className="mx-auto my-3 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/40" />
-          <div className="min-h-0 overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{children}</div>
+          <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{children}</div>
         </Primitive.Popup>
       </Primitive.Viewport>
     </Primitive.Portal>

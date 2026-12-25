@@ -367,15 +367,14 @@ html.cursor-none button {
   transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
-.contact-drawer-motion[data-open]:not([data-swiping]):not([data-ending-style]) {
-  animation: contact-drawer-enter 420ms cubic-bezier(0.22, 1, 0.36, 1);
+.contact-drawer-motion {
+  animation: contact-drawer-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 .contact-drawer-motion[data-ending-style] {
   animation: none;
   transform: translate3d(0, 100%, 0);
 }
 .contact-drawer-motion[data-swiping] {
-  animation: none;
   transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
