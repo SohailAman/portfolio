@@ -94,8 +94,9 @@ export function ContactForm() {
   const [phone, setPhone] = useState("");
   const [nameError, setNameError] = useState(false);
   const [submissionError, setSubmissionError] = useState("");
-  const [projectType, setProjectType] = useState("");
-  const [includeContext, setIncludeContext] = useState(true);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const pending = useRef(false);
   const shouldFocus = useRef(false);
   const lastStep = step === STEPS.length - 1;
   const { title, hint, icon: StepIcon } = STEPS[step]!;
@@ -118,8 +119,8 @@ export function ContactForm() {
     goToStep(3);
   }
 
-  function openConversation() {
-    if (!name.trim()) return;
+  async function openConversation() {
+    if (!name.trim() || pending.current || sent) return;
     const error = reserveAttempt(name, phone);
     if (error) { setSubmissionError(error); return; }
     setSubmissionError("");
@@ -130,12 +131,32 @@ export function ContactForm() {
       "",
       `Name: ${name.trim()}`,
       ...(phone.trim() ? [`WhatsApp: ${phone.trim()}`] : []),
-      ...(projectType ? [`Project type: ${projectType}`] : []),
-      ...(channel === "Email" && includeContext ? ["", ...visitorContext()] : []),
     ].join("\n");
 
     if (channel === "Email") {
-      window.location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+      pending.current = true;
+      setSending(true);
+      try {
+        const service = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || process.env.NEXT_EMAILJS_SERVICE_ID;
+        const template = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || process.env.NEXT_EMAILJS_TEMPLATE_ID;
+        const key = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || process.env.NEXT_EMAILJS_PUBLIC_KEY;
+        if (!service || !template || !key) throw new Error("EmailJS configuration missing");
+        const { default: emailjs } = await import("@emailjs/browser");
+        await emailjs.send(service, template, {
+          to_email: CONTACT.email, name: name.trim(), email: "", reply_to: CONTACT.email,
+          phone: phone.trim() || "Not provided", whatsapp: phone.trim() || "Not provided",
+          subject, message: [message, "", ...visitorContext()].join("\n"),
+          time: new Date().toLocaleString("en-US", { timeZone: "Asia/Karachi" }),
+        }, { publicKey: key });
+        setSent(true);
+      } catch {
+        // Release the reservation so a failed delivery can be retried.
+        const attempt = memoryAttempts.pop();
+        if (attempt) for (const kind of ["sessionStorage", "localStorage"] as const) {
+          try { const storage = window[kind]; storage.setItem(LIMIT_KEY, JSON.stringify(readAttempts(storage).filter(item => item.identity !== attempt.identity || item.at !== attempt.at))); } catch {}
+        }
+        setSubmissionError("Could not send your details. Please try again or chat on WhatsApp.");
+      } finally { pending.current = false; setSending(false); }
       return;
     }
 
@@ -218,15 +239,10 @@ export function ContactForm() {
             {lastStep ? (
               <>
                 <Input aria-label="WhatsApp number" aria-describedby={hintId} type="tel" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+92 300 000 0000" className="h-[34px] text-center" />
-                <select aria-label="Project type (optional)" value={projectType} onChange={event => setProjectType(event.target.value)} className="min-h-10 w-full rounded-lg border border-input bg-card px-2 text-sm text-foreground">
-                  <option value="">Project type (optional)</option>
-                  {["Web application", "Mobile application", "AI product", "Other / not sure"].map(type => <option key={type}>{type}</option>)}
-                </select>
-                <Button type="button" size="lg" onClick={openConversation}>
-                  <Mail aria-hidden /> Share Info
+                <Button type="button" size="lg" onClick={openConversation} disabled={sending || sent}>
+                  <Mail aria-hidden /> {sending ? "Sending..." : sent ? "Info shared" : "Share Info"}
                 </Button>
                 {submissionError && <p role="alert" className="text-sm text-destructive">{submissionError}</p>}
-                {channel === "Email" && <label className="flex items-start gap-2 text-left text-xs text-muted-foreground"><input type="checkbox" checked={includeContext} onChange={event => setIncludeContext(event.target.checked)} className="mt-0.5" /> Include browser, device, time zone and referral details in my email draft.</label>}
                 <a
                   href={`https://wa.me/${CONTACT.whatsapp}`}
                   target="_blank"
@@ -236,7 +252,7 @@ export function ContactForm() {
                   <WhatsAppIcon /> Chat on WhatsApp
                 </a>
                 <p className="text-xs text-muted-foreground">
-                  Share Info opens a draft in {channel === "Email" ? "your email app" : "WhatsApp"} for you to send.
+                  {channel === "Email" ? "Share Info sends your details and basic browser context directly to me." : "Share Info opens a WhatsApp draft for you to send."}
                 </p>
               </>
             ) : (
