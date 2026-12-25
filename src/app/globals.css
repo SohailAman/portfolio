@@ -380,3 +380,9 @@ html.cursor-none button {
 @media (prefers-reduced-motion: reduce) {
   .contact-drawer-motion { animation: none !important; transition: none !important; }
 }
+
+@media (pointer: coarse) {
+  html[data-keyboard-open] { scroll-padding-bottom: calc(var(--keyboard-inset, 0px) + 20px); }
+  html[data-keyboard-open] input, html[data-keyboard-open] textarea { scroll-margin-block: 16px; }
+  input[data-slot="input"], textarea[data-slot="textarea"] { font-size: max(16px, 1em); }
+}

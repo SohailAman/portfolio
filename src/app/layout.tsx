@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { KeyboardViewport } from "@/components/ui/keyboard-viewport";
 import { PwaBoot } from "@/components/pwa/pwa-boot";
 
 
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="noise safe-pad" suppressHydrationWarning>
         <TooltipProvider delay={120}>
           <PwaBoot />
+          <KeyboardViewport />
           {children}
         </TooltipProvider>
       </body>
