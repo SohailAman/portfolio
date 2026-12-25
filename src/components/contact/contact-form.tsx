@@ -9,6 +9,50 @@ import { CONTACT } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
+const LIMIT_KEY = "vibedev-contact-attempts-v1";
+type Attempt = { identity: string; name: string; at: string };
+let memoryAttempts: Attempt[] = [];
+
+function readAttempts(storage: Storage): Attempt[] {
+  try {
+    const value: unknown = JSON.parse(storage.getItem(LIMIT_KEY) ?? "[]");
+    return Array.isArray(value) ? value.filter((item): item is Attempt => !!item && typeof item.identity === "string" && typeof item.name === "string" && typeof item.at === "string") : [];
+  } catch { return []; }
+}
+
+function reserveAttempt(name: string, phone: string): string | null {
+  const normalizedName = name.trim().toLowerCase().replace(/\s+/g, " ");
+  const number = phone.replace(/\D/g, "");
+  const identity = number ? "phone:" + number : "name:" + normalizedName;
+  let session: Attempt[] = [];
+  let device: Attempt[] = [];
+  try { session = readAttempts(window.sessionStorage); } catch {}
+  try { device = readAttempts(window.localStorage); } catch {}
+  const all = [...session, ...device, ...memoryAttempts];
+  if (all.some(item => item.identity === identity || (!number && item.name === normalizedName) || (item.identity.startsWith("name:") && item.name === normalizedName))) return "These contact details have already been shared from this browser.";
+  if (session.length >= 3 || device.length >= 3 || memoryAttempts.length >= 3) return "You have reached the three-inquiry limit for this browser.";
+  const attempt = { identity, name: normalizedName, at: new Date().toISOString() };
+  memoryAttempts.push(attempt);
+  try { window.sessionStorage.setItem(LIMIT_KEY, JSON.stringify([...session, attempt])); } catch {}
+  try { window.localStorage.setItem(LIMIT_KEY, JSON.stringify([...device, attempt])); } catch {}
+  return null;
+}
+
+function visitorContext(): string[] {
+  const ua = navigator.userAgent;
+  const os = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "iOS / iPadOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Macintosh/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "Unknown";
+  const browser = /Edg|EdgiOS|EdgA/.test(ua) ? "Edge" : /OPR|Opera/.test(ua) ? "Opera" : /Firefox|FxiOS/.test(ua) ? "Firefox" : /Chrome|CriOS/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "Other";
+  return [
+    "Visitor context (browser-reported):",
+    "Browser: " + browser,
+    "Operating system: " + os,
+    "Language: " + navigator.language,
+    "Time zone: " + Intl.DateTimeFormat().resolvedOptions().timeZone,
+    "Local time: " + new Date().toLocaleString(),
+    "Viewport: " + window.innerWidth + " × " + window.innerHeight,
+  ];
+}
+
 const REASONS = [
   { label: "Hire me for a project", subject: "Project inquiry", icon: Briefcase },
   { label: "Explore a collaboration", subject: "Collaboration", icon: Handshake },
@@ -45,6 +89,7 @@ export function ContactForm() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [nameError, setNameError] = useState(false);
+  const [submissionError, setSubmissionError] = useState("");
   const shouldFocus = useRef(false);
   const lastStep = step === STEPS.length - 1;
   const { title, hint, icon: StepIcon } = STEPS[step]!;
@@ -68,6 +113,10 @@ export function ContactForm() {
   }
 
   function openConversation() {
+    if (!name.trim()) return;
+    const error = reserveAttempt(name, phone);
+    if (error) { setSubmissionError(error); return; }
+    setSubmissionError("");
     const message = [
       "Hi Sohail,",
       "",
@@ -75,6 +124,8 @@ export function ContactForm() {
       "",
       `Name: ${name.trim()}`,
       ...(phone.trim() ? [`WhatsApp: ${phone.trim()}`] : []),
+      "",
+      ...visitorContext(),
     ].join("\n");
 
     if (channel === "Email") {
@@ -164,6 +215,8 @@ export function ContactForm() {
                 <Button type="button" size="lg" onClick={openConversation}>
                   <Mail aria-hidden /> Share Info
                 </Button>
+                {submissionError && <p role="alert" className="text-sm text-destructive">{submissionError}</p>}
+                <p className="text-xs text-muted-foreground">Your draft includes browser, device type, language, time zone, local time and viewport size. You can review or remove these details before sending.</p>
                 <a
                   href={`https://wa.me/${CONTACT.whatsapp}`}
                   target="_blank"
